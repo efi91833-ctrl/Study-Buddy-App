@@ -1773,6 +1773,91 @@
       border: 1px solid var(--sb-line); background: var(--sb-card); color: var(--sb-ink-2);
       cursor: pointer; white-space: nowrap;
     }
+
+    /* ── Dissection Pin Quiz (VH Dissector photos) ── */
+    .vpq-shell { height: 100vh; display: flex; flex-direction: column; background: var(--sb-panel); }
+    .vpq-scroll { flex: 1; overflow-y: auto; }
+    .vpq-panel { max-width: 720px; margin: 0 auto; padding: 24px; }
+    .vpq-resume {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--sb-card); border: 1px solid var(--sb-ink-2); border-radius: 11px;
+      padding: 12px 14px; margin-bottom: 18px; font-size: 13.5px; color: var(--sb-ink-2);
+    }
+    .vpq-resume b { color: var(--sb-ink); }
+    .vpq-btn-auto { flex: none; padding: 10px 18px; }
+    .vpq-btn-auto:disabled { opacity: .4; cursor: default; }
+    .vpq-moderow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .vpq-sub { font-size: 13px; line-height: 1.55; color: var(--sb-ink-3); margin: 10px 0 18px; }
+    .vpq-list { background: var(--sb-card); border: 1px solid var(--sb-line); border-radius: 14px; overflow: hidden; }
+    .vpq-sec + .vpq-sec { border-top: 1px solid var(--sb-line-soft); }
+    .vpq-sec-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+    .vpq-sec-name { display: flex; align-items: center; gap: 10px; flex: 1; font-size: 15px; font-weight: 600; color: var(--sb-ink); cursor: pointer; }
+    .vpq-shell input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--sb-ink); cursor: pointer; }
+    .vpq-meta { font-size: 12px; color: var(--sb-ink-3); white-space: nowrap; }
+    .vpq-groups {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 2px 18px; padding: 0 16px 14px 42px;
+    }
+    .vpq-grp { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; color: var(--sb-ink-2); cursor: pointer; }
+    .vpq-grp-name { flex: 1; }
+    .vpq-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+    .vpq-count-sel { flex: 1; font-size: 13px; color: var(--sb-ink-2); min-width: 120px; }
+    .vpq-stats { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 22px; font-size: 12px; color: var(--sb-ink-3); }
+    .vpq-link { background: none; border: none; padding: 0; font: inherit; font-size: 12px; color: var(--sb-ink-3); text-decoration: underline; cursor: pointer; }
+    .vpq-note { font-size: 12px; color: var(--sb-ink-4); margin: 8px 0 0; }
+
+    .vpq-bar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 24px 60px 12px 24px;
+      background: var(--sb-cream); border-bottom: 1px solid var(--sb-line-soft);
+    }
+    .vpq-count { font-size: 13px; color: var(--sb-ink-2); font-variant-numeric: tabular-nums; min-width: 84px; }
+    .vpq-grow { flex: 1; }
+    .ar-mini.vpq-on { background: var(--sb-ink); color: var(--sb-cream); border-color: var(--sb-ink); }
+    .vpq-stage {
+      flex: 1; position: relative; overflow: hidden; background: #0c0c0d;
+      cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .vpq-stage:active { cursor: grabbing; }
+    .vpq-wrap { position: absolute; left: 0; top: 0; }
+    .vpq-wrap img { width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; }
+    .vpq-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--sb-ink-4); font-size: 13px; }
+    .vpq-pin {
+      position: absolute; width: 32px; height: 39px; margin-left: -7px; margin-bottom: -4px;
+      background-repeat: no-repeat; background-size: 32px 39px; cursor: pointer;
+    }
+    .vpq-label {
+      position: absolute; bottom: 24px; white-space: nowrap; pointer-events: none;
+      background: rgba(28,28,26,.9); color: var(--sb-cream); border: 1px solid rgba(255,255,255,.22);
+      padding: 3px 9px; border-radius: 6px; font-family: var(--sb-sans); font-size: 13px; line-height: 1.4;
+      z-index: 2;
+    }
+    .vpq-label.r { left: 28px; }
+    .vpq-label.l { right: 38px; }
+    .vpq-pin.target .vpq-label { background: var(--sb-cream); color: var(--sb-ink); border-color: var(--sb-ink); font-weight: 600; }
+    /* The asked pin, when the other pins are shown: a white ring round its head (head sits at about 7px, 7px of the pin image). */
+    .vpq-stage.vpq-all .vpq-pin.target { z-index: 4; }
+    .vpq-stage.vpq-all .vpq-pin.target::after {
+      content: ""; position: absolute; left: -5px; top: -5px; width: 24px; height: 24px;
+      border: 3px solid #fff; border-radius: 50%; pointer-events: none; box-sizing: border-box; z-index: 1;
+      box-shadow: 0 0 0 2px rgba(0,0,0,.85), 0 0 10px 2px rgba(255,255,255,.55);
+    }
+    .vpq-grade {
+      display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 12px 24px 14px; background: var(--sb-cream); border-top: 1px solid var(--sb-line-soft);
+    }
+    .vpq-g { flex: none; min-width: 140px; padding: 11px 16px; background: var(--sb-card); color: var(--sb-ink); border-color: var(--sb-line); }
+    .vpq-g-m { color: #7c4a4a; border-color: #7c4a4a; }
+    .vpq-g-k { color: #4a7c6a; border-color: #4a7c6a; }
+    .vpq-g-m.sel { background: #7c4a4a; color: var(--sb-cream); }
+    .vpq-g-k.sel { background: #4a7c6a; color: var(--sb-cream); }
+    .vpq-g-p.sel { background: var(--sb-ink-2); color: var(--sb-cream); }
+    .vpq-hint { width: 100%; text-align: center; font-size: 11.5px; color: var(--sb-ink-3); }
+    .vpq-done { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px; text-align: center; }
+    .vpq-done-title { font-family: var(--sb-serif); font-size: 28px; color: var(--sb-ink); }
+    .vpq-done-row { display: flex; gap: 32px; font-size: 13px; color: var(--sb-ink-3); }
+    .vpq-done-row b { display: block; font-family: var(--sb-serif); font-size: 36px; font-weight: 400; color: var(--sb-ink); font-variant-numeric: tabular-nums; }
+    .vpq-done-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
   </style>
 </head>
 <body>
@@ -5298,6 +5383,8 @@ const SUBJECT_PAGES = {
           meta: (window.BRAIN_MRI_QUIZ_DATA || []).length + ' scans · identify structures from arrows, type-in answers' },
         { type: 'atlas_recall',     name: 'Atlas Recall',
           meta: 'Rohen Atlas · 183 plates, trunk, upper & lower limb · recall numbered structures' },
+        { type: 'vhd_pin_quiz',     name: 'Dissection Pin Quiz',
+          meta: 'VH Dissector photos · 374 photos, 2,952 pins · random, no region clues' },
       ];
     },
     counter: () => (window.MUSCLE_BANK || []).length + ' muscles',
@@ -12964,6 +13051,16 @@ const PAGE_INSTRUCTIONS = {
       'Review your final score and correct answers at the end.',
     ],
   },
+  vhd_pin_quiz: {
+    title: 'Dissection Pin Quiz',
+    steps: [
+      'Pick a mode: all pins on each photo, or one pin at a time (each pin is its own question).',
+      'Press "Exam set" for Head and Neck, Upper Limb, Lower Limb, Back and Abdomen, or tick the parts you want, then start. Everything is shuffled together and the quiz screen never shows the region.',
+      'Name the structure, then click the pin or press Space to check. In one-pin mode press A to see the other pins (without names) and click any of them for its name.',
+      'Grade yourself: 1 Missed, 2 Partly, 3 Knew it (one-pin mode: 1 Missed, 2 Knew it). Arrows go back or skip; scroll or pinch to zoom.',
+      'Progress is saved. Leave any time and press Resume later; at the end you can redo only what you missed.',
+    ],
+  },
   atlas_recall: {
     title: 'Atlas Recall',
     steps: [
@@ -14683,6 +14780,546 @@ function BrainMriQuiz({ onBack }) {
 // ─────────────────────────────────────────────────────────────
 // ATLAS RECALL  (Rohen Color Atlas — Upper & Lower Limb, numbered-plate recall)
 // ─────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// DISSECTION PIN QUIZ (VH Dissector photos)
+// ─────────────────────────────────────────────────────────────
+// Random, clue-free pin quiz over the VH Dissector "Quizzes" photos for
+// the whole body. Pin positions and labels live in vhd-pin-quiz/data.json
+// (extracted from the site); the photos themselves are loaded from
+// vhdissector.com. The quiz screen never shows the region or caption.
+//
+// data.json: { imageBase, pin, items: [[page, group, src, [[x%, y%-from-bottom, label, labelOnLeft], ...]], ...] }
+
+// Menu sections. The site's "trunk" page is split into Abdomen / Thorax /
+// Pelvis by sub-part name; the first section whose page and pattern match wins.
+const VPQ_SECTIONS = [
+  { id: 'head-and-neck',     name: 'Head and Neck',       page: 'head-and-neck' },
+  { id: 'upper-extremities', name: 'Upper Limb',          page: 'upper-extremities' },
+  { id: 'lower-extremities', name: 'Lower Limb',          page: 'lower-extremities' },
+  { id: 'back',              name: 'Back',                page: 'back' },
+  { id: 'abdomen',           name: 'Abdomen',             page: 'trunk', match: /abdom|periton/i },
+  { id: 'thorax',            name: 'Thorax',              page: 'trunk', match: /thora|lung|heart|mediastin|pleura|diaphragm/i },
+  { id: 'pelvis',            name: 'Pelvis and Perineum', page: 'trunk' },
+];
+// "Exam set": the dissection exam covers these regions.
+const VPQ_EXAM_SET = ['head-and-neck', 'upper-extremities', 'lower-extremities', 'back', 'abdomen'];
+const VPQ_STORE_KEY = 'sb_vhd_pin_quiz_v1';
+
+// Turns the raw item list into ids, lookup and the section -> sub-part tree.
+function vpqGroupData(raw) {
+  const byId = {}, groups = {}, seen = {};
+  VPQ_SECTIONS.forEach(s => { groups[s.id] = []; });
+  const gm = {};
+  (raw.items || []).forEach(([page, group, src, pins]) => {
+    let id = page + '|' + src.split('/').pop();
+    if (seen[id]) id += '#' + (++seen[id]); else seen[id] = 1;
+    const url = raw.imageBase + page + '/quizzes/' + src;
+    byId[id] = { id, page, group, url, pins: pins.map(p => ({ x: p[0], y: p[1], t: p[2], left: !!p[3] })) };
+    const gk = page + '|' + group;
+    if (!gm[gk]) {
+      const sec = VPQ_SECTIONS.find(s => s.page === page && (!s.match || s.match.test(group)));
+      if (!sec) return;
+      gm[gk] = { name: group, key: gk, ids: [] };
+      groups[sec.id].push(gm[gk]);
+    }
+    gm[gk].ids.push(id);
+  });
+  return { byId, groups };
+}
+
+// A question is an image id ("all pins" mode) or "imageId::pinIndex" (one-pin mode).
+function vpqParseKey(k) {
+  const j = k.lastIndexOf('::');
+  return j < 0 ? { id: k, pin: -1 } : { id: k.slice(0, j), pin: +k.slice(j + 2) };
+}
+function vpqUnits(ids, mode, byId) {
+  if (mode !== 'pin') return ids.slice();
+  const out = [];
+  ids.forEach(id => (byId[id] ? byId[id].pins : []).forEach((_, i) => out.push(id + '::' + i)));
+  return out;
+}
+function vpqShuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function vpqLoad() {
+  const d = { sel: null, session: null, stats: {}, pstats: {}, mode: 'image' };
+  try { Object.assign(d, JSON.parse(localStorage.getItem(VPQ_STORE_KEY) || '{}')); } catch (e) {}
+  if (!d.stats) d.stats = {};
+  if (!d.pstats) d.pstats = {};
+  if (d.mode !== 'pin') d.mode = 'image';
+  return d;
+}
+function vpqSave(s) {
+  try { localStorage.setItem(VPQ_STORE_KEY, JSON.stringify(s)); } catch (e) {}
+}
+const vpqUnitName = (mode, n) => mode === 'pin' ? (n === 1 ? 'pin' : 'pins') : (n === 1 ? 'photo' : 'photos');
+
+function VhdPinQuiz({ onBack }) {
+  const [raw, setRaw] = useState(null);
+  const [loadErr, setLoadErr] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    fetch('vhd-pin-quiz/data.json')
+      .then(r => r.json())
+      .then(j => { if (alive) setRaw(j); })
+      .catch(err => { console.error('[vhd-pin-quiz] failed to load data.json:', err); if (alive) setLoadErr(true); });
+    return () => { alive = false; };
+  }, []);
+  const data = useMemo(() => (raw ? vpqGroupData(raw) : null), [raw]);
+
+  // Everything that persists (selection, mode, session, per-question stats) in one object.
+  const [store, setStore] = useState(vpqLoad);
+  const update = fn => setStore(prev => {
+    const next = JSON.parse(JSON.stringify(prev));
+    fn(next);
+    vpqSave(next);
+    return next;
+  });
+
+  // First run: tick the exam set.
+  useEffect(() => {
+    if (data && !store.sel) update(s => {
+      s.sel = {};
+      VPQ_EXAM_SET.forEach(id => data.groups[id].forEach(g => { s.sel[g.key] = true; }));
+    });
+  }, [data]);
+
+  const [screen, setScreen] = useState('setup'); // setup | quiz | done
+  const [expanded, setExpanded] = useState({});
+
+  // Per-question view state
+  const [reveal, setReveal] = useState(false);
+  const [allPins, setAllPins] = useState(false);
+  const [openPins, setOpenPins] = useState([]);
+  const [nat, setNat] = useState(null);
+  const [view, setView] = useState({ base: 1, scale: 1, tx: 0, ty: 0 });
+  const stageRef = useRef(null);
+  const dragRef = useRef(null);
+
+  const session = store.session;
+  const sessMode = session && session.mode === 'pin' ? 'pin' : 'image';
+  const curKey = session && screen === 'quiz' ? session.deck[session.pos] : null;
+  const cur = curKey && data ? vpqParseKey(curKey) : null;
+  const curItem = cur ? data.byId[cur.id] : null;
+
+  const selectedIds = () => {
+    if (!data || !store.sel) return [];
+    let ids = [];
+    VPQ_SECTIONS.forEach(s => data.groups[s.id].forEach(g => { if (store.sel[g.key]) ids = ids.concat(g.ids); }));
+    return ids;
+  };
+  const unfinished = !!(session && session.deck && session.pos < session.deck.length);
+
+  // New question: reset the per-question view state.
+  useEffect(() => {
+    setReveal(false); setAllPins(false); setOpenPins([]); setNat(null);
+    if (session && data) {
+      const nxt = session.deck[session.pos + 1];
+      if (nxt) { const p = vpqParseKey(nxt); if (data.byId[p.id]) { const im = new Image(); im.src = data.byId[p.id].url; } }
+    }
+  }, [curKey]);
+
+  // ── zoom & pan ──
+  const fit = (n = nat) => {
+    const st = stageRef.current;
+    if (!st || !n) return;
+    const r = st.getBoundingClientRect();
+    const base = Math.max(0.05, Math.min((r.width - 32) / n.w, (r.height - 32) / n.h));
+    setView({ base, scale: 1, tx: (r.width - n.w * base) / 2, ty: (r.height - n.h * base) / 2 });
+  };
+  const zoomAt = (f, cx, cy) => setView(v => {
+    const ns = Math.min(10, Math.max(1, v.scale * f));
+    if (ns === 1 && nat) {
+      const st = stageRef.current, r = st.getBoundingClientRect();
+      return { base: v.base, scale: 1, tx: (r.width - nat.w * v.base) / 2, ty: (r.height - nat.h * v.base) / 2 };
+    }
+    const k = ns / v.scale;
+    return { base: v.base, scale: ns, tx: cx - (cx - v.tx) * k, ty: cy - (cy - v.ty) * k };
+  });
+  const zoomCenter = f => {
+    const st = stageRef.current; if (!st) return;
+    const r = st.getBoundingClientRect();
+    zoomAt(f, r.width / 2, r.height / 2);
+  };
+  useEffect(() => {
+    const st = stageRef.current;
+    if (!st || screen !== 'quiz') return;
+    const onWheel = e => {
+      e.preventDefault();
+      const r = st.getBoundingClientRect();
+      const dy = e.deltaY * (e.deltaMode === 1 ? 33 : 1) * (e.ctrlKey ? 2.5 : 1);
+      zoomAt(Math.exp(-dy * 0.0015), e.clientX - r.left, e.clientY - r.top);
+    };
+    st.addEventListener('wheel', onWheel, { passive: false });
+    const onResize = () => fit();
+    window.addEventListener('resize', onResize);
+    return () => { st.removeEventListener('wheel', onWheel); window.removeEventListener('resize', onResize); };
+  }, [screen, nat]);
+
+  const onPointerDown = e => {
+    if (e.button !== 0) return;
+    dragRef.current = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = e => {
+    const d = dragRef.current; if (!d) return;
+    setView(v => ({ ...v, tx: d.tx + e.clientX - d.x, ty: d.ty + e.clientY - d.y }));
+  };
+  const endDrag = () => { dragRef.current = null; };
+  const onDoubleClick = e => {
+    if (view.scale > 1.01) { fit(); return; }
+    const r = stageRef.current.getBoundingClientRect();
+    zoomAt(2.5, e.clientX - r.left, e.clientY - r.top);
+  };
+
+  // ── session actions ──
+  const startSession = () => {
+    const ids = selectedIds();
+    if (!ids.length) return;
+    if (unfinished && !window.confirm('Start over? Your unfinished session will be replaced.')) return;
+    update(s => { s.session = { mode: s.mode, deck: vpqShuffle(vpqUnits(ids, s.mode, data.byId)), pos: 0, res: {}, created: Date.now() }; });
+    setScreen('quiz');
+  };
+  const resume = () => {
+    update(s => {
+      s.session.deck = s.session.deck.filter(k => { const p = vpqParseKey(k), it = data.byId[p.id]; return !!it && (p.pin < 0 || p.pin < it.pins.length); });
+      if (s.session.pos > s.session.deck.length) s.session.pos = s.session.deck.length;
+    });
+    setScreen('quiz');
+  };
+  const grade = g => {
+    if (!curKey) return;
+    if (g === 'p' && sessMode === 'pin') g = 'k';
+    const ends = session.pos + 1 >= session.deck.length;
+    update(s => {
+      const bucket = s.session.mode === 'pin' ? s.pstats : s.stats;
+      const st = bucket[curKey] || (bucket[curKey] = { k: 0, p: 0, m: 0 });
+      const prev = s.session.res[curKey];
+      if (prev && st[prev] > 0) st[prev]--;
+      st[g]++; st.last = g; st.t = Date.now();
+      s.session.res[curKey] = g;
+      s.session.pos++;
+    });
+    if (ends) setScreen('done');
+  };
+  const skip = () => {
+    if (!session || session.pos >= session.deck.length) return;
+    const ends = session.pos + 1 >= session.deck.length;
+    update(s => { s.session.pos++; });
+    if (ends) setScreen('done');
+  };
+  const back = () => {
+    if (!session || session.pos <= 0) return;
+    update(s => { s.session.pos--; });
+    setScreen('quiz');
+  };
+  const toggleReveal = () => {
+    if (sessMode === 'pin') {
+      const shown = reveal || openPins.includes(cur.pin);
+      setOpenPins(o => o.filter(i => i !== cur.pin));
+      setReveal(!shown);
+    } else {
+      const shown = reveal || openPins.length > 0;
+      setOpenPins([]);
+      setReveal(!shown);
+    }
+  };
+  const togglePin = i => setOpenPins(o => (o.includes(i) ? o.filter(x => x !== i) : o.concat(i)));
+
+  // ── keyboard ──
+  useEffect(() => {
+    if (screen === 'setup') return;
+    const onKey = e => {
+      const t = e.target;
+      if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key;
+      let handled = true;
+      if (screen === 'quiz') {
+        if (k === ' ') toggleReveal();
+        else if ((k === 'a' || k === 'A') && sessMode === 'pin') setAllPins(v => !v);
+        else if (k === '1') grade('m');
+        else if (k === '2') grade(sessMode === 'pin' ? 'k' : 'p');
+        else if (k === '3') grade('k');
+        else if (k === 'ArrowLeft') back();
+        else if (k === 'ArrowRight') skip();
+        else if (k === '+' || k === '=') zoomCenter(1.4);
+        else if (k === '-' || k === '_') zoomCenter(1 / 1.4);
+        else if (k === '0') fit();
+        else if (k === 'Escape') setScreen('setup');
+        else handled = false;
+      } else if (screen === 'done') {
+        if (k === 'Escape') setScreen('setup');
+        else if (k === 'ArrowLeft') back();
+        else handled = false;
+      }
+      if (handled) e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  // ── screens ──
+  if (!data) {
+    return (
+      <div className="vpq-shell">
+        <div className="ar-topbar">
+          <div className="ar-heading">
+            <button className="ar-back" type="button" onClick={onBack}>Back to Study Buddy</button>
+            <div className="ar-wordmark">Dissection Pin Quiz</div>
+          </div>
+        </div>
+        <div className="ar-empty-note">{loadErr ? 'Could not load the quiz data. Check your connection and open it again.' : 'Loading...'}</div>
+      </div>
+    );
+  }
+
+  if (screen === 'setup') {
+    const m = store.mode;
+    const stats = m === 'pin' ? store.pstats : store.stats;
+    const total = vpqUnits(selectedIds(), m, data.byId).length;
+    let nk = 0, np = 0, nm = 0, seenAll = 0;
+    Object.values(stats).forEach(st => { seenAll++; if (st.last === 'k') nk++; else if (st.last === 'p') np++; else if (st.last === 'm') nm++; });
+    const anyStats = Object.keys(store.stats).length + Object.keys(store.pstats).length > 0;
+    const setSel = (keys, on) => update(s => { s.sel = s.sel || {}; keys.forEach(k => { s.sel[k] = on; }); });
+    const allKeys = sec => data.groups[sec].map(g => g.key);
+    return (
+      <div className="vpq-shell">
+        <div className="ar-topbar">
+          <div className="ar-heading">
+            <button className="ar-back" type="button" onClick={onBack}>Back to Study Buddy</button>
+            <div className="ar-wordmark">Dissection Pin Quiz<small>VH Dissector photos · random, no region clues</small></div>
+          </div>
+        </div>
+        <div className="vpq-scroll">
+          <div className="vpq-panel">
+            {unfinished && (
+              <div className="vpq-resume">
+                <div>
+                  <b>Unfinished session</b>
+                  {' · ' + (sessMode === 'pin' ? 'one pin at a time · ' : '') + session.pos + ' of ' + session.deck.length + ' ' + vpqUnitName(sessMode, 2) + ' done'}
+                </div>
+                <button type="button" className="ar-btn ar-btn-primary vpq-btn-auto" onClick={resume}>Resume</button>
+              </div>
+            )}
+
+            <div className="vpq-moderow">
+              <span className="ar-catbar-label">Mode</span>
+              <div className="ar-seg">
+                <button type="button" className={'ar-seg-btn' + (m === 'image' ? ' active' : '')} onClick={() => update(s => { s.mode = 'image'; })}>All pins on each photo</button>
+                <button type="button" className={'ar-seg-btn' + (m === 'pin' ? ' active' : '')} onClick={() => update(s => { s.mode = 'pin'; })}>One pin at a time</button>
+              </div>
+            </div>
+            <p className="vpq-sub">
+              {m === 'pin'
+                ? 'Every pin is its own question. Each photo shows a single pin, and all the pins from the parts you tick are shuffled together, so the same photo can come back later with a different pin.'
+                : 'Everything you tick is shuffled into one deck. Each photo comes up once per session and shows only the photo and its pins.'}
+            </p>
+
+            <div className="vpq-list">
+              {VPQ_SECTIONS.map(sec => {
+                const groups = data.groups[sec.id];
+                if (!groups.length) return null;
+                let tot = 0, selN = 0, seen = 0;
+                groups.forEach(g => {
+                  const u = vpqUnits(g.ids, m, data.byId);
+                  tot += u.length;
+                  if (store.sel && store.sel[g.key]) selN += u.length;
+                  u.forEach(k => { if (stats[k]) seen++; });
+                });
+                const isOpen = !!expanded[sec.id];
+                return (
+                  <div key={sec.id} className="vpq-sec">
+                    <div className="vpq-sec-row">
+                      <label className="vpq-sec-name">
+                        <input
+                          type="checkbox"
+                          checked={selN === tot}
+                          ref={el => { if (el) el.indeterminate = selN > 0 && selN < tot; }}
+                          onChange={() => setSel(allKeys(sec.id), selN !== tot)}
+                        />
+                        <span>{sec.name}</span>
+                      </label>
+                      <span className="vpq-meta">{selN + '/' + tot + ' ' + vpqUnitName(m, 2) + ' · ' + seen + ' seen'}</span>
+                      <button type="button" className="ar-mini" onClick={() => setExpanded(x => ({ ...x, [sec.id]: !x[sec.id] }))}>
+                        {isOpen ? 'Hide parts' : 'Choose parts'}
+                      </button>
+                    </div>
+                    {isOpen && (
+                      <div className="vpq-groups">
+                        {groups.map(g => {
+                          const u = vpqUnits(g.ids, m, data.byId);
+                          const miss = u.filter(k => stats[k] && stats[k].last === 'm').length;
+                          return (
+                            <label key={g.key} className="vpq-grp">
+                              <input type="checkbox" checked={!!(store.sel && store.sel[g.key])} onChange={e => setSel([g.key], e.target.checked)} />
+                              <span className="vpq-grp-name">{g.name}</span>
+                              <span className="vpq-meta">{u.length + (miss ? ' · ' + miss + ' missed' : '')}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="vpq-foot">
+              <button type="button" className="ar-mini" title="Head and Neck, Upper Limb, Lower Limb, Back, Abdomen"
+                onClick={() => update(s => { s.sel = {}; VPQ_SECTIONS.forEach(sec => data.groups[sec.id].forEach(g => { s.sel[g.key] = VPQ_EXAM_SET.includes(sec.id); })); })}>
+                Exam set
+              </button>
+              <button type="button" className="ar-mini" onClick={() => setSel(VPQ_SECTIONS.flatMap(s => allKeys(s.id)), true)}>Select all</button>
+              <button type="button" className="ar-mini" onClick={() => setSel(VPQ_SECTIONS.flatMap(s => allKeys(s.id)), false)}>Clear</button>
+              <span className="vpq-count-sel">{total.toLocaleString('en-US') + ' ' + vpqUnitName(m, total) + ' selected'}</span>
+              <button type="button" className="ar-btn ar-btn-primary vpq-btn-auto" disabled={!total} onClick={startSession}>Start new session</button>
+            </div>
+
+            <div className="vpq-stats">
+              <span>
+                {seenAll
+                  ? 'All-time, last answer per ' + vpqUnitName(m, 1) + ': ' + nk + ' knew · ' + (m === 'pin' ? '' : np + ' partly · ') + nm + ' missed'
+                  : 'No progress yet in this mode.'}
+              </span>
+              {anyStats && (
+                <button type="button" className="vpq-link" onClick={() => {
+                  if (window.confirm('Erase all saved progress for this quiz (both modes)?')) update(s => { s.stats = {}; s.pstats = {}; s.session = null; });
+                }}>Reset progress</button>
+              )}
+            </div>
+            <p className="vpq-note">Photos load from vhdissector.com, so this quiz needs an internet connection.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (screen === 'done' || !curItem) {
+    const c = { k: 0, p: 0, m: 0 }, redo = [];
+    (session ? session.deck : []).forEach(k => { const r = session.res[k]; if (r) c[r]++; if (r !== 'k') redo.push(k); });
+    return (
+      <div className="vpq-shell">
+        <div className="vpq-done">
+          <div className="vpq-done-title">Session complete</div>
+          <div className="vpq-done-row">
+            <div><b>{c.k}</b>knew</div>
+            {sessMode !== 'pin' && <div><b>{c.p}</b>partly</div>}
+            <div><b>{c.m}</b>missed</div>
+          </div>
+          {redo.length > 0 && (
+            <button type="button" className="ar-btn ar-btn-primary vpq-btn-auto" onClick={() => {
+              update(s => { s.session = { mode: sessMode, deck: vpqShuffle(redo), pos: 0, res: {}, created: Date.now() }; });
+              setScreen('quiz');
+            }}>
+              {'Go again on the ' + redo.length + ' ' + vpqUnitName(sessMode, redo.length) + ' I did not ' + (sessMode === 'pin' ? 'know' : 'fully know')}
+            </button>
+          )}
+          <div className="vpq-done-actions">
+            <button type="button" className="ar-mini" onClick={back}>Back to last question</button>
+            <button type="button" className="ar-mini" onClick={() => setScreen('setup')}>Menu</button>
+            <button type="button" className="ar-mini" onClick={onBack}>Back to Study Buddy</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Quiz screen: only the photo, its pins and the controls. No region text anywhere.
+  const pinMode = sessMode === 'pin';
+  const k = view.base * view.scale;
+  const curRes = session.res[curKey];
+  return (
+    <div className="vpq-shell">
+      <div className="vpq-bar">
+        <span className="vpq-count">{(session.pos + 1) + ' / ' + session.deck.length}</span>
+        <button type="button" className="ar-mini" title="Left arrow" onClick={back}>Back</button>
+        <span className="vpq-grow" />
+        <button type="button" className={'ar-mini' + (reveal ? ' vpq-on' : '')} title="Space" onClick={toggleReveal}>
+          {(reveal ? 'Hide ' : 'Show ') + (pinMode ? 'name' : 'all names')}
+        </button>
+        {pinMode && (
+          <button type="button" className={'ar-mini' + (allPins ? ' vpq-on' : '')} title="A key" onClick={() => setAllPins(v => !v)}>
+            {allPins ? 'Hide other pins (A)' : 'Show all pins (A)'}
+          </button>
+        )}
+        <button type="button" className="ar-mini" title="- key" onClick={() => zoomCenter(1 / 1.4)}>-</button>
+        <button type="button" className="ar-mini" title="0 key" onClick={() => fit()}>Fit</button>
+        <button type="button" className="ar-mini" title="+ key" onClick={() => zoomCenter(1.4)}>+</button>
+        <span className="vpq-grow" />
+        <button type="button" className="ar-mini" title="Esc" onClick={() => setScreen('setup')}>Menu</button>
+      </div>
+
+      <div
+        className={'vpq-stage' + (allPins ? ' vpq-all' : '')}
+        ref={stageRef}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onDoubleClick={onDoubleClick}
+        onContextMenu={e => e.preventDefault()}
+      >
+        <div
+          className="vpq-wrap"
+          style={nat
+            ? { width: nat.w * k, height: nat.h * k, transform: 'translate(' + view.tx + 'px,' + view.ty + 'px)' }
+            : { visibility: 'hidden' }}
+        >
+          <img
+            key={curKey}
+            src={curItem.url}
+            alt=""
+            draggable={false}
+            referrerPolicy="no-referrer"
+            onLoad={e => { const n = { w: e.target.naturalWidth || 1000, h: e.target.naturalHeight || 1250 }; setNat(n); fit(n); }}
+          />
+          {nat && curItem.pins.map((p, i) => {
+            const isTarget = pinMode && i === cur.pin;
+            if (pinMode && !isTarget && !allPins) return null;
+            const showLabel = openPins.includes(i) || (reveal && (!pinMode || isTarget));
+            return (
+              <div
+                key={i}
+                className={'vpq-pin' + (isTarget ? ' target' : '')}
+                style={{ left: p.x + '%', bottom: p.y + '%', backgroundImage: 'url("' + (raw.pin) + '")' }}
+                onPointerDown={e => e.stopPropagation()}
+                onDoubleClick={e => e.stopPropagation()}
+                onClick={e => { e.stopPropagation(); togglePin(i); }}
+              >
+                {showLabel && <div className={'vpq-label ' + (p.left ? 'l' : 'r')}>{p.t}</div>}
+              </div>
+            );
+          })}
+        </div>
+        {!nat && <div className="vpq-loading">Loading photo...</div>}
+      </div>
+
+      <div className="vpq-grade">
+        <button type="button" className={'ar-btn vpq-g vpq-g-m' + (curRes === 'm' ? ' sel' : '')} onClick={() => grade('m')}>Missed (1)</button>
+        {!pinMode && (
+          <button type="button" className={'ar-btn vpq-g vpq-g-p' + (curRes === 'p' ? ' sel' : '')} onClick={() => grade('p')}>Partly (2)</button>
+        )}
+        <button type="button" className={'ar-btn vpq-g vpq-g-k' + (curRes === 'k' ? ' sel' : '')} onClick={() => grade('k')}>
+          {pinMode ? 'Knew it (2)' : 'Knew it (3)'}
+        </button>
+        <button type="button" className="ar-mini" title="Right arrow" onClick={skip}>Skip</button>
+        <div className="vpq-hint">
+          {pinMode
+            ? 'Name the structure under the pin · Space shows its name · A shows the other pins · click any pin for its name · scroll or pinch to zoom, drag to move'
+            : 'Click a pin to show its name · Space shows or hides all names · scroll or pinch to zoom, drag to move, double-click to zoom'}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
 function buildAtlasRecallQueue(scopePages) {
   const q = [];
   scopePages.forEach(page => {
@@ -16617,6 +17254,8 @@ function App() {
             ? <BrainAtlas onBack={handleBack} />
           : specialMode?.type === 'atlas_recall'
             ? <AtlasRecall onBack={handleBack} />
+          : specialMode?.type === 'vhd_pin_quiz'
+            ? <VhdPinQuiz onBack={handleBack} />
           : specialMode?.type === 'virtual_slides'
             ? <VirtualSlidesQuiz onBack={handleBack} />
           : specialMode?.type === 'epithelial_game'

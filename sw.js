@@ -5,7 +5,7 @@
    - Cache-first strategy for all GET requests
    ============================================================ */
 
-const CACHE_NAME = 'study-buddy-v150';
+const CACHE_NAME = 'study-buddy-v151';
 
 /* All local files to pre-cache on install.
    IMPORTANT: this list must contain every <script src> in index.html. Seven
@@ -271,6 +271,7 @@ const LOCAL_ASSETS = [
   '/images/muscles/middle-ear-muscles.jpg',
   /* Atlas Recall — Rohen Color Atlas, Trunk, Upper & Lower Limb (183 plates) */
   '/atlas-recall/app_data.json',
+  '/vhd-pin-quiz/data.json',
   '/atlas-recall/composites/p187_comp.jpg','/atlas-recall/composites/p188_comp.jpg','/atlas-recall/composites/p189_comp.jpg',
   '/atlas-recall/composites/p190_comp.jpg','/atlas-recall/composites/p191_comp.jpg','/atlas-recall/composites/p192_comp.jpg',
   '/atlas-recall/composites/p193_comp.jpg','/atlas-recall/composites/p194_comp.jpg','/atlas-recall/composites/p195_comp.jpg',

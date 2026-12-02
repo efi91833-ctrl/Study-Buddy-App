@@ -75,7 +75,7 @@ run(
   'isTfSelection, tfGroupByStem, TrueFalseExam, FormulaBuilder, fxCheck, fxPreview, ' +
   'fbCalcCorrect, fbParseNumber, SUBJECT_PAGES, RangesGame, rgGrade, rgMakeScale, physioTermsIn, ' +
   'PhysioAbout, UnitQuestion, RgMapPanel, stemFlagKey, isStemFlagged, flaggedCount, ' +
-  'PhysiologySandbox, SANDBOX_URL, PAGE_INSTRUCTIONS, SubjectPage };',
+  'PhysiologySandbox, SANDBOX_URL, PAGE_INSTRUCTIONS, SubjectPage, VhdPinQuiz, vpqGroupData, vpqUnits, VPQ_SECTIONS, VPQ_EXAM_SET };',
   'app'
 );
 
@@ -381,6 +381,23 @@ check('Ranges is a Physiology tool', T.SUBJECT_PAGES.Physiology.tools().some(t =
 // Physiology Sandbox: a separate page (ES modules + 3D data) opened in a frame
 check('Physiology Sandbox is a Physiology tool', T.SUBJECT_PAGES.Physiology.tools().some(t => t.type === 'physiology_sandbox'));
 check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_sandbox || {}).steps?.length >= 3);
+
+// Dissection Pin Quiz: VH Dissector pin data, grouped into the menu sections
+check('Dissection Pin Quiz is an Anatomy tool', T.SUBJECT_PAGES.Anatomy.tools().some(t => t.type === 'vhd_pin_quiz'));
+check('Dissection Pin Quiz has instructions', (T.PAGE_INSTRUCTIONS.vhd_pin_quiz || {}).steps?.length >= 3);
+{
+  const raw = JSON.parse(read('vhd-pin-quiz/data.json'));
+  const g = T.vpqGroupData(raw);
+  const ids = Object.keys(g.byId);
+  const secCount = id => g.groups[id].reduce((a, x) => a + x.ids.length, 0);
+  const placed = T.VPQ_SECTIONS.reduce((a, s) => a + secCount(s.id), 0);
+  check('pin quiz: every photo lands in exactly one menu section', ids.length === raw.items.length && placed === ids.length);
+  check('pin quiz: abdomen, thorax and pelvis all have photos', secCount('abdomen') > 0 && secCount('thorax') > 0 && secCount('pelvis') > 0);
+  check('pin quiz: exam set sections exist', T.VPQ_EXAM_SET.every(id => g.groups[id] && g.groups[id].length));
+  const pins = T.vpqUnits(ids, 'pin', g.byId);
+  check('pin quiz: one question per pin in one-pin mode', pins.length === raw.items.reduce((a, it) => a + it[3].length, 0));
+  check('pin quiz: photo urls point at vhdissector', ids.every(id => /^https:\/\/www\.vhdissector\.com\/.+\/quizzes\/images\//.test(g.byId[id].url)));
+}
 {
   const dir = path.join(ROOT, 'physiology-sandbox');
   const sbHtml = fs.existsSync(path.join(ROOT, T.SANDBOX_URL)) ? read(T.SANDBOX_URL) : '';
