@@ -7922,7 +7922,7 @@ function SearchWidget({ books = [] }) {
 // ─────────────────────────────────────────────────────────────
 // FLIP CARD
 // ─────────────────────────────────────────────────────────────
-function FlipCard({ label, content }) {
+function FlipCard({ label, content, height = '140px' }) {
   const [flipped, setFlipped] = React.useState(false);
   const backColors = {
     'Origin':      'rgba(210,60,60,0.15)',
@@ -7942,7 +7942,7 @@ function FlipCard({ label, content }) {
       style={{
         perspective: '800px',
         width: '100%',
-        height: '140px',
+        height,
         cursor: 'pointer',
         userSelect: 'none',
       }}
@@ -7978,11 +7978,12 @@ function FlipCard({ label, content }) {
           border: backBorders[label] || '1px solid rgba(0,0,0,0.10)',
           borderRadius: '12px',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          padding: '12px',
+          padding: '12px', overflowY: 'auto', boxSizing: 'border-box',
           color: '#222', fontSize: '0.88rem', lineHeight: 1.45, textAlign: 'center',
           boxShadow: '0 2px 8px rgba(0,0,0,0.10)',
         }}>
-          {content}
+          {/* margin:auto centres short text but keeps the top of long text reachable */}
+          <div style={{ margin: 'auto' }}>{content}</div>
         </div>
       </div>
     </div>
@@ -8665,7 +8666,8 @@ function MuscleLab({ onBack }) {
   }, [bank]);
 
   /* Which region headers are open */
-  const [openRegions, setOpenRegions] = React.useState(() => new Set([bank[0]?.region]));
+  /* All closed on entry; a region opens when you click it or pick a muscle in it */
+  const [openRegions, setOpenRegions] = React.useState(() => new Set());
 
   /* Auto-open the region whenever the selected muscle changes */
   React.useEffect(() => {
@@ -8676,12 +8678,12 @@ function MuscleLab({ onBack }) {
 
   if (!muscle) {
     return (
-      <div style={{ display: 'flex', minHeight: '100vh', background: '#fff' }}>
+      <div style={{ display: 'flex', height: '100dvh', overflow: 'hidden', background: '#fff' }}>
         <div style={{
-          width: 210, flexShrink: 0,
+          width: 210, flexShrink: 0, height: '100%', boxSizing: 'border-box',
           borderRight: '1px solid rgba(0,0,0,0.10)',
           padding: '24px 0',
-          overflowY: 'auto',
+          overflowY: 'auto', overscrollBehavior: 'contain',
           background: 'rgba(248,247,245,0.95)',
           display: 'flex', flexDirection: 'column',
         }}>
@@ -8734,14 +8736,14 @@ function MuscleLab({ onBack }) {
   }
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: '#fff' }}>
+    <div style={{ display: 'flex', height: '100dvh', overflow: 'hidden', background: '#fff' }}>
 
-      {/* ── Sidebar ── */}
+      {/* ── Sidebar — scrolls on its own, the muscle panel stays put ── */}
       <div style={{
-        width: 210, flexShrink: 0,
+        width: 210, flexShrink: 0, height: '100%', boxSizing: 'border-box',
         borderRight: '1px solid rgba(0,0,0,0.10)',
         padding: '24px 0',
-        overflowY: 'auto',
+        overflowY: 'auto', overscrollBehavior: 'contain',
         background: 'rgba(248,247,245,0.95)',
         display: 'flex', flexDirection: 'column',
       }}>
@@ -8905,40 +8907,44 @@ function MuscleLab({ onBack }) {
         })}
       </div>
 
-      {/* ── Main content ── */}
-      <div style={{ flex: 1, padding: '32px 36px', overflowY: 'auto',
+      {/* ── Main content — fits the window height (scrolls only when zoomed in) ── */}
+      <div style={{ flex: 1, minWidth: 0, height: '100%', boxSizing: 'border-box',
+        padding: '28px 60px 20px 36px', overflowY: 'auto', overscrollBehavior: 'contain',
         display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
 
         {/* Zoom control row */}
-        <div style={{ width: '100%', maxWidth: 700, display: 'flex', justifyContent: 'flex-end', marginBottom: 10 }}>
+        <div style={{ width: '100%', maxWidth: 700, display: 'flex', justifyContent: 'flex-end', marginBottom: 10, flexShrink: 0 }}>
           <ZoomControl zoom={labZoom} setZoom={setLabZoom} />
         </div>
 
-        {/* Inner column — capped width, centred */}
-        <div style={{ width: '100%', maxWidth: 700, zoom: labZoom !== 1 ? labZoom : undefined }}>
+        {/* Inner column — capped width, centred, fills the remaining height */}
+        <div style={{ width: '100%', maxWidth: 700, flex: 1, minHeight: 0,
+          display: 'flex', flexDirection: 'column',
+          zoom: labZoom !== 1 ? labZoom : undefined }}>
 
-          {/* Name / Image flip card — height driven by the image */}
+          {/* Name / Image flip card — takes whatever height is left above the four cards */}
           <div
             onClick={() => setImageFlipped(f => !f)}
             style={{
               perspective: '1200px',
               width: '100%',
-              marginBottom: '1.6rem',
+              flex: '1 1 0', minHeight: 180,
+              marginBottom: 14,
               cursor: 'pointer',
               userSelect: 'none',
             }}
           >
             <div style={{
               position: 'relative',
-              width: '100%',
+              width: '100%', height: '100%',
               transformStyle: 'preserve-3d',
               transition: 'transform 0.55s cubic-bezier(0.4,0.2,0.2,1)',
               transform: imageFlipped ? 'rotateY(180deg)' : 'none',
             }}>
 
-              {/* Back — muscle image (position:relative → sets container height) */}
+              {/* Back — muscle image, scaled down to fit the card */}
               <div style={{
-                position: 'relative',
+                position: 'absolute', inset: 0,
                 backfaceVisibility: 'hidden',
                 transform: 'rotateY(180deg)',
                 borderRadius: '14px',
@@ -8950,9 +8956,9 @@ function MuscleLab({ onBack }) {
                   ? <img
                       src={muscle.image}
                       alt={muscle.name}
-                      style={{ width: '100%', display: 'block', objectFit: 'contain' }}
+                      style={{ width: '100%', height: '100%', display: 'block', objectFit: 'contain' }}
                     />
-                  : <div style={{ height: 220, display: 'flex', alignItems: 'center',
+                  : <div style={{ height: '100%', display: 'flex', alignItems: 'center',
                       justifyContent: 'center', color: '#aaa', fontSize: '0.9rem' }}>
                       No image available
                     </div>
@@ -8988,12 +8994,12 @@ function MuscleLab({ onBack }) {
 
           {/* Flip cards */}
           <div style={{
-            display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px',
+            display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', flexShrink: 0,
           }}>
-            <FlipCard label="Origin"      content={muscle.origin} />
-            <FlipCard label="Insertion"   content={muscle.insertion} />
-            <FlipCard label="Innervation" content={muscle.innervation} />
-            <FlipCard label="Function"    content={muscle.function} />
+            <FlipCard label="Origin"      content={muscle.origin}      height="clamp(96px, 16vh, 140px)" />
+            <FlipCard label="Insertion"   content={muscle.insertion}   height="clamp(96px, 16vh, 140px)" />
+            <FlipCard label="Innervation" content={muscle.innervation} height="clamp(96px, 16vh, 140px)" />
+            <FlipCard label="Function"    content={muscle.function}    height="clamp(96px, 16vh, 140px)" />
           </div>
 
         </div>
