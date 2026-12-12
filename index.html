@@ -1891,6 +1891,7 @@
 <script src="physiology-ranges.js"></script>
 <script src="physiology-glossary.js"></script>
 <script src="genetics-written.js"></script>
+<script src="genetics-inheritance.js"></script>
 <script src="vendor/three.min.js"></script>
 <script>if(!window.THREE){document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');}</script>
 <script src="artery-3d-topology.js"></script>
@@ -2435,13 +2436,16 @@ const QUESTION_BANK = {
     get questions() { return this.exams.flatMap(e => e.questions); },
   },
   // Genetics: the written part of the final is its own tool (GeneticsWrittenExam,
-  // data in genetics-written.js), so the subject has no A/B/C/D banks yet.
+  // data in genetics-written.js). The A/B/C/D banks are the inherited-diseases
+  // test (genetics-inheritance.js), its own block on the subject page.
   Genetics: {
     color: '#888',
     icon: '',
     description: 'Medical biology and genetics',
-    exams: [],
-    get questions() { return []; },
+    exams: [
+      ...(window.geneticsInheritanceExams || []),
+    ],
+    get questions() { return this.exams.flatMap(e => e.questions); },
   },
 };
 
@@ -2615,9 +2619,11 @@ function hasAnswer(ans) {
  */
 const DISPLAY_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-function shuffleOptions(options) {
+function shuffleOptions(options, fixedOrder) {
   const entries = Object.entries(options || {});
-  for (let i = entries.length - 1; i > 0; i--) {
+  // fixedOrder: the options are a fixed set of categories (e.g. AD/AR/XR/XD),
+  // where a stable position helps and gives nothing away.
+  for (let i = fixedOrder ? 0 : entries.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [entries[i], entries[j]] = [entries[j], entries[i]];
   }
@@ -2631,8 +2637,8 @@ function shuffleOptions(options) {
 /* Stable for the lifetime of the mounted card, so options do not jump around
  * while the user is reading them. A new question means a new mount (the lists
  * are keyed by question id), which reshuffles. */
-function useShuffledOptions(options) {
-  return useState(() => shuffleOptions(options))[0];
+function useShuffledOptions(options, fixedOrder) {
+  return useState(() => shuffleOptions(options, fixedOrder))[0];
 }
 
 function OptionButton({ letter, text, state, onClick, disabled }) {
@@ -2650,7 +2656,7 @@ function OptionButton({ letter, text, state, onClick, disabled }) {
 
 function QuestionCard({ question, index, answer, onSelect, submitted }) {
   const { id, topic, subtopic, question: qText, options, correct, explanation } = question;
-  const shownOptions = useShuffledOptions(options);
+  const shownOptions = useShuffledOptions(options, question.fixedOrder);
 
   const isMulti = Array.isArray(correct);
   const ansArr  = isMulti ? (answer || []) : null;
@@ -5420,17 +5426,26 @@ const SUBJECT_PAGES = {
   },
 
   Genetics: {
-    groups: [{ label: 'Written part', names: [] }],
-    hidePool: true,
+    // Each block is its own tab. The written part has no A/B/C/D bank (it is the
+    // Written Exam Simulator tool), so only blocks with a bank show a tab.
+    groups: [
+      { label: 'Inherited diseases', names: ['Inherited Diseases'] },
+    ],
     tools: () => {
       const g = window.GENETICS_WRITTEN;
       const n = g && g.old ? g.old.length + g.new.length : 0;
-      return [{ type: 'genetics_written', name: 'Written Exam Simulator',
-        meta: 'Old and new version, ' + n + ' questions · mock exam or one by one · flags and explanations' }];
+      const ih = window.GENETICS_INHERITANCE;
+      const nd = ih ? ih.order.reduce((k, m) => k + ih.diseases[m].length, 0) : 0;
+      return [
+        { type: 'genetics_written', name: 'Written Exam Simulator',
+          meta: 'Old and new version, ' + n + ' questions · mock exam or one by one · flags and explanations' },
+        { type: 'genetics_inheritance', name: 'Inheritance Patterns',
+          meta: nd + ' diseases by AD · AR · XR · XD · mnemonics and pedigree patterns, then the Inherited Diseases test' },
+      ];
     },
     counter: () => {
       const g = window.GENETICS_WRITTEN;
-      return g && g.old ? (g.old.length + g.new.length) + ' past exam questions' : '';
+      return g && g.old ? (g.old.length + g.new.length) + ' past written-exam questions' : '';
     },
   },
 };
@@ -13101,6 +13116,15 @@ const PAGE_INSTRUCTIONS = {
       'Values you have not got right yet come first in new rounds.',
     ],
   },
+  genetics_inheritance: {
+    title: 'Inheritance Patterns',
+    steps: [
+      'The diseases are grouped by how they are inherited: autosomal dominant (AD), autosomal recessive (AR), X-linked recessive (XR) and X-linked dominant (XD).',
+      'Open a group to see its mnemonic, its pedigree pattern and its diseases. The mnemonic word for each disease is written next to it.',
+      'Learn the mnemonic first, then take the "Inherited Diseases" test in the Inherited diseases tab on the Genetics page.',
+      'The test is a normal A/B/C/D exam: A is always AD, B AR, C XR and D XD. Diseases you get right are left out of the next try, and the ones you miss show up under weakest areas.',
+    ],
+  },
   genetics_written: {
     title: 'Written Exam Simulator',
     steps: [
@@ -15373,7 +15397,7 @@ function InstantFeedbackExam({ subject, examIndex, onBack }) {
   const isCorrect = chosen === q?.correct;
 
   // Reshuffles whenever the question changes; stable while one is on screen.
-  const shownOptions = React.useMemo(() => shuffleOptions(q?.options), [idx, q]);
+  const shownOptions = React.useMemo(() => shuffleOptions(q?.options, q?.fixedOrder), [idx, q]);
 
   function handleChoose(letter) {
     if (revealed) return;
@@ -16840,40 +16864,42 @@ const GW_CSS = `
 .gw-desk.single { grid-template-columns: 1fr; max-width: 1060px; margin: 0 auto; }
 .gw-col { max-height: calc(100vh - 120px); overflow-y: auto; border-radius: 4px; }
 @media (max-width: 1100px) { .gw-desk { grid-template-columns: 1fr; } .gw-col { max-height: none; overflow: visible; } }
-.gw-paper { background: #fff; border: 1px solid rgba(0,0,0,.14); box-shadow: 0 1px 3px rgba(0,0,0,.06); padding: 28px 30px 34px; font-family: Arial, Helvetica, sans-serif; font-size: 13.4px; line-height: 1.42; color: #111; margin-bottom: 18px; }
+.gw-paper { background: #fff; border: 1px solid rgba(0,0,0,.14); box-shadow: 0 1px 3px rgba(0,0,0,.06); padding: 28px 30px 34px; font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.55; color: #111; margin-bottom: 18px; }
 .gw-head { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; margin-bottom: 14px; }
 .gw-head .t1 { font-size: 16px; font-style: italic; }
 .gw-head .t2 { font-size: 15px; letter-spacing: .02em; }
 .gw-cols { column-count: 2; column-gap: 26px; }
 @media (max-width: 760px) { .gw-cols { column-count: 1; } }
-.gw-q { break-inside: avoid-column; margin-bottom: 9px; text-align: justify; }
+.gw-q { break-inside: avoid-column; margin-bottom: 12px; text-align: left; }
+.gw-q::after { content: ''; display: block; clear: both; }
 .gw-q.inc { opacity: .82; }
-.gw-qn { font-weight: 700; margin-right: 4px; }
+.gw-qn { font-weight: 700; font-size: 16px; margin-right: 6px; }
 .gw-sub { padding-left: 16px; text-indent: -12px; margin-left: 14px; text-align: left; }
 .gw-seq { font-weight: 700; font-size: 14.5px; letter-spacing: .04em; margin: 9px 0 9px 24px; white-space: nowrap; }
 .gw-frame { border: 1.4px solid #111; padding: 0 2px; }
 .gw-fig { margin: 10px 0; overflow-x: auto; text-align: left; }
 .gw-fig svg { display: block; max-width: 100%; height: auto; }
 .gw-img { width: 100%; height: auto; border: 1px solid rgba(0,0,0,.1); margin: 8px 0 4px; }
-.gw-flag { font: inherit; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; background: none; border: 1px solid rgba(0,0,0,.18); border-radius: 5px; padding: 1px 6px; margin-left: 6px; color: var(--sb-ink-3); cursor: pointer; vertical-align: 2px; }
+.gw-flag { float: right; margin: 0 0 6px 14px; font-family: var(--sb-sans); font-size: 12px; line-height: 1.2; background: var(--sb-card); border: 1px solid rgba(0,0,0,.2); border-radius: 7px; padding: 5px 11px; color: var(--sb-ink-2); cursor: pointer; }
+.gw-flag.static { float: none; margin: 0; }
 .gw-flag.on { background: var(--sb-ink); color: #fff; border-color: var(--sb-ink); }
 .gw-inc { border: 1px dashed rgba(0,0,0,.35); border-radius: 6px; padding: 7px 10px; font-size: 12px; color: var(--sb-ink-2); margin: 6px 0; font-family: var(--sb-sans); }
 .gw-ans-head { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin-bottom: 12px; }
-.gw-name { display: flex; gap: 8px; align-items: baseline; font-weight: 700; font-size: 13.5px; }
+.gw-name { display: flex; gap: 8px; align-items: baseline; font-weight: 700; font-size: 14.5px; }
 .gw-name span.l { flex: 1; border-bottom: 1px solid #111; min-width: 120px; height: 16px; }
 .gw-result { border: 2px solid #111; min-width: 72px; height: 38px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; }
 .gw-sec { border-top: 1.4px dashed #555; padding: 9px 0 10px; }
 .gw-sec:last-child { border-bottom: 1.4px dashed #555; }
 .gw-line { display: flex; gap: 8px; align-items: baseline; margin: 5px 0; flex-wrap: wrap; }
 .gw-line b { font-weight: 700; }
-.gw-in { flex: 1; min-width: 160px; font: inherit; font-family: 'Comic Sans MS', 'Bradley Hand', 'Segoe Print', cursive; font-size: 14px; color: #1f2a6b; border: 0; border-bottom: 1px dotted #444; background: transparent; padding: 2px 4px; outline: none; }
+.gw-in { flex: 1; min-width: 160px; font: inherit; font-family: 'Comic Sans MS', 'Bradley Hand', 'Segoe Print', cursive; font-size: 16px; color: #1f2a6b; border: 0; border-bottom: 1px dotted #444; background: transparent; padding: 2px 4px; outline: none; }
 .gw-in:focus { border-bottom: 1.5px solid #111; }
 .gw-in.ok { border-bottom: 2px solid #4a7c6a; color: #4a7c6a; }
 .gw-in.bad { border-bottom: 2px solid #7c4a4a; color: #7c4a4a; }
 .gw-in.blank { border-bottom: 2px solid #b5b5b0; }
 .gw-in.pend { border-bottom: 2px dashed #111; }
 .gw-tbl { border-collapse: collapse; margin: 4px 0; }
-.gw-tbl td, .gw-tbl th { border: 1.4px solid #111; min-width: 44px; height: 26px; text-align: center; font-size: 13px; padding: 0 6px; }
+.gw-tbl td, .gw-tbl th { border: 1.4px solid #111; min-width: 44px; height: 28px; text-align: center; font-size: 14px; padding: 0 6px; }
 .gw-tbl th { font-weight: 700; }
 .gw-cell { cursor: pointer; font-family: 'Comic Sans MS', 'Bradley Hand', cursive; font-size: 17px; color: #1f2a6b; user-select: none; }
 .gw-cell.ok { background: rgba(74,124,106,.16); color: #4a7c6a; }
@@ -16889,7 +16915,7 @@ const GW_CSS = `
 .gw-padbar { display: flex; gap: 6px; margin-top: 4px; }
 .gw-padbar button { font: inherit; font-family: var(--sb-sans); font-size: 11px; padding: 2px 8px; border: 1px solid rgba(0,0,0,.2); background: #fff; border-radius: 5px; cursor: pointer; }
 .gw-padbar button.on { background: var(--sb-ink); color: #fff; }
-.gw-ex { margin-top: 8px; padding: 10px 12px; background: var(--sb-cream); border: 1px solid var(--sb-line-soft); border-radius: 8px; font-family: var(--sb-sans); font-size: 12.8px; line-height: 1.5; color: var(--sb-ink); }
+.gw-ex { margin-top: 8px; padding: 12px 14px; background: var(--sb-cream); border: 1px solid var(--sb-line-soft); border-radius: 8px; font-family: var(--sb-sans); font-size: 14px; line-height: 1.55; color: var(--sb-ink); }
 .gw-ex .m { font-weight: 700; }
 .gw-ex .ok { color: #4a7c6a; font-weight: 700; }
 .gw-ex .bad { color: #7c4a4a; font-weight: 700; }
@@ -16911,6 +16937,17 @@ const GW_CSS = `
 .gw-dot.bad { background: rgba(124,74,74,.2); }
 .gw-dot.part { background: repeating-linear-gradient(45deg, rgba(74,124,106,.2) 0 4px, rgba(124,74,74,.2) 4px 8px); }
 .gw-dot.fl { outline: 2px solid var(--sb-ink); outline-offset: 1px; }
+.gw-focus { padding: 26px 32px 30px; }
+.gw-ftop { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(0,0,0,.08); font-family: var(--sb-sans); }
+.gw-fnum { font-family: var(--sb-serif); font-size: 22px; color: var(--sb-ink); }
+.gw-fnum span { font-family: var(--sb-sans); font-size: 12.5px; color: var(--sb-ink-3); margin-left: 10px; }
+.gw-fq { font-size: 19px; line-height: 1.6; color: #111; }
+.gw-fq .gw-sub { margin-top: 4px; }
+.gw-fq .gw-seq { font-size: 19px; }
+.gw-fans { margin-top: 20px; padding-top: 16px; border-top: 1.4px dashed #555; font-size: 16px; }
+.gw-fans .gw-in { font-size: 17px; }
+.gw-fans .gw-name, .gw-fans .gw-line b { font-size: 16px; }
+@media (max-width: 760px) { .gw-focus { padding: 20px 18px 24px; } .gw-fq { font-size: 17.5px; } }
 `;
 
 /* ── marking helpers ── */
@@ -17156,12 +17193,17 @@ function GwExplain({ q, st, ans, self, setSelf, paper }) {
   );
 }
 
-/* question text block, as printed on the paper */
+function GwFlag({ flagged, onFlag, className }) {
+  return <button className={'gw-flag' + (flagged ? ' on' : '') + (className ? ' ' + className : '')} onClick={onFlag}
+    title={flagged ? 'Remove the flag' : 'Flag this question as hard'}>{flagged ? 'Flagged' : 'Flag'}</button>;
+}
+
+/* question text block, as printed on the paper (flag at the top right, out of the text) */
 function GwQuestionText({ q, flagged, onFlag, numberStyle }) {
   return (
     <div className={'gw-q' + (q.incomplete ? ' inc' : '')}>
+      <GwFlag flagged={flagged} onFlag={onFlag} />
       <span className="gw-qn">{q.n}.</span>
-      <button className={'gw-flag' + (flagged ? ' on' : '')} onClick={onFlag} title="Flag this question as hard">{flagged ? 'Flagged' : 'Flag'}</button>
       <span dangerouslySetInnerHTML={{ __html: q.html }} />
       {q.image && <img className="gw-img" src={q.image.img} alt={q.image.caption} />}
     </div>
@@ -17442,20 +17484,27 @@ function GeneticsWrittenExam({ onBack }) {
           <span className="gw-meta">question {idx + 1} of {ids.length}</span>
         </div>
         <div className="gw-dots">
-          {ids.map((id, i) => <div key={id} className={'gw-dot ' + dotCls(id) + (i === idx ? ' cur' : '') + (store.flags[id] ? ' fl' : '')} onClick={() => go(i)} title={byId[id].topic}>{i + 1}</div>)}
+          {ids.map((id, i) => <div key={id} className={'gw-dot ' + dotCls(id) + (i === idx ? ' cur' : '') + (store.flags[id] ? ' fl' : '')} onClick={() => go(i)} title={'Question ' + (i + 1)}>{i + 1}</div>)}
         </div>
-        <div className="gw-paper">
-          <div className="gw-head"><span className="t1">{V.head}</span><span className="t2" style={{ fontSize: 12, fontWeight: 400, fontFamily: 'var(--sb-sans)', color: 'var(--sb-ink-3)' }}>{V.label}</span></div>
-          <GwQuestionText q={q} flagged={!!store.flags[q.id]} onFlag={() => toggleFlag(q.id)} />
-          <div style={{ borderTop: '1.4px dashed #555', marginTop: 12, paddingTop: 10 }}>
-            <div className="gw-lbl" style={{ fontFamily: 'var(--sb-sans)', marginBottom: 6 }}>Answer sheet</div>
+        <div className="gw-paper gw-focus">
+          <div className="gw-ftop">
+            <span className="gw-fnum">Question {idx + 1}{view.title !== V.label && <span>{V.label}</span>}</span>
+            <GwFlag className="static" flagged={!!store.flags[q.id]} onFlag={() => toggleFlag(q.id)} />
+          </div>
+          <div className="gw-fq">
+            <span dangerouslySetInnerHTML={{ __html: q.html }} />
+            {q.image && <img className="gw-img" src={q.image.img} alt={q.image.caption} />}
+          </div>
+          <div className="gw-fans">
+            <div className="gw-lbl" style={{ fontFamily: 'var(--sb-sans)', marginBottom: 10 }}>Your answer</div>
             <GwAnswers paper={{ format: q.version }} q={q} ans={answers[key]} setAns={v => setAnswers(Object.assign({}, answers, { [key]: v }))}
               self={selves[key]} setSelf={setSelf} marked={isMarked} />
           </div>
         </div>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'space-between', alignItems: 'center' }}>
           <button className="gw-btn" disabled={idx === 0} onClick={() => go(idx - 1)}>← Previous</button>
-          <span className="gw-meta">{q.topic}</span>
+          {/* the topic can give the answer away (e.g. "autosomal dominant"), so it shows only after checking */}
+          <span className="gw-meta">{isMarked ? q.topic : ''}</span>
           <span style={{ display: 'flex', gap: 8 }}>
             {!isMarked && <button className="gw-btn dark" onClick={check}>Check this question</button>}
             <button className={'gw-btn' + (isMarked ? ' dark' : '')} disabled={idx === ids.length - 1} onClick={() => go(idx + 1)}>{isMarked ? 'Next →' : 'Skip →'}</button>
@@ -17465,6 +17514,99 @@ function GeneticsWrittenExam({ onBack }) {
     </div>
   );
 }
+// ─────────────────────────────────────────────────────────────
+// GENETICS — INHERITANCE PATTERNS (study sheet)
+// Data: genetics-inheritance.js (window.GENETICS_INHERITANCE).
+// The matching A/B/C/D test is the "Inherited Diseases" bank in
+// QUESTION_BANK.Genetics, so it uses the normal exam screen.
+// ─────────────────────────────────────────────────────────────
+const IH_CSS = `
+.ih-root { min-height: 100vh; background: var(--sb-panel); padding: 36px 24px 60px; box-sizing: border-box; font-family: var(--sb-sans); color: var(--sb-ink); }
+.ih-wrap { max-width: 860px; margin: 0 auto; }
+.ih-bar { display: flex; align-items: center; gap: 12px; padding-right: 60px; margin-bottom: 24px; }
+.ih-group { background: var(--sb-card); border: 1px solid rgba(0,0,0,.12); border-radius: 13px; margin-bottom: 12px; overflow: hidden; }
+.ih-head { width: 100%; display: flex; align-items: center; gap: 16px; padding: 16px 20px; background: none; border: 0; cursor: pointer; font: inherit; color: inherit; text-align: left; }
+.ih-code { font-family: var(--sb-serif); font-size: 26px; min-width: 44px; letter-spacing: .02em; }
+.ih-name { font-size: 15px; font-weight: 600; }
+.ih-sub { font-size: 12px; color: var(--sb-ink-3); margin-top: 2px; }
+.ih-toggle { margin-left: auto; font-size: 12.5px; color: var(--sb-ink-3); flex-shrink: 0; }
+.ih-body { border-top: 1px solid var(--sb-line-soft); padding: 16px 20px 8px; }
+.ih-mn { background: var(--sb-cream); border: 1px solid var(--sb-line-soft); border-radius: 10px; padding: 13px 16px; margin-bottom: 12px; }
+.ih-phrase { font-family: var(--sb-serif); font-size: 19px; line-height: 1.45; margin-top: 4px; }
+.ih-phrase b { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.ih-pattern { font-size: 13.5px; line-height: 1.55; color: var(--sb-ink-2); margin: 0 0 10px; }
+.ih-row { display: grid; grid-template-columns: 96px 1fr; gap: 14px; padding: 11px 0; border-top: 1px solid rgba(0,0,0,.06); align-items: baseline; }
+.ih-word { font-family: var(--sb-serif); font-size: 15px; color: var(--sb-ink-3); }
+.ih-word b { color: var(--sb-ink); font-weight: 700; }
+.ih-dname { font-size: 15px; font-weight: 600; }
+.ih-syn { font-weight: 400; font-size: 12.5px; color: var(--sb-ink-3); margin-left: 8px; }
+.ih-hint { font-size: 13px; color: var(--sb-ink-2); margin-top: 3px; line-height: 1.45; }
+@media (max-width: 560px) { .ih-row { grid-template-columns: 1fr; gap: 2px; } }
+`;
+
+function InheritanceStudy({ onBack }) {
+  const D = window.GENETICS_INHERITANCE;
+  const [open, setOpen] = useState({});
+  if (!D) return <div className="ih-root"><button className="topbar-back" onClick={onBack}>← Genetics</button><p>The file genetics-inheritance.js did not load.</p></div>;
+  const total = D.order.reduce((n, m) => n + D.diseases[m].length, 0);
+  const allOpen = D.order.every(m => open[m]);
+  const setAll = v => setOpen(Object.fromEntries(D.order.map(m => [m, v])));
+  /* the first letter of each mnemonic word in bold: the letter that names the disease */
+  const word = w => <><b>{w.charAt(0)}</b>{w.slice(1)}</>;
+  return (
+    <div className="ih-root"><style>{IH_CSS}</style>
+      <div className="ih-wrap">
+        <div className="ih-bar">
+          <button className="topbar-back" onClick={onBack}>← Genetics</button>
+          <span style={{ flex: 1 }} />
+          <button className="gw-link" style={{ font: 'inherit', fontSize: 13, background: 'none', border: 0, color: 'var(--sb-ink-2)', cursor: 'pointer' }}
+            onClick={() => setAll(!allOpen)}>{allOpen ? 'Close all' : 'Open all'}</button>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 22 }}>
+          <span style={{ ...HX_LABEL, letterSpacing: '.11em', fontSize: 10.5, color: 'var(--sb-ink-4)' }}>Genetics · inherited diseases</span>
+          <h1 style={{ margin: 0, fontFamily: 'var(--sb-serif)', fontSize: 31, fontWeight: 400, letterSpacing: '-.015em' }}>Inheritance patterns</h1>
+          <span style={{ fontSize: 13, color: 'var(--sb-ink-3)', lineHeight: 1.5 }}>
+            {total} diseases grouped by how they are inherited. Learn each group's mnemonic first, then take the Inherited Diseases test on the Genetics page.
+          </span>
+        </div>
+        {D.order.map(m => {
+          const M = D.modes[m], list = D.diseases[m], isOpen = !!open[m];
+          return (
+            <div key={m} className="ih-group">
+              <button className="ih-head" onClick={() => setOpen(Object.assign({}, open, { [m]: !isOpen }))}>
+                <span className="ih-code">{m}</span>
+                <span>
+                  <div className="ih-name">{M.name}</div>
+                  <div className="ih-sub">{list.length} diseases · "{M.phrase}"</div>
+                </span>
+                <span className="ih-toggle">{isOpen ? 'Close' : 'Open'}</span>
+              </button>
+              {isOpen && (
+                <div className="ih-body">
+                  <div className="ih-mn">
+                    <div style={HX_LABEL}>Mnemonic</div>
+                    <div className="ih-phrase">{M.words.map((w, i) => <React.Fragment key={i}>{i ? ' ' : ''}{word(w)}</React.Fragment>)}</div>
+                  </div>
+                  <p className="ih-pattern"><span style={{ ...HX_LABEL, marginRight: 8 }}>Pedigree</span>{M.pattern}</p>
+                  {list.map(d => (
+                    <div key={d.name} className="ih-row">
+                      <span className="ih-word">{word(d.word)}</span>
+                      <div>
+                        <div className="ih-dname">{d.name}{d.synonym && <span className="ih-syn">{d.synonym}</span>}</div>
+                        <div className="ih-hint">{d.hint}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /* points of a typical new-version mock (one question per position) for the start page */
 function buildMockPreview(pool) {
   const seen = {}; return pool.filter(q => (seen[q.slot] ? false : (seen[q.slot] = true)));
@@ -17583,6 +17725,8 @@ function App() {
             ? <FormulaBuilder onBack={handleBack} />
           : specialMode?.type === 'genetics_written'
             ? <GeneticsWrittenExam onBack={handleBack} />
+          : specialMode?.type === 'genetics_inheritance'
+            ? <InheritanceStudy onBack={handleBack} />
           : specialMode?.type === 'physiology_sandbox'
             ? <PhysiologySandbox onBack={handleBack} />
           : specialMode?.type === 'instant_feedback'
