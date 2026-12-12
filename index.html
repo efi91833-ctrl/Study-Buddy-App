@@ -1890,6 +1890,7 @@
 <script src="physiology-formulas.js"></script>
 <script src="physiology-ranges.js"></script>
 <script src="physiology-glossary.js"></script>
+<script src="genetics-written.js"></script>
 <script src="vendor/three.min.js"></script>
 <script>if(!window.THREE){document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');}</script>
 <script src="artery-3d-topology.js"></script>
@@ -2433,6 +2434,15 @@ const QUESTION_BANK = {
     ],
     get questions() { return this.exams.flatMap(e => e.questions); },
   },
+  // Genetics: the written part of the final is its own tool (GeneticsWrittenExam,
+  // data in genetics-written.js), so the subject has no A/B/C/D banks yet.
+  Genetics: {
+    color: '#888',
+    icon: '',
+    description: 'Medical biology and genetics',
+    exams: [],
+    get questions() { return []; },
+  },
 };
 
 // ─────────────────────────────────────────────────────────────
@@ -2452,7 +2462,7 @@ function YearHeadline({ name, className }) {
 
 const YEARS = [
   { name: '1st Year', subjects: ['Histology', 'Anatomy', 'Czech', 'Medical Informatics'] },
-  { name: '2nd Year', subjects: ['Physiology'] },
+  { name: '2nd Year', subjects: ['Physiology', 'Genetics'] },
 ];
 
 // ─────────────────────────────────────────────────────────────
@@ -5408,6 +5418,21 @@ const SUBJECT_PAGES = {
       return (count(window.PHYSIO_TF) + count(window.PHYSIO_TF_B2)) + ' T/F questions';
     },
   },
+
+  Genetics: {
+    groups: [{ label: 'Written part', names: [] }],
+    hidePool: true,
+    tools: () => {
+      const g = window.GENETICS_WRITTEN;
+      const n = g && g.old ? g.old.length + g.new.length : 0;
+      return [{ type: 'genetics_written', name: 'Written Exam Simulator',
+        meta: 'Old and new version, ' + n + ' questions · mock exam or one by one · flags and explanations' }];
+    },
+    counter: () => {
+      const g = window.GENETICS_WRITTEN;
+      return g && g.old ? (g.old.length + g.new.length) + ' past exam questions' : '';
+    },
+  },
 };
 
 const HX_LABEL = {
@@ -5513,7 +5538,9 @@ function SubjectPage({ subject, config, onSelectExam, onBack }) {
         <button className="topbar-back" onClick={onBack}>← Subjects</button>
         <span style={{ flex: 1 }} />
         <span style={{ fontSize: 12.5, color: 'var(--sb-ink-4)' }}>
-          {poolSize.toLocaleString()} {config.unit || 'questions'}{config.counter ? ' · ' + config.counter() : ''}
+          {config.hidePool
+            ? (config.counter ? config.counter() : '')
+            : <>{poolSize.toLocaleString()} {config.unit || 'questions'}{config.counter ? ' · ' + config.counter() : ''}</>}
         </span>
       </div>
 
@@ -5639,8 +5666,8 @@ function SubjectPage({ subject, config, onSelectExam, onBack }) {
         </div>
       )}
 
-      {/* ── Question banks: tabs + compact rows ── */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 26 }}>
+      {/* ── Question banks: tabs + compact rows (hidden when no group has a bank yet) ── */}
+      {groups.length > 0 && <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 26 }}>
         <div className="hx-tabs" style={{ display: 'flex', alignItems: 'center', gap: 4,
                                           borderBottom: '1px solid rgba(0,0,0,.1)' }}>
           {groups.map(g => {
@@ -5663,7 +5690,7 @@ function SubjectPage({ subject, config, onSelectExam, onBack }) {
               onClick={() => onSelectExam(meta.exams.indexOf(exam))} />
           ))}
         </div>
-      </div>
+      </div>}
 
       {/* ── Recommended slide libraries ── */}
       {links.length > 0 && (
@@ -13074,6 +13101,18 @@ const PAGE_INSTRUCTIONS = {
       'Values you have not got right yet come first in new rounds.',
     ],
   },
+  genetics_written: {
+    title: 'Written Exam Simulator',
+    steps: [
+      'Every question comes from past written exams. Each question appears once: when the same question came up in several exams, only one copy was kept. Nothing was added.',
+      'There are two exam versions. Old version: 15 questions, 1 point each, the question paper next to the answer sheet. New version: 9 problems with points, on the PROBLEMS | ANSWERS sheet.',
+      '"Mock exam" builds a full paper with one question for each position of the real exam, preferring questions you have not got right yet. Fill everything in, then press Submit.',
+      '"One by one" goes through every question of that version. Press "Check this question" to see right away what you got wrong and why.',
+      'Tick boxes are marked automatically: green right, red wrong, grey left empty (not counted). Written answers are checked by simple rules; when a rule cannot decide, compare yours with the model answer and press "Mine was right" or "Mine was wrong".',
+      'Pedigree questions have a drawing pad. After marking, the correct pedigree appears next to yours.',
+      '"Flag" marks a hard question; open "Flagged" on the start page to repeat it. "Not yet correct" mixes every question you have not got right, from both versions. A line starting with a dot under an explanation means the past answers disagreed; it gives the answer the sources agree on.',
+    ],
+  },
   physiology_sandbox: {
     title: 'Physiology Sandbox',
     steps: [
@@ -16767,6 +16806,670 @@ function Clock({ onBack }) {
   );
 }
 
+// ─────────────────────────────────────────────────────────────
+// GENETICS — WRITTEN EXAM SIMULATOR
+// Data: genetics-written.js (window.GENETICS_WRITTEN, GW_CHECK).
+// Two pools: old version (15 questions, question paper beside the
+// answer sheet) and new version (9 problems, PROBLEMS | ANSWERS sheet).
+// A mock exam takes one question per position. One-by-one mode
+// checks each question as you go. Tick boxes are marked automatically,
+// written answers are compared with simple rules and, when the rule
+// cannot decide, you mark them yourself against the model answer.
+// Results and flags live in localStorage 'sb_genetics_written_v1'.
+// ─────────────────────────────────────────────────────────────
+const GW_KEY = 'sb_genetics_written_v1';
+function gwLoad() {
+  try { const s = JSON.parse(localStorage.getItem(GW_KEY) || 'null'); if (s && s.results) return s; } catch (e) {}
+  return { results: {}, flags: {}, papers: {} };
+}
+function gwSave(s) { try { localStorage.setItem(GW_KEY, JSON.stringify(s)); } catch (e) {} }
+
+const GW_CSS = `
+.gw-root { min-height: 100vh; background: var(--sb-panel); padding: 28px 24px 60px; box-sizing: border-box; font-family: var(--sb-sans); color: var(--sb-ink); }
+.gw-bar { display: flex; align-items: center; gap: 12px; padding-right: 60px; margin-bottom: 18px; flex-wrap: wrap; }
+.gw-bar .gw-title { font-family: var(--sb-serif); font-size: 22px; }
+.gw-btn { font: inherit; font-size: 13px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--sb-line); background: var(--sb-card); color: var(--sb-ink); cursor: pointer; }
+.gw-btn.dark { background: var(--sb-ink); color: #fff; border-color: var(--sb-ink); }
+.gw-btn:disabled { opacity: .45; cursor: default; }
+.gw-link { font: inherit; font-size: 13px; background: none; border: 0; color: var(--sb-ink-2); cursor: pointer; padding: 4px 2px; }
+.gw-meta { font-size: 12px; color: var(--sb-ink-3); }
+.gw-card { background: var(--sb-card); border: 1px solid rgba(0,0,0,.12); border-radius: 13px; padding: 16px 18px; }
+.gw-lbl { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sb-ink-3); }
+.gw-row { display: flex; align-items: center; gap: 12px; padding: 11px 4px; border-bottom: 1px solid rgba(0,0,0,.07); }
+.gw-desk { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.gw-desk.single { grid-template-columns: 1fr; max-width: 1060px; margin: 0 auto; }
+.gw-col { max-height: calc(100vh - 120px); overflow-y: auto; border-radius: 4px; }
+@media (max-width: 1100px) { .gw-desk { grid-template-columns: 1fr; } .gw-col { max-height: none; overflow: visible; } }
+.gw-paper { background: #fff; border: 1px solid rgba(0,0,0,.14); box-shadow: 0 1px 3px rgba(0,0,0,.06); padding: 28px 30px 34px; font-family: Arial, Helvetica, sans-serif; font-size: 13.4px; line-height: 1.42; color: #111; margin-bottom: 18px; }
+.gw-head { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; margin-bottom: 14px; }
+.gw-head .t1 { font-size: 16px; font-style: italic; }
+.gw-head .t2 { font-size: 15px; letter-spacing: .02em; }
+.gw-cols { column-count: 2; column-gap: 26px; }
+@media (max-width: 760px) { .gw-cols { column-count: 1; } }
+.gw-q { break-inside: avoid-column; margin-bottom: 9px; text-align: justify; }
+.gw-q.inc { opacity: .82; }
+.gw-qn { font-weight: 700; margin-right: 4px; }
+.gw-sub { padding-left: 16px; text-indent: -12px; margin-left: 14px; text-align: left; }
+.gw-seq { font-weight: 700; font-size: 14.5px; letter-spacing: .04em; margin: 9px 0 9px 24px; white-space: nowrap; }
+.gw-frame { border: 1.4px solid #111; padding: 0 2px; }
+.gw-fig { margin: 10px 0; overflow-x: auto; text-align: left; }
+.gw-fig svg { display: block; max-width: 100%; height: auto; }
+.gw-img { width: 100%; height: auto; border: 1px solid rgba(0,0,0,.1); margin: 8px 0 4px; }
+.gw-flag { font: inherit; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; background: none; border: 1px solid rgba(0,0,0,.18); border-radius: 5px; padding: 1px 6px; margin-left: 6px; color: var(--sb-ink-3); cursor: pointer; vertical-align: 2px; }
+.gw-flag.on { background: var(--sb-ink); color: #fff; border-color: var(--sb-ink); }
+.gw-inc { border: 1px dashed rgba(0,0,0,.35); border-radius: 6px; padding: 7px 10px; font-size: 12px; color: var(--sb-ink-2); margin: 6px 0; font-family: var(--sb-sans); }
+.gw-ans-head { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin-bottom: 12px; }
+.gw-name { display: flex; gap: 8px; align-items: baseline; font-weight: 700; font-size: 13.5px; }
+.gw-name span.l { flex: 1; border-bottom: 1px solid #111; min-width: 120px; height: 16px; }
+.gw-result { border: 2px solid #111; min-width: 72px; height: 38px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; }
+.gw-sec { border-top: 1.4px dashed #555; padding: 9px 0 10px; }
+.gw-sec:last-child { border-bottom: 1.4px dashed #555; }
+.gw-line { display: flex; gap: 8px; align-items: baseline; margin: 5px 0; flex-wrap: wrap; }
+.gw-line b { font-weight: 700; }
+.gw-in { flex: 1; min-width: 160px; font: inherit; font-family: 'Comic Sans MS', 'Bradley Hand', 'Segoe Print', cursive; font-size: 14px; color: #1f2a6b; border: 0; border-bottom: 1px dotted #444; background: transparent; padding: 2px 4px; outline: none; }
+.gw-in:focus { border-bottom: 1.5px solid #111; }
+.gw-in.ok { border-bottom: 2px solid #4a7c6a; color: #4a7c6a; }
+.gw-in.bad { border-bottom: 2px solid #7c4a4a; color: #7c4a4a; }
+.gw-in.blank { border-bottom: 2px solid #b5b5b0; }
+.gw-in.pend { border-bottom: 2px dashed #111; }
+.gw-tbl { border-collapse: collapse; margin: 4px 0; }
+.gw-tbl td, .gw-tbl th { border: 1.4px solid #111; min-width: 44px; height: 26px; text-align: center; font-size: 13px; padding: 0 6px; }
+.gw-tbl th { font-weight: 700; }
+.gw-cell { cursor: pointer; font-family: 'Comic Sans MS', 'Bradley Hand', cursive; font-size: 17px; color: #1f2a6b; user-select: none; }
+.gw-cell.ok { background: rgba(74,124,106,.16); color: #4a7c6a; }
+.gw-cell.bad { background: rgba(124,74,74,.16); color: #7c4a4a; }
+.gw-cell.miss { background: rgba(0,0,0,.06); }
+.gw-cell.key { box-shadow: inset 0 0 0 2px #4a7c6a; }
+.gw-box { display: flex; align-items: center; gap: 8px; margin: 2px 0; cursor: pointer; font-weight: 700; }
+.gw-box i { width: 22px; height: 22px; border: 1.6px solid #111; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-family: 'Comic Sans MS', cursive; color: #1f2a6b; font-size: 15px; }
+.gw-box.ok i { background: rgba(74,124,106,.16); color: #4a7c6a; }
+.gw-box.bad i { background: rgba(124,74,74,.16); color: #7c4a4a; }
+.gw-box.key i { box-shadow: inset 0 0 0 2px #4a7c6a; }
+.gw-pad { border: 1px solid rgba(0,0,0,.25); background: #fff; touch-action: none; width: 100%; height: 190px; display: block; cursor: crosshair; }
+.gw-padbar { display: flex; gap: 6px; margin-top: 4px; }
+.gw-padbar button { font: inherit; font-family: var(--sb-sans); font-size: 11px; padding: 2px 8px; border: 1px solid rgba(0,0,0,.2); background: #fff; border-radius: 5px; cursor: pointer; }
+.gw-padbar button.on { background: var(--sb-ink); color: #fff; }
+.gw-ex { margin-top: 8px; padding: 10px 12px; background: var(--sb-cream); border: 1px solid var(--sb-line-soft); border-radius: 8px; font-family: var(--sb-sans); font-size: 12.8px; line-height: 1.5; color: var(--sb-ink); }
+.gw-ex .m { font-weight: 700; }
+.gw-ex .ok { color: #4a7c6a; font-weight: 700; }
+.gw-ex .bad { color: #7c4a4a; font-weight: 700; }
+.gw-ex .gr { color: var(--sb-ink-3); font-weight: 700; }
+.gw-ex .note { margin-top: 6px; font-size: 11.5px; color: var(--sb-ink-3); }
+.gw-ex ul { margin: 4px 0 0 0; padding-left: 18px; }
+.gw-self { display: inline-flex; gap: 6px; margin-left: 6px; }
+.gw-self button { font: inherit; font-size: 11.5px; padding: 2px 9px; border-radius: 6px; border: 1px solid rgba(0,0,0,.25); background: #fff; cursor: pointer; }
+.gw-self button.ok { border-color: #4a7c6a; color: #4a7c6a; }
+.gw-self button.bad { border-color: #7c4a4a; color: #7c4a4a; }
+.gw-model svg { max-width: 100%; height: auto; }
+.gw-nrow { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; border-top: 1.2px dashed #555; padding: 10px 0; }
+.gw-nrow:last-of-type { border-bottom: 1.2px dashed #555; }
+@media (max-width: 760px) { .gw-nrow { grid-template-columns: 1fr; } }
+.gw-dots { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 14px; }
+.gw-dot { width: 26px; height: 26px; border-radius: 6px; border: 1px solid rgba(0,0,0,.18); background: var(--sb-card); font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.gw-dot.cur { border: 2px solid var(--sb-ink); }
+.gw-dot.ok { background: rgba(74,124,106,.2); }
+.gw-dot.bad { background: rgba(124,74,74,.2); }
+.gw-dot.part { background: repeating-linear-gradient(45deg, rgba(74,124,106,.2) 0 4px, rgba(124,74,74,.2) 4px 8px); }
+.gw-dot.fl { outline: 2px solid var(--sb-ink); outline-offset: 1px; }
+`;
+
+/* ── marking helpers ── */
+function gwScorable(q) { return !q.incomplete && (q.parts || []).length > 0; }
+function gwPartAnswered(p, a) {
+  if (p.type === 'grid' || p.type === 'ndtable') return Array.isArray(a) && a.some(v => v === true || v === false);
+  if (p.type === 'choice') return a != null;
+  if (p.type === 'sketch') return !!(a && a.length);
+  return !!(a && String(a).trim());
+}
+/* auto verdict for a text-like part: true / false / null (needs self-marking) */
+function gwAuto(p, a) {
+  if (!p.check) return null;
+  try { return p.check(a); } catch (e) { return null; }
+}
+/* status of one part: 'blank' | 'ok' | 'bad' | 'pend' (+ cells for tables) */
+function gwPartStatus(p, a, self) {
+  if (!gwPartAnswered(p, a)) return { st: 'blank' };
+  if (p.type === 'grid' || p.type === 'ndtable') {
+    const cells = p.answer.map((v, i) => (a[i] === true || a[i] === false) ? (a[i] === v ? 'ok' : 'bad') : 'miss');
+    const all = cells.every(c => c === 'ok');
+    return { st: all ? 'ok' : 'bad', cells };
+  }
+  if (p.type === 'choice') return { st: a === p.answer ? 'ok' : 'bad' };
+  if (self === true) return { st: 'ok', self: true };
+  if (self === false) return { st: 'bad', self: true };
+  if (p.type === 'sketch') return { st: 'pend' };
+  const v = gwAuto(p, a);
+  return { st: v === true ? 'ok' : v === false ? 'bad' : 'pend', auto: v != null };
+}
+/* points of one part (new papers: pts per part / per cell; old papers counted per question) */
+function gwPartPoints(p, s) {
+  if (p.type === 'grid' || p.type === 'ndtable') {
+    const per = p.pts || 1;
+    return { got: (s.cells || []).filter(c => c === 'ok').length * per, max: p.answer.length * per };
+  }
+  const max = p.pts || 1;
+  return { got: s.st === 'ok' ? max : 0, max };
+}
+function gwQuestionStatus(q, ans, self) {
+  if (!gwScorable(q)) return { st: 'na', parts: [] };
+  const parts = q.parts.map(p => gwPartStatus(p, (ans || {})[p.k], (self || {})[p.k]));
+  const answered = parts.filter(s => s.st !== 'blank');
+  if (!answered.length) return { st: 'blank', parts };
+  if (answered.some(s => s.st === 'pend')) return { st: 'pend', parts };
+  const ok = answered.every(s => s.st === 'ok');
+  const some = answered.some(s => s.st === 'ok' || (s.cells && s.cells.includes('ok')));
+  return { st: ok ? 'ok' : some ? 'part' : 'bad', parts };
+}
+
+/* ── small pieces ── */
+function GwHtml({ html, className }) { return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />; }
+
+function GwSketch({ value, onChange, disabled }) {
+  const ref = useRef(null);
+  const strokes = useRef(value || []);
+  const cur = useRef(null);
+  const [mode, setMode] = useState('pen');
+  const draw = useCallback(() => {
+    const c = ref.current; if (!c) return;
+    const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    if (c.width !== Math.round(r.width * dpr)) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
+    const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height);
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    strokes.current.forEach(s => {
+      g.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
+      g.strokeStyle = '#1f2a6b'; g.lineWidth = s.erase ? 16 : 2;
+      g.beginPath(); s.pts.forEach(([x, y], i) => i ? g.lineTo(x * r.width, y * r.height) : g.moveTo(x * r.width, y * r.height)); g.stroke();
+    });
+    g.globalCompositeOperation = 'source-over';
+  }, []);
+  useEffect(() => { draw(); const f = () => draw(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, [draw]);
+  const pos = e => { const r = ref.current.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  const down = e => { if (disabled) return; e.preventDefault(); ref.current.setPointerCapture(e.pointerId); cur.current = { erase: mode === 'erase', pts: [pos(e)] }; strokes.current = strokes.current.concat([cur.current]); draw(); };
+  const move = e => { if (!cur.current) return; cur.current.pts.push(pos(e)); draw(); };
+  const up = () => { if (!cur.current) return; cur.current = null; onChange(strokes.current.slice()); };
+  return (
+    <div>
+      <canvas ref={ref} className="gw-pad" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} style={{ opacity: disabled ? .9 : 1 }} />
+      {!disabled && (
+        <div className="gw-padbar">
+          <button className={mode === 'pen' ? 'on' : ''} onClick={() => setMode('pen')}>Pen</button>
+          <button className={mode === 'erase' ? 'on' : ''} onClick={() => setMode('erase')}>Eraser</button>
+          <button onClick={() => { strokes.current = strokes.current.slice(0, -1); draw(); onChange(strokes.current.slice()); }}>Undo</button>
+          <button onClick={() => { strokes.current = []; draw(); onChange([]); }}>Clear</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* The answer-sheet block for one question (inputs before marking, marks + explanations after). */
+function GwAnswers({ paper, q, ans, setAns, self, setSelf, marked, compact }) {
+  const st = marked ? gwQuestionStatus(q, ans, self) : null;
+  const a = ans || {};
+  const set = (k, v) => setAns(Object.assign({}, a, { [k]: v }));
+  if (q.incomplete) return <div className="gw-inc">{q.incomplete}</div>;
+
+  const hla = q.parts.filter(p => p.hla);
+  const rendered = [];
+  q.parts.forEach((p, i) => {
+    const s = st ? st.parts[i] : null;
+    const cls = s ? s.st : '';
+    if (p.hla) {
+      if (p === hla[0]) {
+        rendered.push(
+          <div key="hla" style={{ overflowX: 'auto' }}>
+            <table className="gw-tbl" style={{ width: '100%' }}>
+              <thead><tr><th style={{ border: 0 }} />{hla.map(h => <th key={h.k}>{h.label}</th>)}</tr></thead>
+              <tbody><tr><th style={{ width: 84 }}>HLA haplotypes</th>{hla.map(h => {
+                const hs = st ? st.parts[q.parts.indexOf(h)] : null;
+                return <td key={h.k} style={{ padding: 4 }}>
+                  <input className={'gw-in ' + (hs ? hs.st : '')} style={{ width: '100%', minWidth: 90 }} disabled={marked}
+                    value={a[h.k] || ''} onChange={e => set(h.k, e.target.value)} />
+                </td>;
+              })}</tr></tbody>
+            </table>
+          </div>);
+      }
+      return;
+    }
+    if (p.type === 'grid' || p.type === 'ndtable') {
+      const cols = p.type === 'grid' ? ['a', 'b', 'c', 'd'] : p.cols;
+      const val = Array.isArray(a[p.k]) ? a[p.k] : [];
+      const toggle = (ci, v) => { if (marked) return; const n = cols.map((_, j) => val[j]); n[ci] = n[ci] === v ? undefined : v; set(p.k, n); };
+      if (p.type === 'grid') {
+        rendered.push(
+          <table key={p.k} className="gw-tbl"><tbody>
+            <tr><td /> {cols.map(c => <th key={c}>{c}</th>)}</tr>
+            {[true, false].map(v => (
+              <tr key={String(v)}><th style={{ textAlign: 'left' }}>{v ? 'yes' : 'no'}</th>
+                {cols.map((c, ci) => {
+                  const chosen = val[ci] === v;
+                  let k = '';
+                  if (s && s.cells) { if (chosen) k = s.cells[ci]; else if (s.cells[ci] === 'miss' && p.answer[ci] === v) k = 'miss key'; else if (p.answer[ci] === v && s.cells[ci] === 'bad') k = 'key'; }
+                  return <td key={c} className={'gw-cell ' + k} onClick={() => toggle(ci, v)}>{chosen ? 'X' : ''}</td>;
+                })}
+              </tr>))}
+          </tbody></table>);
+      } else {
+        rendered.push(
+          <table key={p.k} className="gw-tbl" style={{ width: '100%' }}><tbody>
+            <tr><th colSpan={cols.length}>NONDISJUNCTION</th></tr>
+            <tr>{cols.map(c => <th key={c} style={{ fontSize: 12, padding: '3px 6px' }}>{c.split(', ').map((x, j) => <div key={j}>{x}{j === 0 ? ',' : ''}</div>)}</th>)}</tr>
+            <tr>{cols.map((c, ci) => {
+              const v = val[ci];
+              let k = '';
+              if (s && s.cells) k = s.cells[ci] === 'miss' ? 'miss' : s.cells[ci];
+              return <td key={c} className={'gw-cell ' + k} style={{ height: 34 }}
+                onClick={() => toggle(ci, v === true ? false : v === false ? undefined : true)}>
+                {v === true ? 'yes' : v === false ? 'no' : ''}</td>;
+            })}</tr>
+          </tbody></table>);
+      }
+      return;
+    }
+    if (p.type === 'choice') {
+      rendered.push(
+        <div key={p.k} className="gw-line" style={{ alignItems: 'flex-start' }}>
+          <b>{p.label}</b>
+          <div>{p.options.map((o, oi) => {
+            let k = '';
+            if (s) { if (a[p.k] === oi) k = oi === p.answer ? 'ok' : 'bad'; else if (oi === p.answer) k = 'key'; }
+            return <div key={o} className={'gw-box ' + k} onClick={() => !marked && set(p.k, a[p.k] === oi ? null : oi)}><i>{a[p.k] === oi ? 'X' : ''}</i>{o}</div>;
+          })}</div>
+        </div>);
+      return;
+    }
+    if (p.type === 'sketch') {
+      rendered.push(
+        <div key={p.k} style={{ margin: '4px 0' }}>
+          <b>{p.label}</b>
+          <GwSketch value={a[p.k]} onChange={v => set(p.k, v)} disabled={marked} />
+        </div>);
+      return;
+    }
+    rendered.push(
+      <div key={p.k} className="gw-line">
+        {p.label && <b>{p.label}</b>}
+        <input className={'gw-in ' + cls} disabled={marked} value={a[p.k] || ''} onChange={e => set(p.k, e.target.value)}
+          style={p.wide ? { minWidth: 260 } : null} />
+      </div>);
+  });
+
+  return (
+    <div>
+      {q.answerHead && <div style={{ fontWeight: 700, marginBottom: 2 }}>{q.answerHead}</div>}
+      {rendered}
+      {marked && <GwExplain q={q} st={st} ans={a} self={self} setSelf={setSelf} paper={paper} />}
+    </div>
+  );
+}
+
+function GwExplain({ q, st, ans, self, setSelf, paper }) {
+  const letters = ['a', 'b', 'c', 'd'];
+  return (
+    <div className="gw-ex">
+      {q.parts.map((p, i) => {
+        const s = st.parts[i];
+        const tag = s.st === 'ok' ? <span className="ok">Correct</span> : s.st === 'bad' ? <span className="bad">Wrong</span>
+          : s.st === 'blank' ? <span className="gr">Not answered (not counted)</span> : <span className="m">Mark yourself:</span>;
+        const pts = paper.format === 'new' ? (() => { const x = gwPartPoints(p, s); return ` · ${x.got}/${x.max} b`; })() : '';
+        if (p.type === 'grid' || p.type === 'ndtable') {
+          const cols = p.type === 'grid' ? letters : p.cols;
+          return (
+            <div key={p.k} style={{ marginBottom: 6 }}>
+              {tag}<span className="gw-meta">{pts}</span>
+              <ul>{cols.map((c, ci) => (
+                <li key={c}><span className={s.cells && s.cells[ci] === 'ok' ? 'ok' : s.cells && s.cells[ci] === 'bad' ? 'bad' : 'gr'}>{c}) {p.answer[ci] ? 'yes' : 'no'}</span> — {p.why[ci]}</li>))}
+              </ul>
+            </div>);
+        }
+        if (p.type === 'choice') {
+          return (
+            <div key={p.k} style={{ marginBottom: 6 }}>
+              <b>{p.label}</b> {tag}
+              <ul>{p.options.map((o, oi) => <li key={o}><span className={oi === p.answer ? 'ok' : ''}>{o}</span> — {p.why[oi]}</li>)}</ul>
+            </div>);
+        }
+        const needSelf = s.st === 'pend' || (s.self);
+        return (
+          <div key={p.k} style={{ marginBottom: 8 }}>
+            <div>
+              <b>{p.label || 'Answer'}</b> {tag}
+              {needSelf && (
+                <span className="gw-self">
+                  <button className={self && self[p.k] === true ? 'ok' : ''} onClick={() => setSelf(Object.assign({}, self, { [p.k]: true }))}>Mine was right</button>
+                  <button className={self && self[p.k] === false ? 'bad' : ''} onClick={() => setSelf(Object.assign({}, self, { [p.k]: false }))}>Mine was wrong</button>
+                </span>)}
+              <span className="gw-meta">{pts}</span>
+            </div>
+            {p.type === 'sketch'
+              ? <div className="gw-model" dangerouslySetInnerHTML={{ __html: p.model }} />
+              : <div><span className="m">Model answer:</span> {p.model}</div>}
+            {p.explain && <div>{p.explain}</div>}
+            {p.wrong && p.wrong.length > 0 && <ul>{p.wrong.map((w, j) => <li key={j}>{w}</li>)}</ul>}
+          </div>);
+      })}
+      {q.explain && <div style={{ marginTop: 4 }}>{q.explain}</div>}
+      {q.consensus && <div className="note" style={{ color: 'var(--sb-ink-2)' }}>• {q.consensus}</div>}
+      {q.source && <div className="note">Note: {q.source}</div>}
+    </div>
+  );
+}
+
+/* question text block, as printed on the paper */
+function GwQuestionText({ q, flagged, onFlag, numberStyle }) {
+  return (
+    <div className={'gw-q' + (q.incomplete ? ' inc' : '')}>
+      <span className="gw-qn">{q.n}.</span>
+      <button className={'gw-flag' + (flagged ? ' on' : '')} onClick={onFlag} title="Flag this question as hard">{flagged ? 'Flagged' : 'Flag'}</button>
+      <span dangerouslySetInnerHTML={{ __html: q.html }} />
+      {q.image && <img className="gw-img" src={q.image.img} alt={q.image.caption} />}
+    </div>
+  );
+}
+
+function gwMax(fmt, qs) {
+  if (fmt === 'old') return qs.filter(gwScorable).length;
+  return qs.filter(gwScorable).reduce((n, q) => n + q.parts.reduce((m, p) => m + gwPartPoints(p, { st: 'blank', cells: [] }).max, 0), 0);
+}
+function gwScore(fmt, qs, answers, selves) {
+  let got = 0, pend = 0;
+  qs.forEach(q => {
+    if (!gwScorable(q)) return;
+    const st = gwQuestionStatus(q, answers[q.id], selves[q.id]);
+    if (st.st === 'pend') pend++;
+    if (fmt === 'old') {
+      const full = st.parts.every((s, i) => s.st === 'ok' || (s.st === 'blank' && q.parts[i].type === 'sketch'));
+      if (full && st.parts.some(s => s.st === 'ok')) got += 1;
+    } else st.parts.forEach((s, i) => { if (s.st !== 'pend') got += gwPartPoints(q.parts[i], s).got; });
+  });
+  return { got, max: gwMax(fmt, qs), pend };
+}
+const GW_VERSION = {
+  old: { label: 'Old version', head: 'Written Test in Medical Biology and Genetics', size: 15 },
+  new: { label: 'New version', head: 'EXAMINATION TEST IN BIOLOGY AND GENETICS', size: 9 },
+};
+
+/* ── main component ── */
+function GeneticsWrittenExam({ onBack }) {
+  const DATA = window.GENETICS_WRITTEN;
+  const [store, setStore] = useState(gwLoad);
+  const [view, setView] = useState({ name: 'home' });
+  const [answers, setAnswers] = useState({});
+  const [selves, setSelves] = useState({});
+  const [marked, setMarked] = useState({});
+  const [t0, setT0] = useState(Date.now());
+  const [, tick] = useState(0);
+  const recorded = useRef({});
+
+  useEffect(() => { const id = setInterval(() => tick(n => n + 1), 1000); return () => clearInterval(id); }, []);
+  if (!DATA || !DATA.old) return <div className="gw-root"><button className="gw-link" onClick={onBack}>← Back</button><p>The question file genetics-written.js did not load.</p></div>;
+
+  const all = DATA.old.concat(DATA.new);
+  const byId = {}; all.forEach(q => { byId[q.id] = q; });
+  const res = store.results;
+  const commit = next => { setStore(next); gwSave(next); };
+  const toggleFlag = id => { const f = Object.assign({}, store.flags); if (f[id]) delete f[id]; else f[id] = Date.now(); commit(Object.assign({}, store, { flags: f })); };
+
+  /* record a finished question (all parts decided). Unanswered questions are not recorded.
+   * Each question counts once per sitting: changing a self-mark later corrects that attempt. */
+  function record(q, ans, self, k, base) {
+    const st = gwQuestionStatus(q, ans, self);
+    if (st.st === 'blank' || st.st === 'pend' || st.st === 'na') return null;
+    const ok = st.st === 'ok';
+    const r = Object.assign({}, base || store.results);
+    const prev = r[q.id] || { a: 0, c: 0 };
+    const was = recorded.current[k];
+    r[q.id] = was === undefined
+      ? { a: prev.a + 1, c: prev.c + (ok ? 1 : 0), last: ok, t: Date.now(), topic: q.topic }
+      : { a: prev.a, c: prev.c - (was ? 1 : 0) + (ok ? 1 : 0), last: ok, t: Date.now(), topic: q.topic };
+    recorded.current[k] = ok;
+    return r;
+  }
+
+  /* a mock exam: one question per position (1–15 or 1–9), preferring ones not yet answered
+   * correctly and not used in the last mock of that version */
+  function buildMock(ver) {
+    const pool = DATA[ver];
+    const last = new Set((store.lastMock && store.lastMock[ver]) || []);
+    const slots = [...new Set(pool.map(q => q.slot))].sort((a, b) => a - b);
+    return slots.map(n => {
+      const c = pool.filter(q => q.slot === n);
+      const rank = q => (res[q.id] && res[q.id].last ? 2 : 0) + (last.has(q.id) ? 1 : 0);
+      const best = Math.min(...c.map(rank));
+      const pick = c.filter(q => rank(q) === best);
+      return pick[Math.floor(Math.random() * pick.length)];
+    });
+  }
+
+  function start(name, extra) {
+    setAnswers({}); setSelves({}); setMarked({}); setT0(Date.now()); recorded.current = {};
+    setView(Object.assign({ name }, extra));
+    window.scrollTo(0, 0);
+  }
+  function startMock(ver) {
+    const qs = buildMock(ver);
+    commit(Object.assign({}, store, { lastMock: Object.assign({}, store.lastMock, { [ver]: qs.map(q => q.id) }) }));
+    start('mock', { ver, ids: qs.map(q => q.id) });
+  }
+
+  const css = <style>{GW_CSS}</style>;
+
+  /* ── HOME ── */
+  if (view.name === 'home') {
+    const notYet = all.filter(q => !(res[q.id] && res[q.id].last));
+    const flagged = all.filter(q => store.flags[q.id]);
+    const topics = {};
+    all.forEach(q => { const t = q.topic; topics[t] = topics[t] || { a: 0, c: 0 }; const r = res[q.id]; if (r) { topics[t].a += r.a; topics[t].c += r.c; } });
+    const tried = Object.entries(topics).filter(([, v]) => v.a > 0).map(([k, v]) => ({ k, acc: v.c / v.a })).sort((x, y) => x.acc - y.acc);
+    const weakTopics = tried.filter(t => t.acc < 0.75).slice(0, 3).map(t => t.k);
+    const weakPool = all.filter(q => weakTopics.includes(q.topic) && !(res[q.id] && res[q.id].last));
+    const lastScore = store.mockScore || {};
+    return (
+      <div className="gw-root">{css}
+        <div style={{ maxWidth: 900, margin: '0 auto' }}>
+          <div className="gw-bar"><button className="gw-link" onClick={onBack}>← Genetics</button></div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 22 }}>
+            <span className="gw-lbl">Genetics · written part</span>
+            <h1 style={{ margin: 0, fontFamily: 'var(--sb-serif)', fontSize: 30, fontWeight: 400 }}>Final exam simulator</h1>
+            <span className="gw-meta">{all.length} questions from past written exams · each question appears once</span>
+          </div>
+
+          <div className="gw-card" style={{ marginBottom: 18 }}>
+            {['old', 'new'].map(ver => {
+              const V = GW_VERSION[ver], pool = DATA[ver];
+              const sc = lastScore[ver];
+              return (
+                <div key={ver} className="gw-row">
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 15, fontWeight: 600 }}>{V.label}</div>
+                    <div className="gw-meta">{pool.length} questions · a mock exam has {V.size} {ver === 'old' ? 'questions, 1 point each, question paper + answer sheet' : 'problems, ' + gwMax('new', buildMockPreview(DATA.new)) + ' points, PROBLEMS | ANSWERS sheet'}
+                      {sc ? ' · last mock: ' + sc.got + '/' + sc.max : ''}</div>
+                  </div>
+                  <button className="gw-btn" onClick={() => start('one', { ids: pool.map(q => q.id), title: V.label, i: 0 })}>One by one</button>
+                  <button className="gw-btn dark" onClick={() => startMock(ver)}>Mock exam</button>
+                </div>);
+            })}
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12, marginBottom: 18 }}>
+            <div className="gw-card">
+              <div className="gw-lbl">Not yet correct</div>
+              <div style={{ fontSize: 22, fontWeight: 700, margin: '6px 0' }}>{notYet.length}<span className="gw-meta"> of {all.length}</span></div>
+              <div className="gw-meta" style={{ marginBottom: 10 }}>Questions you have not answered correctly yet, both versions mixed. Ones you got right are left out.</div>
+              <button className="gw-btn dark" disabled={!notYet.length} onClick={() => start('one', { ids: notYet.map(q => q.id), title: 'Not yet correct', i: 0 })}>Practise</button>
+            </div>
+            <div className="gw-card">
+              <div className="gw-lbl">Flagged</div>
+              <div style={{ fontSize: 22, fontWeight: 700, margin: '6px 0' }}>{flagged.length}</div>
+              <div className="gw-meta" style={{ marginBottom: 10 }}>Questions you flagged as difficult. They stay until you unflag them.</div>
+              <button className="gw-btn" disabled={!flagged.length} onClick={() => start('one', { ids: flagged.map(q => q.id), title: 'Flagged questions', i: 0 })}>Practise flagged</button>
+            </div>
+            <div className="gw-card">
+              <div className="gw-lbl">Weakest topics</div>
+              {tried.length === 0 ? <div className="gw-meta" style={{ margin: '8px 0' }}>Answer some questions first; your weakest topics show up here.</div> : (
+                <div style={{ margin: '8px 0', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  {tried.slice(0, 4).map(t => <div key={t.k} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12.5 }}><span style={{ color: 'var(--sb-ink-2)' }}>{t.k}</span><b>{Math.round(t.acc * 100)}%</b></div>)}
+                </div>)}
+              <button className="gw-btn" disabled={!weakPool.length} onClick={() => start('one', { ids: weakPool.map(q => q.id), title: 'Weak topics', i: 0 })}>Practise weak topics</button>
+            </div>
+          </div>
+          <div className="gw-meta">A mock exam takes one question for each position of the real paper and prefers questions you have not got right yet. Tick boxes are marked automatically. Written answers are checked by simple rules; when a rule cannot decide, you compare your answer with the model answer and mark it yourself. Unanswered questions are shown but never counted as wrong.</div>
+        </div>
+      </div>
+    );
+  }
+
+  /* ── MOCK EXAM ── */
+  if (view.name === 'mock') {
+    const ver = view.ver, V = GW_VERSION[ver];
+    const qs = view.ids.map(id => byId[id]);
+    const fmt = { format: ver };
+    const isMarked = !!marked.mock;
+    const sc = gwScore(ver, qs, answers, selves);
+    const secs = Math.floor((Date.now() - t0) / 1000);
+    const setA = id => v => setAnswers(Object.assign({}, answers, { [id]: v }));
+    const setS = id => v => {
+      setSelves(Object.assign({}, selves, { [id]: v }));
+      const r = record(byId[id], answers[id], v, 'mock:' + id);
+      if (r) commit(Object.assign({}, store, { results: r }));
+    };
+    function submit() {
+      setMarked({ mock: true });
+      let r = Object.assign({}, store.results);
+      qs.forEach(q => { const nr = record(q, answers[q.id], selves[q.id], 'mock:' + q.id, r); if (nr) r = nr; });
+      const s2 = gwScore(ver, qs, answers, selves);
+      commit(Object.assign({}, store, { results: r, mockScore: Object.assign({}, store.mockScore, { [ver]: { got: s2.got, max: s2.max, t: Date.now() } }) }));
+      window.scrollTo(0, 0);
+    }
+    const bar = (
+      <div className="gw-bar">
+        <button className="gw-link" onClick={() => setView({ name: 'home' })}>← Back</button>
+        <span className="gw-title">Mock exam · {V.label.toLowerCase()}</span>
+        <span className="gw-meta">{isMarked ? 'Marked' : `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`}</span>
+        <span style={{ flex: 1 }} />
+        {isMarked
+          ? <span className="gw-meta">{sc.got} / {sc.max} {ver === 'old' ? 'points' : 'b'}{sc.pend ? ` · ${sc.pend} question(s) still to mark yourself` : ''}</span>
+          : <button className="gw-btn dark" onClick={submit}>Submit</button>}
+        {isMarked && <button className="gw-btn" onClick={() => startMock(ver)}>New mock exam</button>}
+      </div>);
+    const qText = q => <GwQuestionText q={q} flagged={!!store.flags[q.id]} onFlag={() => toggleFlag(q.id)} />;
+    const qAns = q => <GwAnswers paper={fmt} q={q} ans={answers[q.id]} setAns={setA(q.id)} self={selves[q.id]} setSelf={setS(q.id)} marked={isMarked} />;
+
+    if (ver === 'old') {
+      return (
+        <div className="gw-root">{css}{bar}
+          <div className="gw-desk">
+            <div className="gw-col">
+              <div className="gw-paper">
+                <div className="gw-head"><span className="t1">{V.head}</span><span className="t2">TEST No.</span></div>
+                <div className="gw-cols">{qs.map(q => <div key={q.id}>{qText(q)}</div>)}</div>
+              </div>
+            </div>
+            <div className="gw-col">
+              <div className="gw-paper">
+                <div className="gw-head"><span className="t1">{V.head}</span></div>
+                <div className="gw-ans-head">
+                  <div>
+                    <div className="gw-name">Name:<span className="l" /></div>
+                    <div className="gw-name" style={{ marginTop: 8 }}>Test No.:<span className="l" /></div>
+                  </div>
+                  <div style={{ textAlign: 'center' }}><div style={{ fontSize: 11, fontWeight: 700 }}>result:</div><div className="gw-result">{isMarked ? sc.got : ''}</div></div>
+                </div>
+                {qs.map(q => (
+                  <div key={q.id} className="gw-sec">
+                    <div style={{ fontWeight: 700, marginBottom: 2 }}>{q.slot}.</div>
+                    {qAns(q)}
+                  </div>))}
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 22, fontWeight: 700 }}><span>Date: ________</span><span>Signature ____________</span></div>
+              </div>
+            </div>
+          </div>
+        </div>);
+    }
+    return (
+      <div className="gw-root">{css}{bar}
+        <div className="gw-desk single">
+          <div className="gw-paper">
+            <div style={{ textAlign: 'center', fontWeight: 700, fontSize: 15.5, marginBottom: 14 }}>{V.head}</div>
+            <div className="gw-ans-head">
+              <div>
+                <div className="gw-name">Name:<span className="l" /></div>
+                <div className="gw-name" style={{ marginTop: 8 }}>Group:<span className="l" /></div>
+              </div>
+              <div style={{ textAlign: 'center' }}><div style={{ fontSize: 11, fontWeight: 700 }}>result:</div><div className="gw-result">{isMarked ? sc.got : ''}</div></div>
+            </div>
+            <div className="gw-nrow" style={{ borderTop: 0, paddingBottom: 2 }}>
+              <div style={{ textAlign: 'center', fontWeight: 700 }}>PROBLEMS</div><div style={{ textAlign: 'center', fontWeight: 700 }}>ANSWERS</div>
+            </div>
+            {qs.map(q => <div key={q.id} className="gw-nrow">{qText(q)}<div>{qAns(q)}</div></div>)}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 40, marginTop: 22, fontWeight: 700 }}><span>Date: ........</span><span>Signature: ..............</span></div>
+          </div>
+        </div>
+      </div>);
+  }
+
+  /* ── ONE BY ONE ── */
+  const ids = view.ids || [];
+  const idx = Math.min(view.i || 0, ids.length - 1);
+  const q = byId[ids[idx]];
+  if (!q) return <div className="gw-root">{css}<button className="gw-link" onClick={() => setView({ name: 'home' })}>← Back</button><p>Nothing to practise here.</p></div>;
+  const V = GW_VERSION[q.version];
+  const key = q.id;
+  const isMarked = !!marked[key];
+  const go = i => { setView(Object.assign({}, view, { i })); window.scrollTo(0, 0); };
+  const check = () => {
+    setMarked(Object.assign({}, marked, { [key]: true }));
+    const r = record(q, answers[key], selves[key], key);
+    if (r) commit(Object.assign({}, store, { results: r }));
+  };
+  const setSelf = v => {
+    setSelves(Object.assign({}, selves, { [key]: v }));
+    const r = record(q, answers[key], v, key);
+    if (r) commit(Object.assign({}, store, { results: r }));
+  };
+  const dotCls = id => {
+    if (!marked[id]) return '';
+    const st = gwQuestionStatus(byId[id], answers[id], selves[id]).st;
+    return st === 'ok' ? 'ok' : st === 'bad' ? 'bad' : st === 'part' ? 'part' : '';
+  };
+  return (
+    <div className="gw-root">{css}
+      <div style={{ maxWidth: 1000, margin: '0 auto' }}>
+        <div className="gw-bar">
+          <button className="gw-link" onClick={() => setView({ name: 'home' })}>← Back</button>
+          <span className="gw-title">{view.title}</span>
+          <span className="gw-meta">question {idx + 1} of {ids.length}</span>
+        </div>
+        <div className="gw-dots">
+          {ids.map((id, i) => <div key={id} className={'gw-dot ' + dotCls(id) + (i === idx ? ' cur' : '') + (store.flags[id] ? ' fl' : '')} onClick={() => go(i)} title={byId[id].topic}>{i + 1}</div>)}
+        </div>
+        <div className="gw-paper">
+          <div className="gw-head"><span className="t1">{V.head}</span><span className="t2" style={{ fontSize: 12, fontWeight: 400, fontFamily: 'var(--sb-sans)', color: 'var(--sb-ink-3)' }}>{V.label}</span></div>
+          <GwQuestionText q={q} flagged={!!store.flags[q.id]} onFlag={() => toggleFlag(q.id)} />
+          <div style={{ borderTop: '1.4px dashed #555', marginTop: 12, paddingTop: 10 }}>
+            <div className="gw-lbl" style={{ fontFamily: 'var(--sb-sans)', marginBottom: 6 }}>Answer sheet</div>
+            <GwAnswers paper={{ format: q.version }} q={q} ans={answers[key]} setAns={v => setAnswers(Object.assign({}, answers, { [key]: v }))}
+              self={selves[key]} setSelf={setSelf} marked={isMarked} />
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'space-between', alignItems: 'center' }}>
+          <button className="gw-btn" disabled={idx === 0} onClick={() => go(idx - 1)}>← Previous</button>
+          <span className="gw-meta">{q.topic}</span>
+          <span style={{ display: 'flex', gap: 8 }}>
+            {!isMarked && <button className="gw-btn dark" onClick={check}>Check this question</button>}
+            <button className={'gw-btn' + (isMarked ? ' dark' : '')} disabled={idx === ids.length - 1} onClick={() => go(idx + 1)}>{isMarked ? 'Next →' : 'Skip →'}</button>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+/* points of a typical new-version mock (one question per position) for the start page */
+function buildMockPreview(pool) {
+  const seen = {}; return pool.filter(q => (seen[q.slot] ? false : (seen[q.slot] = true)));
+}
+
 /* ─────────────────────────────────────────── */
 
 function App() {
@@ -16878,6 +17581,8 @@ function App() {
             ? <RangesGame onBack={handleBack} />
           : specialMode?.type === 'formula_builder'
             ? <FormulaBuilder onBack={handleBack} />
+          : specialMode?.type === 'genetics_written'
+            ? <GeneticsWrittenExam onBack={handleBack} />
           : specialMode?.type === 'physiology_sandbox'
             ? <PhysiologySandbox onBack={handleBack} />
           : specialMode?.type === 'instant_feedback'
