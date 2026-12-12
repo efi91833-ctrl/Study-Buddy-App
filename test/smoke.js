@@ -77,7 +77,7 @@ run(
   'fbCalcCorrect, fbParseNumber, SUBJECT_PAGES, RangesGame, rgGrade, rgMakeScale, physioTermsIn, ' +
   'PhysioAbout, UnitQuestion, RgMapPanel, stemFlagKey, isStemFlagged, flaggedCount, ' +
   'PhysiologySandbox, SANDBOX_URL, PAGE_INSTRUCTIONS, SubjectPage, VhdPinQuiz, vpqGroupData, vpqUnits, VPQ_SECTIONS, VPQ_EXAM_SET, ' +
-  'InheritanceStudy, GeneticsWrittenExam };',
+  'InheritedDiseasesQuiz, GeneticsWrittenExam };',
   'app'
 );
 
@@ -385,28 +385,17 @@ check('Physiology Sandbox is a Physiology tool', T.SUBJECT_PAGES.Physiology.tool
 check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_sandbox || {}).steps?.length >= 3);
 
 // Dissection Pin Quiz: VH Dissector pin data, grouped into the menu sections
-// ── Genetics: inherited diseases block ──
+// ── Genetics: Inherited Diseases test ──
 {
-  const G = T.QUESTION_BANK.Genetics;
-  const ex = G.exams.find(e => e.name === 'Inherited Diseases');
-  const IH = w.GENETICS_INHERITANCE;
-  const nDis = IH ? IH.order.reduce((n, m) => n + IH.diseases[m].length, 0) : 0;
-  check('Genetics has the Inherited Diseases test', !!ex && ex.questions.length === 27, ex && ex.questions.length);
-  check('one question per disease', !!ex && ex.questions.length === nDis);
-  check('every inherited-disease question has A-D and a key', !!ex && ex.questions.every(q =>
-    Object.keys(q.options).join('') === 'ABCD' && 'ABCD'.includes(q.correct) && q.explanation));
-  check('question ids are unique', !!ex && new Set(ex.questions.map(q => q.id)).size === ex.questions.length);
-  check('every mnemonic has one word per disease', !!IH && IH.order.every(m => IH.modes[m].words.length === IH.diseases[m].length));
-  check('mnemonic words start with the disease letter', !!IH && IH.order.every(m => IH.diseases[m].every(d =>
-    d.word.charAt(0).toUpperCase() === d.name.charAt(0).toUpperCase())));
-  check('the questions are not grouped by mode', !!ex && ex.questions.slice(0, 6).some(q => q.correct !== ex.questions[0].correct));
-  const fixed = T.shuffleOptions(ex.questions[0].options, true).map(o => o.letter).join('');
-  check('fixed-order options keep AD/AR/XR/XD as A-D', fixed === 'ABCD', fixed);
-  check('Genetics page has an Inherited diseases tab', T.SUBJECT_PAGES.Genetics.groups.some(g => g.names.includes('Inherited Diseases')));
-  check('Inheritance Patterns is a Genetics tool', T.SUBJECT_PAGES.Genetics.tools().some(t => t.type === 'genetics_inheritance'));
-  check('Inheritance Patterns has instructions', (T.PAGE_INSTRUCTIONS.genetics_inheritance || {}).steps?.length >= 3);
-  check('Genetics built-in exam pool works', T.buildExam('Genetics', G.exams.indexOf(ex)).questions.length > 0);
-  check('no emoji in the inherited-diseases data', !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(JSON.stringify(IH) + JSON.stringify(ex)));
+  const ID = w.INHERITED_DISEASES;
+  check('Inherited Diseases data loaded (27 diseases)', !!ID && ID.list.length === 27, ID && ID.list.length);
+  check('every disease has a mode and an explanation', !!ID && ID.list.every(d => ID.order.includes(d.mode) && d.about && d.about.length > 20));
+  check('disease ids are unique', !!ID && new Set(ID.list.map(d => d.id)).size === ID.list.length);
+  check('mode counts match the original (13/6/6/2)', !!ID && ['AD', 'AR', 'XR', 'XD'].map(m => ID.list.filter(d => d.mode === m).length).join('/') === '13/6/6/2');
+  check('Inherited Diseases is a Genetics tool', T.SUBJECT_PAGES.Genetics.tools().some(t => t.type === 'inherited_diseases'));
+  check('Inherited Diseases has instructions', (T.PAGE_INSTRUCTIONS.inherited_diseases || {}).steps?.length >= 3);
+  check('Genetics has no A/B/C/D banks', T.QUESTION_BANK.Genetics.exams.length === 0);
+  check('no emoji in the inherited-diseases data', !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(JSON.stringify(ID)));
 }
 check('Dissection Pin Quiz is an Anatomy tool', T.SUBJECT_PAGES.Anatomy.tools().some(t => t.type === 'vhd_pin_quiz'));
 check('Dissection Pin Quiz has instructions', (T.PAGE_INSTRUCTIONS.vhd_pin_quiz || {}).steps?.length >= 3);

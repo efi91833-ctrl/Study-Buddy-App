@@ -1,134 +1,87 @@
-/* Genetics — inherited diseases by mode of inheritance (AD · AR · XR · XD).
+/* Genetics — Inherited Diseases test.
  *
- * Moved into Study Buddy from Efraim's earlier stand-alone "Inherited Diseases"
- * page. Same 27 diseases, same hints and mnemonics; the AD mnemonic got one
- * extra word ("Peanuts") because the old phrase had 12 words for 13 diseases
- * and left Polydactyly out.
+ * The same 27 diseases as Efraim's original stand-alone "Inherited Diseases"
+ * quiz, with the same names and the same answer for each. During the test only
+ * the name is shown. After an answer, `about` (one or two sentences on what the
+ * disease is) and `synonym` are revealed.
  *
- * Data only. Two things read it:
- *   - window.GENETICS_INHERITANCE: the study sheet (InheritanceStudy in index.html)
- *   - window.geneticsInheritanceExams: the A/B/C/D test in QUESTION_BANK.Genetics,
- *     so it gets the normal exam screen, weak-area tracking and mastery.
+ * Data only: the test screen is InheritedDiseasesQuiz in index.html.
+ * Exposes window.INHERITED_DISEASES.
  */
 (function () {
   'use strict';
 
   const MODES = {
-    AD: {
-      code: 'AD', name: 'Autosomal dominant',
-      pattern: 'Every generation is affected. An affected parent passes it to half of the children. Men and women are affected equally, and it can pass from father to son.',
-      phrase: 'A Big Dog Found Furry Hamsters, Happily Munching Nuts, Plus Peanuts, Running Very-fast',
-      words: ['A', 'Big', 'Dog', 'Found', 'Furry', 'Hamsters', 'Happily', 'Munching', 'Nuts', 'Plus', 'Peanuts', 'Running', 'Very-fast'],
-    },
-    AR: {
-      code: 'AR', name: 'Autosomal recessive',
-      pattern: 'Healthy carrier parents. Affected children cluster among siblings and the trait skips generations. Each child of two carriers has a 1/4 risk; consanguinity raises the risk.',
-      phrase: 'All Albino Cats Make Peculiar Sounds',
-      words: ['All', 'Albino', 'Cats', 'Make', 'Peculiar', 'Sounds'],
-    },
-    XR: {
-      code: 'XR', name: 'X-linked recessive',
-      pattern: 'Mostly males, who get it from carrier mothers. No father-to-son transmission. Every daughter of an affected man is a carrier.',
-      phrase: "All Boys Can't Dodge Heavy Hits",
-      words: ['All', 'Boys', "Can't", 'Dodge', 'Heavy', 'Hits'],
-    },
-    XD: {
-      code: 'XD', name: 'X-linked dominant',
-      pattern: 'An affected father passes it to all of his daughters and none of his sons. An affected mother passes it to half of her children. More females than males; some are lethal in males.',
-      phrase: 'I Vaccinate',
-      words: ['I', 'Vaccinate'],
-    },
+    AD: 'Autosomal dominant',
+    AR: 'Autosomal recessive',
+    XR: 'X-linked recessive',
+    XD: 'X-linked dominant',
   };
 
-  const DISEASES = {
-    AD: [
-      { name: 'Achondroplasia', hint: 'Dwarfism, FGFR3 mutation' },
-      { name: 'Brachydactyly', hint: 'Short fingers and toes' },
-      { name: 'Dentinogenesis imperfecta', hint: 'Brittle, discoloured teeth' },
-      { name: 'Familial adenomatous polyposis', synonym: 'FAP', hint: 'Thousands of colon polyps leading to cancer' },
-      { name: 'Familial hypercholesterolaemia', hint: 'High LDL, early heart disease' },
-      { name: 'Huntington disease', synonym: 'Huntington chorea', hint: 'Late-onset neurodegeneration, CAG repeats' },
-      { name: 'Hereditary non-polyposis colorectal cancer', synonym: 'Lynch syndrome', hint: 'Colon cancer without polyps' },
-      { name: 'Marfan syndrome', hint: 'Tall, arachnodactyly, aortic root dilatation, lens subluxation' },
-      { name: 'Neurofibromatosis', synonym: 'NF1, von Recklinghausen', hint: 'Café-au-lait spots, neurofibromas, Lisch nodules' },
-      { name: 'Polycystic kidney disease (adult)', synonym: 'ADPKD', hint: 'Bilateral renal cysts, adult onset' },
-      { name: 'Polydactyly', hint: 'Extra fingers or toes' },
-      { name: 'Retinoblastoma', hint: 'Eye tumour in children, RB1 gene' },
-      { name: 'Von Hippel–Lindau disease', synonym: 'VHL', hint: 'Haemangioblastomas, renal cell carcinoma' },
-    ],
-    AR: [
-      { name: 'Adrenogenital syndrome', synonym: 'CAH', hint: '21-hydroxylase deficiency, ambiguous genitalia' },
-      { name: 'Albinism', hint: 'No melanin production' },
-      { name: 'Cystic fibrosis', synonym: 'CF, mucoviscidosis', hint: 'CFTR mutation, thick mucus in lungs and pancreas' },
-      { name: 'Microcephaly', hint: 'Small head and brain' },
-      { name: 'Phenylketonuria', synonym: 'PKU, HPA', hint: 'Cannot break down phenylalanine, newborn screening' },
-      { name: 'Sickle cell anaemia', hint: 'HbS, sickle-shaped red cells' },
-    ],
-    XR: [
-      { name: 'Agammaglobulinaemia', synonym: 'Bruton', hint: 'No B cells, recurrent infections from 6 months of age' },
-      { name: 'Becker muscular dystrophy', synonym: 'BMD', hint: 'Milder dystrophin deficiency' },
-      { name: 'Colour blindness', synonym: 'Daltonism', hint: 'Red-green, about 8 % of males' },
-      { name: 'Duchenne muscular dystrophy', synonym: 'DMD', hint: 'Severe, no dystrophin, wheelchair by about 12' },
-      { name: 'Haemophilia A', hint: 'Factor VIII deficiency' },
-      { name: 'Haemophilia B', synonym: 'Christmas disease', hint: 'Factor IX deficiency' },
-    ],
-    XD: [
-      { name: 'Incontinentia pigmenti', hint: 'Skin lesions along Blaschko lines, lethal in males' },
-      { name: 'Vitamin D-resistant rickets', synonym: 'Vitamin D-resistant rachitis', hint: 'Rickets that does not respond to vitamin D' },
-    ],
-  };
+  const LIST = [
+    // ── Autosomal dominant ──
+    { mode: 'AD', name: 'Achondroplasia',
+      about: 'The most common short-limbed dwarfism. A gain-of-function FGFR3 mutation slows growth-plate cartilage, so the long bones stay short while the trunk and head are near normal. Most cases are new mutations.' },
+    { mode: 'AD', name: 'Brachydactyly',
+      about: 'Short fingers and toes because some phalanges or metacarpals/metatarsals are shortened. Usually harmless and isolated.' },
+    { mode: 'AD', name: 'Dentinogenesis Imperfecta',
+      about: 'Faulty dentin (DSPP gene): the teeth look translucent, blue-grey to amber, and wear down or break easily.' },
+    { mode: 'AD', name: 'Familial adenomatous polyposis', synonym: 'FAP',
+      about: 'A mutation in the APC tumour-suppressor gene gives hundreds to thousands of colon polyps from adolescence. Without colectomy, colorectal cancer is almost certain by about 40.' },
+    { mode: 'AD', name: 'Familial hypercholesterolemia',
+      about: 'A defective LDL receptor means LDL is not cleared from the blood: very high LDL cholesterol, tendon xanthomas and coronary heart disease at a young age.' },
+    { mode: 'AD', name: 'Huntington disease', synonym: 'Huntington chorea',
+      about: 'An expanded CAG repeat in the HTT gene destroys neurons of the caudate and putamen. Starts around 30–50 with chorea, psychiatric changes and dementia; shows anticipation.' },
+    { mode: 'AD', name: 'Hereditary non-polyposis colorectal cancer', synonym: 'Lynch syndrome',
+      about: 'A mutation in a DNA mismatch-repair gene (MLH1, MSH2 and others) causes colorectal cancer at a young age with few polyps, plus endometrial, ovarian and stomach cancer.' },
+    { mode: 'AD', name: 'Marfan syndrome',
+      about: 'A connective-tissue disorder from FBN1 (fibrillin-1) mutations: tall with long limbs and fingers (arachnodactyly), lens dislocation, and aortic root dilatation that can dissect.' },
+    { mode: 'AD', name: 'Neurofibromatosis', synonym: 'NF1, von Recklinghausen',
+      about: 'Loss of the NF1 tumour suppressor (neurofibromin): café-au-lait spots, axillary freckling, skin neurofibromas and Lisch nodules on the iris.' },
+    { mode: 'AD', name: 'Polycystic kidney disease (adult)', synonym: 'PKD',
+      about: 'PKD1 or PKD2 mutations: cysts slowly fill both kidneys, giving hypertension and kidney failure in adulthood. Liver cysts and brain (berry) aneurysms are common.' },
+    { mode: 'AD', name: 'Polydactyly',
+      about: 'An extra finger or toe, most often on the little-finger side. It can be isolated or part of a syndrome.' },
+    { mode: 'AD', name: 'Retinoblastoma',
+      about: 'A malignant retinal tumour of young children (white pupil reflex). In the hereditary form one RB1 copy is mutated from birth and a second hit in the retina starts the tumour, often in both eyes.' },
+    { mode: 'AD', name: 'Von Hippel-Lindau', synonym: 'VHL',
+      about: 'Loss of the VHL tumour suppressor: haemangioblastomas of the cerebellum and retina, clear-cell renal cell carcinoma and phaeochromocytoma.' },
+    // ── Autosomal recessive ──
+    { mode: 'AR', name: 'Adrenogenital syndrome', synonym: 'CAH',
+      about: 'Congenital adrenal hyperplasia, usually 21-hydroxylase deficiency: low cortisol and aldosterone, too many androgens. Girls are born with ambiguous genitalia; newborns can have salt-wasting crises.' },
+    { mode: 'AR', name: 'Albinism',
+      about: 'Little or no melanin (often a tyrosinase defect): very light skin, hair and eyes, poor vision with nystagmus, and a high risk of sunburn and skin cancer.' },
+    { mode: 'AR', name: 'Cystic fibrosis', synonym: 'CF, Mucoviscidosis',
+      about: 'A defective CFTR chloride channel makes thick mucus: repeated lung infections, pancreatic insufficiency, meconium ileus, male infertility and salty sweat (sweat test).' },
+    { mode: 'AR', name: 'Microcephaly',
+      about: 'Primary microcephaly: the head and brain are much smaller than normal from birth because too few neurons are made, with intellectual disability.' },
+    { mode: 'AR', name: 'Phenylketonuria', synonym: 'PKU, HPA',
+      about: 'Phenylalanine hydroxylase does not work, so phenylalanine builds up and damages the developing brain. Found by newborn screening and treated with a low-phenylalanine diet.' },
+    { mode: 'AR', name: 'Sickle cell anemia',
+      about: 'A point mutation in β-globin (Glu6Val) makes HbS, which polymerises without oxygen. Sickled red cells cause haemolytic anaemia and painful vessel blockages. Carriers are protected from malaria.' },
+    // ── X-linked recessive ──
+    { mode: 'XR', name: 'Agammaglobulinemia', synonym: 'Bruton',
+      about: 'A BTK mutation stops B cells from maturing, so there are almost no antibodies. Boys get repeated bacterial infections from about 6 months, when the mother\'s antibodies are gone.' },
+    { mode: 'XR', name: 'Becker muscular dystrophy', synonym: 'BMD',
+      about: 'Dystrophin is shortened but still partly works, so the muscle weakness starts later and is milder than in Duchenne; patients usually walk into adulthood.' },
+    { mode: 'XR', name: 'Color blindness', synonym: 'Daltonism',
+      about: 'Red-green colour vision defect from changed opsin genes on the X chromosome; about 8 % of men.' },
+    { mode: 'XR', name: 'Duchenne muscular dystrophy', synonym: 'DMD',
+      about: 'No dystrophin at all: muscle weakness from early childhood, Gowers sign, enlarged calves, a wheelchair by about 12, and later heart and breathing failure.' },
+    { mode: 'XR', name: 'Hemophilia A',
+      about: 'Factor VIII deficiency: bleeding into joints and muscles and long bleeding after injury; prolonged aPTT.' },
+    { mode: 'XR', name: 'Hemophilia B', synonym: 'Christmas disease',
+      about: 'Factor IX deficiency, with the same bleeding picture as hemophilia A.' },
+    // ── X-linked dominant ──
+    { mode: 'XD', name: 'Incontinentia pigmenti',
+      about: 'An IKBKG (NEMO) mutation. Girls have skin blisters, then warty, then swirled pigmented lesions along Blaschko lines, with tooth, hair and eye defects. Usually lethal in male foetuses.' },
+    { mode: 'XD', name: 'Vitamin D resistant rachitis', synonym: 'Vitamin D resistant rickets',
+      about: 'X-linked hypophosphataemia (PHEX gene): the kidneys lose phosphate, giving rickets that ordinary vitamin D does not cure, with low blood phosphate.' },
+  ];
 
-  // Attach the mnemonic word to each disease.
-  Object.keys(DISEASES).forEach(mode => {
-    DISEASES[mode].forEach((d, i) => { d.mode = mode; d.word = MODES[mode].words[i]; });
+  LIST.forEach(d => {
+    d.id = 'inh-' + d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   });
 
-  window.GENETICS_INHERITANCE = { modes: MODES, order: ['AD', 'AR', 'XR', 'XD'], diseases: DISEASES };
-
-  /* ── A/B/C/D test ──────────────────────────────────────────────
-   * The four options are always the four modes, kept in the same order
-   * (fixedOrder) so AD is always A, AR always B and so on. The questions
-   * are mixed with a fixed seed: the order is the same every time, but the
-   * modes do not come in blocks. */
-  const LETTER = { AD: 'A', AR: 'B', XR: 'C', XD: 'D' };
-  const OPTIONS = {
-    A: 'Autosomal dominant (AD)',
-    B: 'Autosomal recessive (AR)',
-    C: 'X-linked recessive (XR)',
-    D: 'X-linked dominant (XD)',
-  };
-  const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-
-  const questions = [];
-  Object.keys(DISEASES).forEach(mode => {
-    const M = MODES[mode];
-    DISEASES[mode].forEach(d => {
-      questions.push({
-        id: 'gen-inh-' + slug(d.name),
-        topic: 'Inherited diseases',
-        subtopic: d.name,
-        difficulty: 'Easy',
-        question: d.name + (d.synonym ? ' (' + d.synonym + ')' : '') + ' — ' + d.hint.charAt(0).toLowerCase() + d.hint.slice(1) + '. How is it inherited?',
-        options: OPTIONS,
-        correct: LETTER[mode],
-        fixedOrder: true,
-        explanation: M.name + '. ' + M.pattern + ' Mnemonic for ' + mode + ': "' + M.phrase + '" — "' + d.word + '" is ' + d.name + '.',
-      });
-    });
-  });
-
-  // Seeded shuffle (mulberry32) so the order is mixed but stable.
-  let seed = 20261212;
-  const rnd = () => {
-    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-  for (let i = questions.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1));
-    [questions[i], questions[j]] = [questions[j], questions[i]];
-  }
-
-  window.geneticsInheritanceExams = [{ name: 'Inherited Diseases', questions }];
+  window.INHERITED_DISEASES = { modes: MODES, order: ['AD', 'AR', 'XR', 'XD'], list: LIST };
 })();

@@ -2435,17 +2435,15 @@ const QUESTION_BANK = {
     ],
     get questions() { return this.exams.flatMap(e => e.questions); },
   },
-  // Genetics: the written part of the final is its own tool (GeneticsWrittenExam,
-  // data in genetics-written.js). The A/B/C/D banks are the inherited-diseases
-  // test (genetics-inheritance.js), its own block on the subject page.
+  // Genetics: both parts are their own tools — the written-exam simulator
+  // (GeneticsWrittenExam, genetics-written.js) and the one-at-a-time
+  // Inherited Diseases test (InheritedDiseasesQuiz, genetics-inheritance.js).
   Genetics: {
     color: '#888',
     icon: '',
     description: 'Medical biology and genetics',
-    exams: [
-      ...(window.geneticsInheritanceExams || []),
-    ],
-    get questions() { return this.exams.flatMap(e => e.questions); },
+    exams: [],
+    get questions() { return []; },
   },
 };
 
@@ -2619,11 +2617,9 @@ function hasAnswer(ans) {
  */
 const DISPLAY_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-function shuffleOptions(options, fixedOrder) {
+function shuffleOptions(options) {
   const entries = Object.entries(options || {});
-  // fixedOrder: the options are a fixed set of categories (e.g. AD/AR/XR/XD),
-  // where a stable position helps and gives nothing away.
-  for (let i = fixedOrder ? 0 : entries.length - 1; i > 0; i--) {
+  for (let i = entries.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [entries[i], entries[j]] = [entries[j], entries[i]];
   }
@@ -2637,8 +2633,8 @@ function shuffleOptions(options, fixedOrder) {
 /* Stable for the lifetime of the mounted card, so options do not jump around
  * while the user is reading them. A new question means a new mount (the lists
  * are keyed by question id), which reshuffles. */
-function useShuffledOptions(options, fixedOrder) {
-  return useState(() => shuffleOptions(options, fixedOrder))[0];
+function useShuffledOptions(options) {
+  return useState(() => shuffleOptions(options))[0];
 }
 
 function OptionButton({ letter, text, state, onClick, disabled }) {
@@ -2656,7 +2652,7 @@ function OptionButton({ letter, text, state, onClick, disabled }) {
 
 function QuestionCard({ question, index, answer, onSelect, submitted }) {
   const { id, topic, subtopic, question: qText, options, correct, explanation } = question;
-  const shownOptions = useShuffledOptions(options, question.fixedOrder);
+  const shownOptions = useShuffledOptions(options);
 
   const isMulti = Array.isArray(correct);
   const ansArr  = isMulti ? (answer || []) : null;
@@ -5426,26 +5422,22 @@ const SUBJECT_PAGES = {
   },
 
   Genetics: {
-    // Each block is its own tab. The written part has no A/B/C/D bank (it is the
-    // Written Exam Simulator tool), so only blocks with a bank show a tab.
-    groups: [
-      { label: 'Inherited diseases', names: ['Inherited Diseases'] },
-    ],
+    groups: [{ label: 'Written part', names: [] }],
+    hidePool: true,
     tools: () => {
       const g = window.GENETICS_WRITTEN;
       const n = g && g.old ? g.old.length + g.new.length : 0;
-      const ih = window.GENETICS_INHERITANCE;
-      const nd = ih ? ih.order.reduce((k, m) => k + ih.diseases[m].length, 0) : 0;
+      const ih = window.INHERITED_DISEASES;
       return [
         { type: 'genetics_written', name: 'Written Exam Simulator',
           meta: 'Old and new version, ' + n + ' questions · mock exam or one by one · flags and explanations' },
-        { type: 'genetics_inheritance', name: 'Inheritance Patterns',
-          meta: nd + ' diseases by AD · AR · XR · XD · mnemonics and pedigree patterns, then the Inherited Diseases test' },
+        { type: 'inherited_diseases', name: 'Inherited Diseases',
+          meta: (ih ? ih.list.length : 0) + ' diseases, one at a time · AD, AR, XR or XD · flag the hard ones' },
       ];
     },
     counter: () => {
       const g = window.GENETICS_WRITTEN;
-      return g && g.old ? (g.old.length + g.new.length) + ' past written-exam questions' : '';
+      return g && g.old ? (g.old.length + g.new.length) + ' past exam questions' : '';
     },
   },
 };
@@ -13116,13 +13108,13 @@ const PAGE_INSTRUCTIONS = {
       'Values you have not got right yet come first in new rounds.',
     ],
   },
-  genetics_inheritance: {
-    title: 'Inheritance Patterns',
+  inherited_diseases: {
+    title: 'Inherited Diseases',
     steps: [
-      'The diseases are grouped by how they are inherited: autosomal dominant (AD), autosomal recessive (AR), X-linked recessive (XR) and X-linked dominant (XD).',
-      'Open a group to see its mnemonic, its pedigree pattern and its diseases. The mnemonic word for each disease is written next to it.',
-      'Learn the mnemonic first, then take the "Inherited Diseases" test in the Inherited diseases tab on the Genetics page.',
-      'The test is a normal A/B/C/D exam: A is always AD, B AR, C XR and D XD. Diseases you get right are left out of the next try, and the ones you miss show up under weakest areas.',
+      'You see one disease name at a time. Pick how it is inherited: AD, AR, XR or XD (or press 1–4).',
+      'After you pick, the right answer turns green (yours red if it was wrong) and a short explanation of the disease appears. Press Next or Enter.',
+      'Press Flag on any disease you find hard. "Flagged only" repeats just those; flags stay until you remove them.',
+      'At the end you see your score and your mistakes, and can retry only the mistakes.',
     ],
   },
   genetics_written: {
@@ -15397,7 +15389,7 @@ function InstantFeedbackExam({ subject, examIndex, onBack }) {
   const isCorrect = chosen === q?.correct;
 
   // Reshuffles whenever the question changes; stable while one is on screen.
-  const shownOptions = React.useMemo(() => shuffleOptions(q?.options, q?.fixedOrder), [idx, q]);
+  const shownOptions = React.useMemo(() => shuffleOptions(q?.options), [idx, q]);
 
   function handleChoose(letter) {
     if (revealed) return;
@@ -17515,93 +17507,179 @@ function GeneticsWrittenExam({ onBack }) {
   );
 }
 // ─────────────────────────────────────────────────────────────
-// GENETICS — INHERITANCE PATTERNS (study sheet)
-// Data: genetics-inheritance.js (window.GENETICS_INHERITANCE).
-// The matching A/B/C/D test is the "Inherited Diseases" bank in
-// QUESTION_BANK.Genetics, so it uses the normal exam screen.
+// GENETICS — INHERITED DISEASES (one at a time)
+// Data: genetics-inheritance.js (window.INHERITED_DISEASES).
+// Only the disease name is shown. Pick AD / AR / XR / XD; the answer
+// and a short explanation of the disease appear after the pick.
+// Flags live in localStorage 'sb_inherited_flags_v1'.
 // ─────────────────────────────────────────────────────────────
-const IH_CSS = `
-.ih-root { min-height: 100vh; background: var(--sb-panel); padding: 36px 24px 60px; box-sizing: border-box; font-family: var(--sb-sans); color: var(--sb-ink); }
-.ih-wrap { max-width: 860px; margin: 0 auto; }
-.ih-bar { display: flex; align-items: center; gap: 12px; padding-right: 60px; margin-bottom: 24px; }
-.ih-group { background: var(--sb-card); border: 1px solid rgba(0,0,0,.12); border-radius: 13px; margin-bottom: 12px; overflow: hidden; }
-.ih-head { width: 100%; display: flex; align-items: center; gap: 16px; padding: 16px 20px; background: none; border: 0; cursor: pointer; font: inherit; color: inherit; text-align: left; }
-.ih-code { font-family: var(--sb-serif); font-size: 26px; min-width: 44px; letter-spacing: .02em; }
-.ih-name { font-size: 15px; font-weight: 600; }
-.ih-sub { font-size: 12px; color: var(--sb-ink-3); margin-top: 2px; }
-.ih-toggle { margin-left: auto; font-size: 12.5px; color: var(--sb-ink-3); flex-shrink: 0; }
-.ih-body { border-top: 1px solid var(--sb-line-soft); padding: 16px 20px 8px; }
-.ih-mn { background: var(--sb-cream); border: 1px solid var(--sb-line-soft); border-radius: 10px; padding: 13px 16px; margin-bottom: 12px; }
-.ih-phrase { font-family: var(--sb-serif); font-size: 19px; line-height: 1.45; margin-top: 4px; }
-.ih-phrase b { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.ih-pattern { font-size: 13.5px; line-height: 1.55; color: var(--sb-ink-2); margin: 0 0 10px; }
-.ih-row { display: grid; grid-template-columns: 96px 1fr; gap: 14px; padding: 11px 0; border-top: 1px solid rgba(0,0,0,.06); align-items: baseline; }
-.ih-word { font-family: var(--sb-serif); font-size: 15px; color: var(--sb-ink-3); }
-.ih-word b { color: var(--sb-ink); font-weight: 700; }
-.ih-dname { font-size: 15px; font-weight: 600; }
-.ih-syn { font-weight: 400; font-size: 12.5px; color: var(--sb-ink-3); margin-left: 8px; }
-.ih-hint { font-size: 13px; color: var(--sb-ink-2); margin-top: 3px; line-height: 1.45; }
-@media (max-width: 560px) { .ih-row { grid-template-columns: 1fr; gap: 2px; } }
+const ID_FLAG_KEY = 'sb_inherited_flags_v1';
+function idLoadFlags() {
+  try { return JSON.parse(localStorage.getItem(ID_FLAG_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+function idSaveFlags(f) { try { localStorage.setItem(ID_FLAG_KEY, JSON.stringify(f)); } catch (e) {} }
+
+const ID_CSS = `
+.id-root { min-height: 100vh; background: var(--sb-panel); padding: 36px 24px 60px; box-sizing: border-box; font-family: var(--sb-sans); color: var(--sb-ink); }
+.id-wrap { max-width: 560px; margin: 0 auto; }
+.id-bar { display: flex; align-items: center; gap: 12px; padding-right: 60px; margin-bottom: 22px; flex-wrap: wrap; }
+.id-link { font: inherit; font-size: 13px; background: none; border: 0; color: var(--sb-ink-2); cursor: pointer; padding: 4px 2px; }
+.id-meta { font-size: 12.5px; color: var(--sb-ink-3); }
+.id-track { height: 4px; background: #e6e3da; border-radius: 2px; margin-bottom: 22px; overflow: hidden; }
+.id-track div { height: 100%; background: var(--sb-ink); border-radius: 2px; transition: width .3s; }
+.id-card { position: relative; background: var(--sb-card); border: 1px solid rgba(0,0,0,.12); border-radius: 13px; padding: 46px 24px 40px; text-align: center; margin-bottom: 16px; }
+.id-name { font-family: var(--sb-serif); font-size: 30px; line-height: 1.25; }
+.id-flag { position: absolute; top: 12px; right: 12px; font: inherit; font-size: 12px; padding: 5px 11px; border-radius: 7px; border: 1px solid rgba(0,0,0,.2); background: var(--sb-card); color: var(--sb-ink-2); cursor: pointer; }
+.id-flag.on { background: var(--sb-ink); color: #fff; border-color: var(--sb-ink); }
+.id-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.id-opt { font: inherit; padding: 16px 12px; border-radius: 11px; border: 1.5px solid rgba(0,0,0,.14); background: var(--sb-card); color: var(--sb-ink); cursor: pointer; transition: opacity .2s; }
+.id-opt b { display: block; font-size: 19px; letter-spacing: .02em; }
+.id-opt span { display: block; font-size: 12px; color: var(--sb-ink-3); margin-top: 3px; }
+.id-opt.ok { border-color: #4a7c6a; background: rgba(74,124,106,.12); }
+.id-opt.ok b { color: #4a7c6a; }
+.id-opt.bad { border-color: #7c4a4a; background: rgba(124,74,74,.12); }
+.id-opt.bad b { color: #7c4a4a; }
+.id-opt.dim { opacity: .4; }
+.id-opt:disabled { cursor: default; }
+.id-verdict { margin-top: 18px; text-align: center; font-size: 15.5px; font-weight: 700; }
+.id-about { margin-top: 12px; padding: 13px 16px; background: var(--sb-cream); border: 1px solid var(--sb-line-soft); border-radius: 10px; font-size: 14.5px; line-height: 1.55; }
+.id-about .syn { color: var(--sb-ink-3); font-size: 13px; margin-bottom: 4px; }
+.id-btn { font: inherit; font-size: 14px; font-weight: 600; padding: 11px 26px; border-radius: 9px; border: 1px solid var(--sb-line); background: var(--sb-card); color: var(--sb-ink); cursor: pointer; }
+.id-btn.dark { background: var(--sb-ink); border-color: var(--sb-ink); color: #fff; }
+.id-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; background: var(--sb-card); border: 1px solid rgba(0,0,0,.1); border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
 `;
 
-function InheritanceStudy({ onBack }) {
-  const D = window.GENETICS_INHERITANCE;
-  const [open, setOpen] = useState({});
-  if (!D) return <div className="ih-root"><button className="topbar-back" onClick={onBack}>← Genetics</button><p>The file genetics-inheritance.js did not load.</p></div>;
-  const total = D.order.reduce((n, m) => n + D.diseases[m].length, 0);
-  const allOpen = D.order.every(m => open[m]);
-  const setAll = v => setOpen(Object.fromEntries(D.order.map(m => [m, v])));
-  /* the first letter of each mnemonic word in bold: the letter that names the disease */
-  const word = w => <><b>{w.charAt(0)}</b>{w.slice(1)}</>;
+function InheritedDiseasesQuiz({ onBack }) {
+  const D = window.INHERITED_DISEASES;
+  const [flags, setFlags] = useState(idLoadFlags);
+  const [round, setRound] = useState(() => ({ title: 'All diseases', list: D ? shuffled(D.list) : [] }));
+  const [i, setI] = useState(0);
+  const [pick, setPick] = useState(null);
+  const [score, setScore] = useState(0);
+  const [wrong, setWrong] = useState([]);
+  const [done, setDone] = useState(false);
+
+  const q = round.list[i];
+  const flagged = D ? D.list.filter(d => flags[d.id]) : [];
+
+  function start(title, list) {
+    setRound({ title, list: shuffled(list) }); setI(0); setPick(null); setScore(0); setWrong([]); setDone(false);
+    window.scrollTo(0, 0);
+  }
+  function choose(m) {
+    if (pick || !q) return;
+    setPick(m);
+    if (m === q.mode) setScore(s => s + 1); else setWrong(w => w.concat([{ d: q, pick: m }]));
+  }
+  function next() {
+    if (i + 1 >= round.list.length) setDone(true);
+    else { setI(i + 1); setPick(null); }
+  }
+  function toggleFlag(id) {
+    const f = Object.assign({}, flags);
+    if (f[id]) delete f[id]; else f[id] = Date.now();
+    setFlags(f); idSaveFlags(f);
+  }
+
+  /* keys: 1–4 pick AD / AR / XR / XD, Enter goes on */
+  useEffect(() => {
+    const h = e => {
+      if (done || !D) return;
+      const n = '1234'.indexOf(e.key);
+      if (n >= 0 && !pick) choose(D.order[n]);
+      else if (e.key === 'Enter' && pick) next();
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  });
+
+  if (!D) return <div className="id-root"><button className="topbar-back" onClick={onBack}>← Genetics</button><p>The file genetics-inheritance.js did not load.</p></div>;
+
+  const css = <style>{ID_CSS}</style>;
+  const bar = (
+    <div className="id-bar">
+      <button className="topbar-back" onClick={onBack}>← Genetics</button>
+      <span style={{ fontFamily: 'var(--sb-serif)', fontSize: 22 }}>Inherited Diseases</span>
+      <span style={{ flex: 1 }} />
+      {round.title !== 'Flagged' && flagged.length > 0 && !done &&
+        <button className="id-link" onClick={() => start('Flagged', flagged)}>Flagged only ({flagged.length})</button>}
+      {round.title !== 'All diseases' && !done &&
+        <button className="id-link" onClick={() => start('All diseases', D.list)}>All diseases</button>}
+    </div>);
+
+  if (done) {
+    const total = round.list.length;
+    const pct = total ? Math.round(score / total * 100) : 0;
+    return (
+      <div className="id-root">{css}
+        <div className="id-wrap">{bar}
+          <div style={{ textAlign: 'center', margin: '18px 0 26px' }}>
+            <div style={{ fontFamily: 'var(--sb-serif)', fontSize: 48, color: pct >= 80 ? '#4a7c6a' : pct >= 60 ? 'var(--sb-ink)' : '#7c4a4a' }}>{pct}%</div>
+            <div className="id-meta" style={{ fontSize: 15, marginTop: 4 }}>{score} / {total} correct · {round.title.toLowerCase()}</div>
+          </div>
+          {wrong.length > 0 && (
+            <div style={{ marginBottom: 24 }}>
+              <div style={{ ...HX_LABEL, marginBottom: 10 }}>Mistakes to review</div>
+              {wrong.map(({ d, pick: p }) => (
+                <div key={d.id} className="id-row">
+                  <span style={{ fontWeight: 600 }}>{d.name}</span>
+                  <span>
+                    <span style={{ color: '#7c4a4a', textDecoration: 'line-through', marginRight: 10 }}>{p}</span>
+                    <b style={{ color: '#4a7c6a' }}>{d.mode}</b>
+                  </span>
+                </div>))}
+            </div>)}
+          <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button className="id-btn dark" onClick={() => start('All diseases', D.list)}>Restart all ({D.list.length})</button>
+            {wrong.length > 0 && <button className="id-btn" onClick={() => start('Mistakes', wrong.map(w => w.d))}>Retry mistakes ({wrong.length})</button>}
+            {flagged.length > 0 && <button className="id-btn" onClick={() => start('Flagged', flagged)}>Flagged ({flagged.length})</button>}
+          </div>
+        </div>
+      </div>);
+  }
+
+  if (!q) return <div className="id-root">{css}<div className="id-wrap">{bar}<p className="id-meta">Nothing to practise here.</p></div></div>;
+
+  const right = pick === q.mode;
   return (
-    <div className="ih-root"><style>{IH_CSS}</style>
-      <div className="ih-wrap">
-        <div className="ih-bar">
-          <button className="topbar-back" onClick={onBack}>← Genetics</button>
-          <span style={{ flex: 1 }} />
-          <button className="gw-link" style={{ font: 'inherit', fontSize: 13, background: 'none', border: 0, color: 'var(--sb-ink-2)', cursor: 'pointer' }}
-            onClick={() => setAll(!allOpen)}>{allOpen ? 'Close all' : 'Open all'}</button>
+    <div className="id-root">{css}
+      <div className="id-wrap">{bar}
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+          <span className="id-meta">{i + 1} / {round.list.length}{round.title !== 'All diseases' ? ' · ' + round.title.toLowerCase() : ''}</span>
+          <span className="id-meta">Score: {score}</span>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 22 }}>
-          <span style={{ ...HX_LABEL, letterSpacing: '.11em', fontSize: 10.5, color: 'var(--sb-ink-4)' }}>Genetics · inherited diseases</span>
-          <h1 style={{ margin: 0, fontFamily: 'var(--sb-serif)', fontSize: 31, fontWeight: 400, letterSpacing: '-.015em' }}>Inheritance patterns</h1>
-          <span style={{ fontSize: 13, color: 'var(--sb-ink-3)', lineHeight: 1.5 }}>
-            {total} diseases grouped by how they are inherited. Learn each group's mnemonic first, then take the Inherited Diseases test on the Genetics page.
-          </span>
+        <div className="id-track"><div style={{ width: (i / round.list.length * 100) + '%' }} /></div>
+
+        <div className="id-card">
+          <button className={'id-flag' + (flags[q.id] ? ' on' : '')} onClick={() => toggleFlag(q.id)}
+            title={flags[q.id] ? 'Remove the flag' : 'Flag to repeat later'}>{flags[q.id] ? 'Flagged' : 'Flag'}</button>
+          <div className="id-name">{q.name}</div>
         </div>
-        {D.order.map(m => {
-          const M = D.modes[m], list = D.diseases[m], isOpen = !!open[m];
-          return (
-            <div key={m} className="ih-group">
-              <button className="ih-head" onClick={() => setOpen(Object.assign({}, open, { [m]: !isOpen }))}>
-                <span className="ih-code">{m}</span>
-                <span>
-                  <div className="ih-name">{M.name}</div>
-                  <div className="ih-sub">{list.length} diseases · "{M.phrase}"</div>
-                </span>
-                <span className="ih-toggle">{isOpen ? 'Close' : 'Open'}</span>
-              </button>
-              {isOpen && (
-                <div className="ih-body">
-                  <div className="ih-mn">
-                    <div style={HX_LABEL}>Mnemonic</div>
-                    <div className="ih-phrase">{M.words.map((w, i) => <React.Fragment key={i}>{i ? ' ' : ''}{word(w)}</React.Fragment>)}</div>
-                  </div>
-                  <p className="ih-pattern"><span style={{ ...HX_LABEL, marginRight: 8 }}>Pedigree</span>{M.pattern}</p>
-                  {list.map(d => (
-                    <div key={d.name} className="ih-row">
-                      <span className="ih-word">{word(d.word)}</span>
-                      <div>
-                        <div className="ih-dname">{d.name}{d.synonym && <span className="ih-syn">{d.synonym}</span>}</div>
-                        <div className="ih-hint">{d.hint}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+
+        <div className="id-grid">
+          {D.order.map(m => {
+            let k = '';
+            if (pick) k = m === q.mode ? 'ok' : m === pick ? 'bad' : 'dim';
+            return (
+              <button key={m} className={'id-opt ' + k} disabled={!!pick} onClick={() => choose(m)}>
+                <b>{m}</b><span>{D.modes[m]}</span>
+              </button>);
+          })}
+        </div>
+
+        {pick && (
+          <div>
+            <div className="id-verdict" style={{ color: right ? '#4a7c6a' : '#7c4a4a' }}>
+              {right ? 'Correct — ' + D.modes[q.mode] : 'Wrong — it is ' + q.mode + ' (' + D.modes[q.mode] + ')'}
             </div>
-          );
-        })}
+            <div className="id-about">
+              {q.synonym && <div className="syn">Also called: {q.synonym}</div>}
+              {q.about}
+            </div>
+            <div style={{ textAlign: 'center', marginTop: 16 }}>
+              <button className="id-btn dark" onClick={next}>{i + 1 >= round.list.length ? 'See results' : 'Next →'}</button>
+            </div>
+          </div>)}
       </div>
     </div>
   );
@@ -17725,8 +17803,8 @@ function App() {
             ? <FormulaBuilder onBack={handleBack} />
           : specialMode?.type === 'genetics_written'
             ? <GeneticsWrittenExam onBack={handleBack} />
-          : specialMode?.type === 'genetics_inheritance'
-            ? <InheritanceStudy onBack={handleBack} />
+          : specialMode?.type === 'inherited_diseases'
+            ? <InheritedDiseasesQuiz onBack={handleBack} />
           : specialMode?.type === 'physiology_sandbox'
             ? <PhysiologySandbox onBack={handleBack} />
           : specialMode?.type === 'instant_feedback'
