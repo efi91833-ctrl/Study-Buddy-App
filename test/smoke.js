@@ -466,7 +466,7 @@ const mount = (el) => {
   let fErr = null, fHost = null;
   try { fHost = mount(R.createElement(w.__test.GeneticsFlashcards, { onBack() {} })); } catch (e) { fErr = e; }
   const ft = fHost ? fHost.textContent : '';
-  check('Flashcards topic list renders', !fErr && /All topics/.test(ft) && /Cell biology foundations/.test(ft) && /16 cards/.test(ft), fErr ? fErr.message : ft.slice(0, 160));
+  check('Flashcards topic list renders', !fErr && /All topics/.test(ft) && /Cell biology foundations/.test(ft) && /16 cards · 0 \/ 16 got it/.test(ft), fErr ? fErr.message : ft.slice(0, 160));
   let sErr = null;
   try {
     const btn = [...fHost.querySelectorAll('button')].find(b => /Topic 3/.test(b.textContent) && /Gene expression/.test(b.textContent));

@@ -13117,7 +13117,7 @@ const PAGE_INSTRUCTIONS = {
   genetics_flashcards: {
     title: 'Flashcards',
     steps: [
-      'Pick a topic to study all of its cards, or press "Groups" and pick a single group. "All topics" studies every card.',
+      'The list on the left works like the Muscle Lab. Tap a topic to study all of its cards, or open it with the arrow and tap a single group. "All topics" studies every card. On a phone the list is the first screen.',
       'The front shows only the term, with its topic and exam question above it. Tap the card to flip it. On the Mac, Space flips and the arrow keys move between cards.',
       'After flipping, press "Got it" or "Again". "Again" cards come back a few cards later in the same session.',
       'Your marks are saved on this device. Each topic shows how many of its cards you have got; "Practise again" shows only the cards you marked "Again".',
@@ -17709,6 +17709,9 @@ function InheritedDiseasesQuiz({ onBack }) {
 // Marks per card ('got' | 'again') live in localStorage 'sb_genetics_cards_v1',
 // keyed by topic + front. They are kept apart from window.Progress so that
 // card reviews do not count as answered exam questions in Genetics stats.
+// Layout follows the Muscle Lab: a side list (topics, groups) and a large
+// 3D flip card. The root is transparent so the site background shows through.
+// On a phone the list and the card are two screens.
 // ─────────────────────────────────────────────────────────────
 const FC_KEY = 'sb_genetics_cards_v1';
 const FC_SHUFFLE_KEY = 'sb_genetics_cards_shuffle';
@@ -17774,63 +17777,115 @@ function FcGauge({ n, total }) {
 }
 
 const FC_CSS = `
-.fc-root { min-height: 100vh; background: var(--sb-panel); padding: 36px 24px 60px; box-sizing: border-box; font-family: var(--sb-sans); color: var(--sb-ink); }
-.fc-wrap { max-width: 640px; margin: 0 auto; }
-.fc-bar { display: flex; align-items: center; gap: 12px; padding-right: 60px; margin-bottom: 20px; flex-wrap: wrap; }
-.fc-title { font-family: var(--sb-serif); font-size: 22px; }
-.fc-sess-title { font-size: 13.5px; color: var(--sb-ink-2); }
-.fc-lbl { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sb-ink-3); }
-.fc-meta { font-size: 12.5px; color: var(--sb-ink-3); }
-.fc-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
-.fc-btn, .fc-toggle { font: inherit; font-size: 13.5px; padding: 9px 16px; border-radius: 9px; border: 1px solid var(--sb-line); background: var(--sb-card); color: var(--sb-ink); cursor: pointer; }
-.fc-toggle.on { border-color: var(--sb-ink); font-weight: 600; }
-.fc-btn.big { min-height: 54px; font-size: 16px; font-weight: 600; border-radius: 11px; }
-.fc-btn.strong { border: 1.5px solid var(--sb-ink); }
-.fc-box { background: var(--sb-card); border: 1px solid rgba(0,0,0,.12); border-radius: 13px; margin-bottom: 10px; overflow: hidden; }
-.fc-head { display: flex; align-items: stretch; }
-.fc-main { flex: 1; min-width: 0; font: inherit; text-align: left; background: none; border: 0; padding: 15px 18px; cursor: pointer; color: var(--sb-ink); display: flex; flex-direction: column; gap: 4px; }
-.fc-topic-title { font-family: var(--sb-serif); font-size: 19px; line-height: 1.3; }
-.fc-expand { font: inherit; font-size: 12.5px; color: var(--sb-ink-2); background: none; border: 0; border-left: 1px solid var(--sb-line-soft); padding: 0 16px; cursor: pointer; min-width: 96px; }
-.fc-groups { border-top: 1px solid var(--sb-line-soft); }
-.fc-group { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 48px; box-sizing: border-box; font: inherit; font-size: 14.5px; text-align: left; background: none; border: 0; border-top: 1px solid var(--sb-line-soft); padding: 12px 18px; cursor: pointer; color: var(--sb-ink); }
-.fc-group:first-child { border-top: 0; }
-.fc-gauge { height: 4px; background: #e6e3da; border-radius: 2px; overflow: hidden; margin-top: 6px; max-width: 240px; }
-.fc-gauge div { height: 100%; background: var(--sb-ink-2); border-radius: 2px; }
-.fc-count-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-.fc-count { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.fc-track { height: 4px; background: #e6e3da; border-radius: 2px; margin-bottom: 16px; overflow: hidden; }
+.fc-lab { display: flex; height: 100dvh; overflow: hidden; background: transparent; font-family: var(--sb-sans); color: var(--sb-ink); }
+
+/* side list, as in the Muscle Lab */
+.fc-side { width: 270px; flex-shrink: 0; height: 100%; box-sizing: border-box; padding: 26px 0 30px; overflow-y: auto; overscroll-behavior: contain;
+  background: rgba(246,243,236,.92); border-right: 1px solid rgba(0,0,0,.10); display: flex; flex-direction: column; }
+.fc-side > .topbar-back { margin: 0 16px 16px; align-self: flex-start; }
+.fc-side-title { font-family: var(--sb-serif); font-size: 24px; margin: 0 16px 2px; }
+.fc-side-meta { font-size: 12px; color: var(--sb-ink-3); margin: 0 16px 14px; }
+.fc-dark { margin: 0 16px 12px; padding: 10px 12px; background: var(--sb-ink); color: var(--sb-cream); border: 0; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.fc-dark:disabled { opacity: .35; cursor: default; }
+.fc-switch-row { margin: 0 16px 16px; background: var(--sb-card); border: 1px solid rgba(0,0,0,.10); border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fc-switch-row span { font-size: 12.5px; font-weight: 700; color: var(--sb-ink-4); }
+.fc-switch-row.on span { color: var(--sb-ink); }
+.fc-switch { width: 36px; height: 20px; border-radius: 10px; border: 0; padding: 0; cursor: pointer; position: relative; flex-shrink: 0; background: rgba(0,0,0,.16); transition: background .2s; }
+.fc-switch i { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: left .2s; }
+.fc-switch.on { background: var(--sb-ink); }
+.fc-switch.on i { left: 19px; }
+
+.fc-hdr { display: flex; align-items: stretch; border-bottom: 1px solid rgba(0,0,0,.07); }
+.fc-hdr.open { background: rgba(0,0,0,.04); }
+.fc-hdr.active { box-shadow: inset 3px 0 0 var(--sb-ink); }
+.fc-hdr-main { flex: 1; min-width: 0; font: inherit; text-align: left; background: none; border: 0; padding: 10px 6px 10px 16px; cursor: pointer; color: var(--sb-ink); display: flex; flex-direction: column; gap: 2px; min-height: 44px; }
+.fc-hdr-num { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--sb-ink-4); }
+.fc-hdr-name { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; line-height: 1.35; }
+.fc-hdr-count { font-size: 11.5px; color: var(--sb-ink-3); }
+.fc-chev { font: inherit; font-size: 10px; color: var(--sb-ink-4); background: none; border: 0; padding: 0 16px 0 10px; cursor: pointer; }
+.fc-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; min-height: 38px; font: inherit; font-size: 14px; text-align: left; background: transparent; border: 0; border-left: 3px solid transparent; padding: 8px 16px 8px 20px; cursor: pointer; color: #444; }
+.fc-item small { font-size: 11.5px; color: var(--sb-ink-4); flex-shrink: 0; }
+.fc-item.active { font-weight: 700; color: var(--sb-ink); background: rgba(0,0,0,.07); border-left-color: var(--sb-ink); }
+.fc-item.all { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--sb-ink); border-bottom: 1px solid rgba(0,0,0,.07); border-top: 1px solid rgba(0,0,0,.07); min-height: 44px; }
+.fc-groups { padding: 4px 0 6px; border-bottom: 1px solid rgba(0,0,0,.07); }
+
+/* main column */
+.fc-main { flex: 1; min-width: 0; height: 100%; box-sizing: border-box; padding: 28px 60px 28px 36px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; align-items: center; }
+.fc-col { width: 100%; max-width: 700px; }
+.fc-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; min-height: 34px; }
+.fc-mobile-back { display: none; }
+.fc-sess-title { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--sb-ink-3); }
+.fc-count { margin-left: auto; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fc-track { height: 4px; background: rgba(0,0,0,.08); border-radius: 2px; overflow: hidden; }
 .fc-track div { height: 100%; background: var(--sb-ink-2); border-radius: 2px; }
-.fc-card { background: var(--sb-card); border: 1px solid rgba(0,0,0,.12); border-radius: 14px; padding: 20px 24px 22px; min-height: 300px; box-sizing: border-box; display: flex; flex-direction: column; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
-.fc-card:focus-visible { border-color: var(--sb-ink-2); }
-.fc-front { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--sb-serif); font-size: 28px; line-height: 1.3; padding: 18px 0; }
-.fc-front-small { font-family: var(--sb-serif); font-size: 18px; line-height: 1.3; margin: 8px 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--sb-line-soft); }
-.fc-back { font-size: 15.5px; line-height: 1.6; }
+.fc-sub { font-size: 12px; color: var(--sb-ink-3); margin: 7px 0 16px; text-align: right; }
+
+/* the flip card: both faces share one grid cell, so the card is as tall as
+ * its longer face and does not jump when it turns */
+.fc-flip { perspective: 1400px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; outline: none; }
+.fc-flip-in { display: grid; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.4,.2,.2,1); }
+.fc-flip-in.on { transform: rotateY(180deg); }
+.fc-face { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; box-sizing: border-box; min-height: clamp(300px, 48vh, 460px);
+  background: rgba(255,253,250,.95); border: 1px solid rgba(0,0,0,.09); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.07); padding: 26px 30px 28px; display: flex; flex-direction: column; }
+.fc-face.back { transform: rotateY(180deg); }
+.fc-flip:focus-visible .fc-face { border-color: var(--sb-ink-2); }
+.fc-lbl { font-size: 11.5px; color: var(--sb-ink-3); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.fc-term { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--sb-serif); font-size: 2rem; line-height: 1.28; padding: 22px 0; }
+.fc-hint { text-align: center; font-size: 12px; color: var(--sb-ink-4); letter-spacing: .04em; }
+.fc-term-small { font-family: var(--sb-serif); font-size: 1.3rem; line-height: 1.3; margin: 8px 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--sb-line-soft); }
+.fc-back { font-size: 15.5px; line-height: 1.6; user-select: text; }
 .fc-back p { margin: 0 0 10px; }
 .fc-back ul, .fc-back ol { margin: 0 0 10px; padding-left: 22px; }
 .fc-back li { margin-bottom: 4px; }
-.fc-back b { font-weight: 700; }
 .fc-back .fc-note { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--sb-line-soft); font-size: 13px; line-height: 1.5; color: var(--sb-ink-3); }
-.fc-hint { text-align: center; font-size: 12px; color: var(--sb-ink-4); }
-.fc-mark { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-.fc-mark .wide { grid-column: 1 / -1; }
-.fc-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; }
+
+.fc-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.fc-tile { font: inherit; min-height: 56px; border-radius: 12px; font-size: 1rem; font-weight: 700; letter-spacing: .02em; cursor: pointer; color: var(--sb-ink);
+  background: rgba(255,253,250,.95); border: 1px solid rgba(0,0,0,.12); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.fc-tile.dark { background: var(--sb-ink); color: var(--sb-cream); border-color: var(--sb-ink); }
+.fc-tile.wide { grid-column: 1 / -1; }
+.fc-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
 .fc-link { font: inherit; font-size: 13.5px; background: none; border: 0; color: var(--sb-ink-2); cursor: pointer; padding: 10px 4px; }
 .fc-link:disabled { color: var(--sb-ink-4); cursor: default; }
 .fc-keys { font-size: 12px; color: var(--sb-ink-4); }
-.fc-done { background: var(--sb-card); border: 1px solid rgba(0,0,0,.12); border-radius: 14px; padding: 30px 24px; text-align: center; }
-.fc-done-title { font-family: var(--sb-serif); font-size: 28px; margin-bottom: 6px; }
-.fc-done-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+
+/* start page and end of session */
+.fc-empty { margin-top: 8vh; text-align: center; }
+.fc-empty-title { font-family: var(--sb-serif); font-size: 30px; margin-bottom: 6px; }
+.fc-empty p { color: var(--sb-ink-3); font-size: 15px; margin: 0 0 26px; }
+.fc-ov { text-align: left; display: flex; flex-direction: column; gap: 10px; }
+.fc-ov-row { font: inherit; color: var(--sb-ink); text-align: left; cursor: pointer; background: rgba(255,253,250,.95); border: 1px solid rgba(0,0,0,.09); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.05); padding: 15px 20px; display: flex; flex-direction: column; gap: 4px; }
+.fc-ov-name { font-family: var(--sb-serif); font-size: 19px; }
+.fc-ov-meta { font-size: 12.5px; color: var(--sb-ink-3); }
+.fc-gauge { height: 4px; background: rgba(0,0,0,.08); border-radius: 2px; overflow: hidden; margin-top: 6px; max-width: 260px; }
+.fc-gauge div { height: 100%; background: var(--sb-ink-2); border-radius: 2px; }
+.fc-done { background: rgba(255,253,250,.95); border: 1px solid rgba(0,0,0,.09); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.07); padding: 34px 26px; text-align: center; }
+.fc-done-title { font-family: var(--sb-serif); font-size: 30px; margin-bottom: 6px; }
+.fc-done-meta { font-size: 14px; color: var(--sb-ink-3); }
+.fc-done .fc-acts { max-width: 460px; margin: 24px auto 0; }
+
+@media (prefers-reduced-motion: reduce) { .fc-flip-in, .fc-switch, .fc-switch i { transition: none; } }
 @media (hover: none) { .fc-keys { display: none; } }
-@media (max-width: 560px) {
-  .fc-root { padding: 30px 12px 40px; }
-  .fc-card { padding: 16px 16px 18px; min-height: 260px; }
-  .fc-front { font-size: 24px; }
+
+/* phone: the list is the first screen, the card the second */
+@media (max-width: 760px) {
+  .fc-lab { display: block; height: auto; min-height: 100vh; overflow: visible; }
+  .fc-lab.studying .fc-side { display: none; }
+  .fc-lab:not(.studying) .fc-main { display: none; }
+  .fc-side { width: auto; height: auto; overflow: visible; border-right: 0; background: transparent; padding: 28px 12px 40px; }
+  .fc-side > .topbar-back, .fc-side-title, .fc-side-meta, .fc-dark, .fc-switch-row { margin-left: 4px; margin-right: 4px; }
+  .fc-dark { padding: 13px 12px; font-size: 14px; }
+  .fc-list { background: rgba(246,243,236,.94); border: 1px solid rgba(0,0,0,.10); border-radius: 13px; overflow: hidden; }
+  .fc-item.all { border-top: 0; }
+  .fc-hdr-main { min-height: 52px; }
+  .fc-item { min-height: 46px; font-size: 15px; }
+  .fc-main { height: auto; overflow: visible; padding: 28px 12px 40px; }
+  .fc-mobile-back { display: inline-flex; }
+  .fc-top { padding-right: 48px; }   /* clear of the fixed search button */
+  .fc-face { padding: 18px 18px 20px; min-height: 58vh; }
+  .fc-term { font-size: 1.6rem; }
   .fc-back { font-size: 15px; }
-  .fc-topic-title { font-size: 17px; }
-  .fc-main { padding: 14px 14px; }
-  .fc-expand { min-width: 80px; padding: 0 12px; }
-  .fc-group { padding: 12px 14px; }
-  .fc-done-actions .fc-btn { flex: 1 1 100%; min-height: 48px; }
+  .fc-tile { min-height: 58px; }
 }
 `;
 
@@ -17840,17 +17895,21 @@ function GeneticsFlashcards({ onBack }) {
   const [prog, setProg] = useState(fcLoad);
   const [shuffle, setShuffle] = useState(() => { try { return localStorage.getItem(FC_SHUFFLE_KEY) === '1'; } catch (e) { return false; } });
   const [open, setOpen] = useState({});      // topic number -> groups shown
-  const [sess, setSess] = useState(null);    // { title, cards, queue, pos, flipped, got, again, done }
+  const [sess, setSess] = useState(null);    // { id, title, cards, queue, pos, flipped, got, again, done }
 
   const statusOf = c => (prog[fcKey(c)] || {}).s;
   const gotN = list => list.filter(c => statusOf(c) === 'got').length;
   const againOf = list => list.filter(c => statusOf(c) === 'again');
 
-  function start(title, list) {
+  function start(id, title, list) {
     if (!list.length) return;
-    setSess({ title, cards: list, queue: shuffle ? shuffled(list) : list.slice(),
+    setSess({ id, title, cards: list, queue: shuffle ? shuffled(list) : list.slice(),
               pos: 0, flipped: false, got: {}, again: {}, done: false });
     window.scrollTo(0, 0);
+  }
+  function startTopic(t) {
+    setOpen(Object.assign({}, open, { [t.topic]: true }));
+    start('t' + t.topic, 'Topic ' + t.topic + ' · ' + t.title, t.cards);
   }
   function toggleShuffle() {
     const on = !shuffle;
@@ -17905,131 +17964,148 @@ function GeneticsFlashcards({ onBack }) {
   });
 
   const css = <style>{FC_CSS}</style>;
-  const shuffleBtn = (
-    <button className={'fc-toggle' + (shuffle ? ' on' : '')} aria-pressed={shuffle} onClick={toggleShuffle}>
-      Shuffle: {shuffle ? 'on' : 'off'}
-    </button>);
-
   if (!ALL.length) {
-    return <div className="fc-root">{css}<div className="fc-wrap"><div className="fc-bar"><button className="topbar-back" onClick={onBack}>← Genetics</button></div>
-      <p className="fc-meta">The file genetics-flashcards.js did not load.</p></div></div>;
+    return <div className="fc-lab">{css}<div className="fc-main"><div className="fc-col">
+      <button className="topbar-back" onClick={onBack}>← Genetics</button>
+      <p className="fc-ov-meta">The file genetics-flashcards.js did not load.</p></div></div></div>;
   }
 
-  /* ── session ── */
-  if (sess) {
-    const bar = (
-      <div className="fc-bar">
-        <button className="topbar-back" onClick={() => setSess(null)}>← Topics</button>
-        <span className="fc-sess-title">{sess.title}</span>
-        <span style={{ flex: 1 }} />
-        {!sess.done && shuffleBtn}
+  const againAll = againOf(ALL);
+  const activeId = sess ? sess.id : null;
+
+  /* ── side list ── */
+  const side = (
+    <aside className="fc-side">
+      <button className="topbar-back" onClick={onBack}>← Genetics</button>
+      <div className="fc-side-title">Flashcards</div>
+      <div className="fc-side-meta">{ALL.length} cards · {gotN(ALL)} got it</div>
+      <button className="fc-dark" disabled={!againAll.length}
+        onClick={() => start('again', 'Practise again', againAll)}>Practise again ({againAll.length})</button>
+      <div className={'fc-switch-row' + (shuffle ? ' on' : '')}>
+        <span>Shuffle</span>
+        <button className={'fc-switch' + (shuffle ? ' on' : '')} role="switch" aria-checked={shuffle}
+          aria-label="Shuffle" onClick={toggleShuffle}><i /></button>
+      </div>
+      <div className="fc-list">
+        <button className={'fc-item all' + (activeId === 'all' ? ' active' : '')} onClick={() => start('all', 'All topics', ALL)}>
+          All topics <small>{gotN(ALL)} / {ALL.length}</small>
+        </button>
+        {topics.map(t => {
+          const isOpen = !!open[t.topic];
+          return (
+            <div key={t.topic}>
+              <div className={'fc-hdr' + (isOpen ? ' open' : '') + (activeId === 't' + t.topic ? ' active' : '')}>
+                <button className="fc-hdr-main" onClick={() => startTopic(t)}>
+                  <span className="fc-hdr-num">Topic {t.topic}</span>
+                  <span className="fc-hdr-name">{t.title}</span>
+                  <span className="fc-hdr-count">{t.cards.length} cards · {gotN(t.cards)} / {t.cards.length} got it</span>
+                </button>
+                <button className="fc-chev" aria-expanded={isOpen} aria-label={(isOpen ? 'Hide' : 'Show') + ' groups of topic ' + t.topic}
+                  onClick={() => setOpen(Object.assign({}, open, { [t.topic]: !isOpen }))}>{isOpen ? '▲' : '▼'}</button>
+              </div>
+              {isOpen && (
+                <div className="fc-groups">
+                  {t.groups.map(g => {
+                    const id = 't' + t.topic + '|' + g.name;
+                    return (
+                      <button key={g.name} className={'fc-item' + (activeId === id ? ' active' : '')}
+                        onClick={() => start(id, 'Topic ' + t.topic + ' · ' + g.name, g.cards)}>
+                        {g.name} <small>{gotN(g.cards)} / {g.cards.length}</small>
+                      </button>);
+                  })}
+                </div>)}
+            </div>);
+        })}
+      </div>
+    </aside>);
+
+  /* ── main column ── */
+  let main;
+  if (!sess) {
+    main = (
+      <div className="fc-col fc-empty">
+        <div className="fc-empty-title">Genetics flashcards</div>
+        <p>Pick a topic or a group from the list</p>
+        <div className="fc-ov">
+          {topics.map(t => (
+            <button key={t.topic} className="fc-ov-row" onClick={() => startTopic(t)}>
+              <span className="fc-lbl">Topic {t.topic}</span>
+              <span className="fc-ov-name">{t.title}</span>
+              <span className="fc-ov-meta">{t.cards.length} cards · {gotN(t.cards)} / {t.cards.length} got it</span>
+              <FcGauge n={gotN(t.cards)} total={t.cards.length} />
+            </button>))}
+        </div>
       </div>);
-
-    if (sess.done) {
-      const again = Object.keys(sess.again).length;
-      const firstTime = Object.keys(sess.got).filter(k => !sess.again[k]).length;
-      const stillAgain = againOf(sess.cards);
-      return (
-        <div className="fc-root">{css}
-          <div className="fc-wrap">{bar}
-            <div className="fc-done">
-              <div className="fc-done-title">Session done</div>
-              <div className="fc-meta" style={{ fontSize: 14 }}>
-                {sess.cards.length} cards · {firstTime} got it first time · {again} marked again
-              </div>
-              <div className="fc-done-actions">
-                {stillAgain.length > 0 &&
-                  <button className="fc-btn strong" onClick={() => start('Practise again · ' + sess.title, stillAgain)}>Practise again ({stillAgain.length})</button>}
-                <button className="fc-btn" onClick={() => start(sess.title, sess.cards)}>Restart</button>
-                <button className="fc-btn" onClick={() => setSess(null)}>Back to topics</button>
-              </div>
-            </div>
+  } else if (sess.done) {
+    const again = Object.keys(sess.again).length;
+    const firstTime = Object.keys(sess.got).filter(k => !sess.again[k]).length;
+    const stillAgain = againOf(sess.cards);
+    main = (
+      <div className="fc-col">
+        <div className="fc-top">
+          <button className="topbar-back fc-mobile-back" onClick={() => setSess(null)}>← Topics</button>
+          <span className="fc-sess-title">{sess.title}</span>
+        </div>
+        <div className="fc-done">
+          <div className="fc-lbl">{sess.title}</div>
+          <div className="fc-done-title" style={{ marginTop: 10 }}>Session done</div>
+          <div className="fc-done-meta">{sess.cards.length} cards · {firstTime} got it first time · {again} marked again</div>
+          <div className="fc-acts">
+            {stillAgain.length > 0 &&
+              <button className="fc-tile dark wide" onClick={() => start(sess.id, 'Practise again · ' + sess.title, stillAgain)}>Practise again ({stillAgain.length})</button>}
+            <button className="fc-tile" onClick={() => start(sess.id, sess.title, sess.cards)}>Restart</button>
+            <button className="fc-tile" onClick={() => setSess(null)}>Back to topics</button>
           </div>
-        </div>);
-    }
-
+        </div>
+      </div>);
+  } else {
     const c = sess.queue[sess.pos];
     const total = sess.queue.length;
-    return (
-      <div className="fc-root">{css}
-        <div className="fc-wrap">{bar}
-          <div className="fc-count-row">
-            <span className="fc-count">{sess.pos + 1} / {total}</span>
-            <span className="fc-meta">{Object.keys(sess.got).length} got it · {Object.keys(sess.again).length} again</span>
-          </div>
-          <div className="fc-track"><div style={{ width: ((sess.pos + 1) / total * 100) + '%' }} /></div>
+    main = (
+      <div className="fc-col">
+        <div className="fc-top">
+          <button className="topbar-back fc-mobile-back" onClick={() => setSess(null)}>← Topics</button>
+          <span className="fc-sess-title">{sess.title}</span>
+          <span className="fc-count">{sess.pos + 1} / {total}</span>
+        </div>
+        <div className="fc-track"><div style={{ width: ((sess.pos + 1) / total * 100) + '%' }} /></div>
+        <div className="fc-sub">{Object.keys(sess.got).length} got it · {Object.keys(sess.again).length} again</div>
 
-          <div className="fc-card" role="button" tabIndex={0} onClick={flip}
-            aria-label={sess.flipped ? 'Card back. Tap to show the front.' : 'Card front. Tap to show the answer.'}>
-            <div className="fc-lbl">{fcLabel(c)}</div>
-            {sess.flipped
-              ? <div><div className="fc-front-small">{c.front}</div><FcBack text={c.back} /></div>
-              : <div className="fc-front">{c.front}</div>}
-            {!sess.flipped && <div className="fc-hint">Tap to flip</div>}
+        {/* keyed per card, so a new card starts face up without turning */}
+        <div key={sess.pos + ':' + fcKey(c)} className="fc-flip" role="button" tabIndex={0} onClick={flip}
+          aria-label={sess.flipped ? 'Card back. Tap to show the front.' : 'Card front. Tap to show the answer.'}>
+          <div className={'fc-flip-in' + (sess.flipped ? ' on' : '')}>
+            <div className="fc-face front" aria-hidden={sess.flipped}>
+              <div className="fc-lbl">{fcLabel(c)}</div>
+              <div className="fc-term">{c.front}</div>
+              <div className="fc-hint">tap to see the answer</div>
+            </div>
+            <div className="fc-face back" aria-hidden={!sess.flipped}>
+              <div className="fc-lbl">{fcLabel(c)}</div>
+              <div className="fc-term-small">{c.front}</div>
+              <FcBack text={c.back} />
+            </div>
           </div>
+        </div>
 
-          <div className="fc-mark">
-            {sess.flipped
-              ? [<button key="a" className="fc-btn big" onClick={() => mark(false)}>Again</button>,
-                 <button key="g" className="fc-btn big strong" onClick={() => mark(true)}>Got it</button>]
-              : <button className="fc-btn big wide" onClick={flip}>Show answer</button>}
-          </div>
-          <div className="fc-nav">
-            <button className="fc-link" disabled={sess.pos === 0} onClick={() => move(-1)}>← Previous</button>
-            <span className="fc-keys">Space flips · arrow keys move</span>
-            <button className="fc-link" onClick={() => move(1)}>{sess.pos + 1 >= total ? 'Finish' : 'Next →'}</button>
-          </div>
+        <div className="fc-acts">
+          {sess.flipped
+            ? [<button key="a" className="fc-tile" onClick={() => mark(false)}>Again</button>,
+               <button key="g" className="fc-tile dark" onClick={() => mark(true)}>Got it</button>]
+            : <button className="fc-tile wide" onClick={flip}>Show answer</button>}
+        </div>
+        <div className="fc-nav">
+          <button className="fc-link" disabled={sess.pos === 0} onClick={() => move(-1)}>← Previous</button>
+          <span className="fc-keys">Space flips · arrow keys move</span>
+          <button className="fc-link" onClick={() => move(1)}>{sess.pos + 1 >= total ? 'Finish' : 'Next →'}</button>
         </div>
       </div>);
   }
 
-  /* ── topic list ── */
-  const againAll = againOf(ALL);
   return (
-    <div className="fc-root">{css}
-      <div className="fc-wrap">
-        <div className="fc-bar">
-          <button className="topbar-back" onClick={onBack}>← Genetics</button>
-          <span className="fc-title">Flashcards</span>
-        </div>
-        <div className="fc-tools">
-          {shuffleBtn}
-          {againAll.length > 0 &&
-            <button className="fc-btn" onClick={() => start('Practise again', againAll)}>Practise again ({againAll.length})</button>}
-        </div>
-
-        <div className="fc-box">
-          <button className="fc-main" onClick={() => start('All topics', ALL)}>
-            <span className="fc-topic-title">All topics</span>
-            <span className="fc-meta">{ALL.length} cards · {gotN(ALL)} / {ALL.length} got it</span>
-            <FcGauge n={gotN(ALL)} total={ALL.length} />
-          </button>
-        </div>
-
-        {topics.map(t => (
-          <div key={t.topic} className="fc-box">
-            <div className="fc-head">
-              <button className="fc-main" onClick={() => start('Topic ' + t.topic + ' · ' + t.title, t.cards)}>
-                <span className="fc-lbl">Topic {t.topic}</span>
-                <span className="fc-topic-title">{t.title}</span>
-                <span className="fc-meta">{t.cards.length} cards · {gotN(t.cards)} / {t.cards.length} got it</span>
-                <FcGauge n={gotN(t.cards)} total={t.cards.length} />
-              </button>
-              <button className="fc-expand" aria-expanded={!!open[t.topic]}
-                onClick={() => setOpen(Object.assign({}, open, { [t.topic]: !open[t.topic] }))}>
-                {open[t.topic] ? 'Hide groups' : 'Groups (' + t.groups.length + ')'}
-              </button>
-            </div>
-            {open[t.topic] && (
-              <div className="fc-groups">
-                {t.groups.map(g => (
-                  <button key={g.name} className="fc-group" onClick={() => start('Topic ' + t.topic + ' · ' + g.name, g.cards)}>
-                    <span>{g.name}</span>
-                    <span className="fc-meta">{gotN(g.cards)} / {g.cards.length} got it</span>
-                  </button>))}
-              </div>)}
-          </div>))}
-      </div>
+    <div className={'fc-lab' + (sess ? ' studying' : '')}>{css}
+      {side}
+      <main className="fc-main">{main}</main>
     </div>
   );
 }
