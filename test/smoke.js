@@ -65,7 +65,7 @@ run(read('progress.js'), 'progress.js');
   'dissection-questions.js', 'brain-atlas-data.js', 'brain-labels.js',
   'brain-mri-quiz-data.js', 'vein-formation-data.js', 'histology-slides-data.js',
   'histology-slide-ids.js', 'hematopoiesis-map-data.js', 'physiology-tf.js', 'physiology-tf-block2.js', 'physiology-formulas.js', 'physiology-ranges.js', 'physiology-glossary.js',
-  'genetics-written.js', 'genetics-inheritance.js',
+  'genetics-written.js', 'genetics-inheritance.js', 'genetics-flashcards.js',
 ].forEach(f => run(read(f), f));
 
 // Expose the internals the test needs, then evaluate the app.
@@ -77,7 +77,7 @@ run(
   'fbCalcCorrect, fbParseNumber, SUBJECT_PAGES, RangesGame, rgGrade, rgMakeScale, physioTermsIn, ' +
   'PhysioAbout, UnitQuestion, RgMapPanel, stemFlagKey, isStemFlagged, flaggedCount, ' +
   'PhysiologySandbox, SANDBOX_URL, PAGE_INSTRUCTIONS, SubjectPage, VhdPinQuiz, vpqGroupData, vpqUnits, VPQ_SECTIONS, VPQ_EXAM_SET, ' +
-  'InheritedDiseasesQuiz, GeneticsWrittenExam };',
+  'InheritedDiseasesQuiz, GeneticsWrittenExam, GeneticsFlashcards, fcTopics, fcBlocks, fcKey };',
   'app'
 );
 
@@ -397,6 +397,22 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
   check('Genetics has no A/B/C/D banks', T.QUESTION_BANK.Genetics.exams.length === 0);
   check('no emoji in the inherited-diseases data', !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(JSON.stringify(ID)));
 }
+// ── Genetics: Flashcards ──
+{
+  const FC = w.GENETICS_FLASHCARDS || [];
+  const fields = ['topic', 'topicTitle', 'question', 'group', 'front', 'back'];
+  check('Flashcards data loaded (72 cards, Topics 1-3)', FC.length === 72, FC.length);
+  check('every card has the six fields', FC.every(c => fields.every(f => c[f] !== undefined && c[f] !== '')));
+  const tops = T.fcTopics(FC);
+  check('topics are 1, 2, 3 with 16 / 28 / 28 cards', tops.map(t => t.topic + ':' + t.cards.length).join(' ') === '1:16 2:28 3:28', tops.map(t => t.topic + ':' + t.cards.length).join(' '));
+  check('topic 1 groups in order', tops[0].groups.map(g => g.name).join('|') === 'Cell structure|Prokaryotes|Proteins');
+  check('card keys are unique', new Set(FC.map(T.fcKey)).size === FC.length);
+  check('20 cards carry a Correction line, always last', FC.filter(c => /Correction:/.test(c.back)).length === 20 &&
+    FC.every(c => { const b = T.fcBlocks(c.back); return b.filter(x => x.kind === 'note').length === (/Correction:/.test(c.back) ? 1 : 0) && (!/Correction:/.test(c.back) || b[b.length - 1].kind === 'note'); }));
+  check('Flashcards is a Genetics tool, second after the simulator', T.SUBJECT_PAGES.Genetics.tools().map(t => t.type).slice(0, 2).join() === 'genetics_written,genetics_flashcards');
+  check('Flashcards has instructions', (T.PAGE_INSTRUCTIONS.genetics_flashcards || {}).steps?.length >= 3);
+  check('no emoji in the flashcard data', !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(JSON.stringify(FC)));
+}
 check('Dissection Pin Quiz is an Anatomy tool', T.SUBJECT_PAGES.Anatomy.tools().some(t => t.type === 'vhd_pin_quiz'));
 check('Dissection Pin Quiz has instructions', (T.PAGE_INSTRUCTIONS.vhd_pin_quiz || {}).steps?.length >= 3);
 {
@@ -446,6 +462,19 @@ const mount = (el) => {
   return host;
 };
 
+{
+  let fErr = null, fHost = null;
+  try { fHost = mount(R.createElement(w.__test.GeneticsFlashcards, { onBack() {} })); } catch (e) { fErr = e; }
+  const ft = fHost ? fHost.textContent : '';
+  check('Flashcards topic list renders', !fErr && /All topics/.test(ft) && /Cell biology foundations/.test(ft) && /16 cards/.test(ft), fErr ? fErr.message : ft.slice(0, 160));
+  let sErr = null;
+  try {
+    const btn = [...fHost.querySelectorAll('button')].find(b => /Topic 3/.test(b.textContent) && /Gene expression/.test(b.textContent));
+    w.ReactDOM.flushSync(() => btn.click());
+  } catch (e) { sErr = e; }
+  const st = fHost ? fHost.textContent : '';
+  check('Flashcards session opens with a counter', !sErr && /1 \/ 28/.test(st) && /Topic 3 · Q12/.test(st), sErr ? sErr.message : st.slice(0, 200));
+}
 let renderErr = null;
 let examHost, bannerHost, weakHost;
 try {

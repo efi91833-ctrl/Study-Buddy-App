@@ -5,7 +5,7 @@
    - Cache-first strategy for all GET requests
    ============================================================ */
 
-const CACHE_NAME = 'study-buddy-v158';
+const CACHE_NAME = 'study-buddy-v159';
 
 /* All local files to pre-cache on install.
    IMPORTANT: this list must contain every <script src> in index.html. Seven
@@ -42,6 +42,7 @@ const LOCAL_ASSETS = [
   '/physiology-glossary.js',
   '/genetics-written.js',
   '/genetics-inheritance.js',
+  '/genetics-flashcards.js',
   '/images/genetics/karyotype-test-IL.jpg',
   '/images/genetics/karyotype-test-XIV.jpg',
   '/images/physiology/circulation-dual-system.jpg',
