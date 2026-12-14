@@ -17858,6 +17858,7 @@ const FC_CSS = `
   background: rgba(255,253,250,.95); border: 1px solid rgba(0,0,0,.12); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 .fc-tile.dark { background: var(--sb-ink); color: var(--sb-cream); border-color: var(--sb-ink); }
 .fc-tile.wide { grid-column: 1 / -1; }
+.fc-acts.waiting { visibility: hidden; }
 .fc-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
 .fc-link { font: inherit; font-size: 13.5px; background: none; border: 0; color: var(--sb-ink-2); cursor: pointer; padding: 10px 4px; }
 .fc-link:disabled { color: var(--sb-ink-4); cursor: default; }
@@ -18102,11 +18103,11 @@ function GeneticsFlashcards({ onBack }) {
           </div>
         </div>
 
-        <div className="fc-acts">
-          {sess.flipped
-            ? [<button key="a" className="fc-tile" onClick={() => mark(false)}>Again</button>,
-               <button key="g" className="fc-tile dark" onClick={() => mark(true)}>Got it</button>]
-            : <button className="fc-tile wide" onClick={flip}>Show answer</button>}
+        {/* Again / Got it appear once the card is turned; before that their
+            space is kept empty so the row below does not jump. */}
+        <div className={'fc-acts' + (sess.flipped ? '' : ' waiting')} aria-hidden={!sess.flipped}>
+          <button className="fc-tile" tabIndex={sess.flipped ? 0 : -1} onClick={() => mark(false)}>Again</button>
+          <button className="fc-tile dark" tabIndex={sess.flipped ? 0 : -1} onClick={() => mark(true)}>Got it</button>
         </div>
         <div className="fc-nav">
           <button className="fc-link" disabled={sess.pos === 0} onClick={() => move(-1)}>← Previous</button>
