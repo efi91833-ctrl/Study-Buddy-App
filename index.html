@@ -17738,18 +17738,25 @@ function fcTopics(cards) {
 }
 
 /* Back text -> blocks: paragraphs, "- " bullet lists, "1. " numbered lists,
- * and a line starting "Correction:" as a quiet note. Text is shown as written. */
+ * indented "  - " sub-bullets under the item above, and a line starting
+ * "Correction:" as a quiet note. Text is shown as written. */
 function fcBlocks(text) {
   const out = [];
   let list = null;
   const flush = () => { if (list) { out.push(list); list = null; } };
   String(text || '').split('\n').forEach(line => {
+    const sub = /^\s{2,}- (.*)$/.exec(line);
+    if (sub && list && list.items.length) {
+      const last = list.items[list.items.length - 1];
+      (last.sub || (last.sub = [])).push(sub[1]);
+      return;
+    }
     const ul = /^- (.*)$/.exec(line);
     const ol = /^(\d+)\. (.*)$/.exec(line);
     if (ul || ol) {
       const kind = ul ? 'ul' : 'ol';
       if (!list || list.kind !== kind) { flush(); list = { kind, items: [], start: ol ? +ol[1] : 1 }; }
-      list.items.push(ul ? ul[1] : ol[2]);
+      list.items.push({ text: ul ? ul[1] : ol[2] });
       return;
     }
     flush();
@@ -17762,12 +17769,18 @@ function fcBlocks(text) {
 function fcInline(text) {
   return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
 }
+function FcItems({ items }) {
+  return items.map((it, j) => (
+    <li key={j}>{fcInline(it.text)}
+      {it.sub && <ul className="fc-subl">{it.sub.map((t, k) => <li key={k}>{fcInline(t)}</li>)}</ul>}
+    </li>));
+}
 function FcBack({ text }) {
   return (
     <div className="fc-back">
       {fcBlocks(text).map((b, i) => {
-        if (b.kind === 'ul') return <ul key={i}>{b.items.map((t, j) => <li key={j}>{fcInline(t)}</li>)}</ul>;
-        if (b.kind === 'ol') return <ol key={i} start={b.start}>{b.items.map((t, j) => <li key={j}>{fcInline(t)}</li>)}</ol>;
+        if (b.kind === 'ul') return <ul key={i}><FcItems items={b.items} /></ul>;
+        if (b.kind === 'ol') return <ol key={i} start={b.start}><FcItems items={b.items} /></ol>;
         return <p key={i} className={b.kind === 'note' ? 'fc-note' : undefined}>{fcInline(b.text)}</p>;
       })}
     </div>);
@@ -17837,6 +17850,7 @@ const FC_CSS = `
 .fc-back p { margin: 0 0 10px; }
 .fc-back ul, .fc-back ol { margin: 0 0 10px; padding-left: 22px; }
 .fc-back li { margin-bottom: 4px; }
+.fc-back ul.fc-subl { margin: 4px 0 2px; padding-left: 20px; list-style: circle; }
 .fc-back .fc-note { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--sb-line-soft); font-size: 13px; line-height: 1.5; color: var(--sb-ink-3); }
 
 .fc-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }

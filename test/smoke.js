@@ -401,10 +401,17 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
 {
   const FC = w.GENETICS_FLASHCARDS || [];
   const fields = ['topic', 'topicTitle', 'question', 'group', 'front', 'back'];
-  check('Flashcards data loaded (72 cards, Topics 1-3)', FC.length === 72, FC.length);
+  check('Flashcards data loaded (91 cards, Topics 1-4)', FC.length >= 91, FC.length);
   check('every card has the six fields', FC.every(c => fields.every(f => c[f] !== undefined && c[f] !== '')));
   const tops = T.fcTopics(FC);
-  check('topics are 1, 2, 3 with 16 / 28 / 28 cards', tops.map(t => t.topic + ':' + t.cards.length).join(' ') === '1:16 2:28 3:28', tops.map(t => t.topic + ':' + t.cards.length).join(' '));
+  const tc = tops.map(t => t.topic + ':' + t.cards.length).join(' ');
+  check('topics 1-3 keep 16 / 28 / 28 cards, topic 4 has at least 19', /^1:16 2:28 3:28 4:(\d+)/.test(tc) && +/ 4:(\d+)/.exec(tc)[1] >= 19, tc);
+  check('topic 4 is "Prokaryotes and viruses" with its three groups', tops[3] && tops[3].title === 'Prokaryotes and viruses' &&
+    ['Prokaryotic genome', 'Prokaryotic transcription', 'Prokaryotic translation'].every(n => tops[3].groups.some(g => g.name === n)));
+  const rnap = FC.find(c => /^RNA polymerase: core enzyme/.test(c.front));
+  const rb = rnap ? T.fcBlocks(rnap.back) : [];
+  const ul = rb.find(b => b.kind === 'ul');
+  check('indented "  - " lines become sub-bullets (RNA polymerase core enzyme)', !!ul && ul.items.length === 2 && (ul.items[0].sub || []).length === 4);
   check('topic 1 groups in order', tops[0].groups.map(g => g.name).join('|') === 'Cell structure|Prokaryotes|Proteins');
   check('card keys are unique', new Set(FC.map(T.fcKey)).size === FC.length);
   check('20 cards carry a Correction line, always last', FC.filter(c => /Correction:/.test(c.back)).length === 20 &&
