@@ -397,25 +397,24 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
   check('Genetics has no A/B/C/D banks', T.QUESTION_BANK.Genetics.exams.length === 0);
   check('no emoji in the inherited-diseases data', !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(JSON.stringify(ID)));
 }
-// ── Genetics: Flashcards ──
+// ── Genetics: Flashcards (question on the front, answer + explanation on the back) ──
 {
   const FC = w.GENETICS_FLASHCARDS || [];
-  const fields = ['topic', 'topicTitle', 'question', 'group', 'front', 'back'];
+  const fields = ['topic', 'topicTitle', 'question', 'group', 'prompt', 'answer'];
   check('Flashcards data loaded (91 cards, Topics 1-4)', FC.length >= 91, FC.length);
-  check('every card has the six fields', FC.every(c => fields.every(f => c[f] !== undefined && c[f] !== '')));
+  check('every card has topic, title, question, group, prompt and answer', FC.every(c => fields.every(f => c[f] !== undefined && c[f] !== '') && typeof c.explanation === 'string'));
+  check('no card still uses the old front/back fields', FC.every(c => c.front === undefined && c.back === undefined));
   const tops = T.fcTopics(FC);
   const tc = tops.map(t => t.topic + ':' + t.cards.length).join(' ');
-  check('topics 1-3 keep 16 / 28 / 28 cards, topic 4 has at least 19', /^1:16 2:28 3:28 4:(\d+)/.test(tc) && +/ 4:(\d+)/.exec(tc)[1] >= 19, tc);
+  check('topics 1-4 have 16 / 28 / 28 / 19 cards (or more)', /^1:(\d+) 2:(\d+) 3:(\d+) 4:(\d+)/.test(tc) && [16, 28, 28, 19].every((n, i) => tops[i].cards.length >= n), tc);
   check('topic 4 is "Prokaryotes and viruses" with its three groups', tops[3] && tops[3].title === 'Prokaryotes and viruses' &&
     ['Prokaryotic genome', 'Prokaryotic transcription', 'Prokaryotic translation'].every(n => tops[3].groups.some(g => g.name === n)));
-  const rnap = FC.find(c => /^RNA polymerase: core enzyme/.test(c.front));
-  const rb = rnap ? T.fcBlocks(rnap.back) : [];
-  const ul = rb.find(b => b.kind === 'ul');
-  check('indented "  - " lines become sub-bullets (RNA polymerase core enzyme)', !!ul && ul.items.length === 2 && (ul.items[0].sub || []).length === 4);
   check('topic 1 groups in order', tops[0].groups.map(g => g.name).join('|') === 'Cell structure|Prokaryotes|Proteins');
   check('card keys are unique', new Set(FC.map(T.fcKey)).size === FC.length);
-  check('20 cards carry a Correction line, always last', FC.filter(c => /Correction:/.test(c.back)).length === 20 &&
-    FC.every(c => { const b = T.fcBlocks(c.back); return b.filter(x => x.kind === 'note').length === (/Correction:/.test(c.back) ? 1 : 0) && (!/Correction:/.test(c.back) || b[b.length - 1].kind === 'note'); }));
+  check('every prompt is a question, never the answer itself', FC.every(c => /\?$|\.$/.test(c.prompt) && c.prompt !== c.answer));
+  const pol = FC.find(c => /^Core enzyme \(2α/.test(c.answer));
+  const ul = pol ? T.fcBlocks(pol.explanation).find(b => b.kind === 'ul') : null;
+  check('RNA polymerase card: answer first, subunits as bullets', !!ul && ul.items.length === 4);
   check('Flashcards is a Genetics tool, second after the simulator', T.SUBJECT_PAGES.Genetics.tools().map(t => t.type).slice(0, 2).join() === 'genetics_written,genetics_flashcards');
   check('Flashcards has instructions', (T.PAGE_INSTRUCTIONS.genetics_flashcards || {}).steps?.length >= 3);
   check('no emoji in the flashcard data', !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(JSON.stringify(FC)));
@@ -481,6 +480,15 @@ const mount = (el) => {
   } catch (e) { sErr = e; }
   const st = fHost ? fHost.textContent : '';
   check('Flashcards session opens with a counter', !sErr && /1 \/ 28/.test(st) && /Topic 3 · Q12/.test(st), sErr ? sErr.message : st.slice(0, 200));
+  {
+    const first = (w.GENETICS_FLASHCARDS || []).find(c => c.topic === 3);
+    const front = fHost ? fHost.querySelector('.fc-face.front') : null;
+    const back = fHost ? fHost.querySelector('.fc-face.back') : null;
+    check('front shows the question, not the answer', !!front && front.textContent.includes(first.prompt) && !front.textContent.includes(first.answer));
+    check('back starts with the answer, explanation under it', !!back && back.querySelector('.fc-answer') && back.querySelector('.fc-answer').textContent === first.answer.replace(/\*\*/g, ''));
+    const side = fHost ? fHost.querySelector('.fc-side').textContent : '';
+    check('no answer appears in the topic and group list', !(w.GENETICS_FLASHCARDS || []).some(c => c.answer.length > 12 && side.includes(c.answer)));
+  }
 }
 let renderErr = null;
 let examHost, bannerHost, weakHost;

@@ -5436,7 +5436,7 @@ const SUBJECT_PAGES = {
         { type: 'genetics_written', name: 'Written Exam Simulator',
           meta: 'Old and new version, ' + n + ' questions · mock exam or one by one · flags and explanations' },
         { type: 'genetics_flashcards', name: 'Flashcards',
-          meta: fc.length + ' cards in ' + fcTopicN + ' exam topics · flip, then Got it or Again · progress saved' },
+          meta: fc.length + ' cards in ' + fcTopicN + ' exam topics · question first, name the term, then Got it or Again' },
         { type: 'inherited_diseases', name: 'Inherited Diseases',
           meta: (ih ? ih.list.length : 0) + ' diseases, one at a time · AD, AR, XR or XD · flag the hard ones' },
       ];
@@ -13118,10 +13118,11 @@ const PAGE_INSTRUCTIONS = {
     title: 'Flashcards',
     steps: [
       'The list on the left works like the Muscle Lab. Tap a topic to study all of its cards, or open it with the arrow and tap a single group. "All topics" studies every card. On a phone the list is the first screen.',
-      'The front shows only the term, with its topic and exam question above it. Tap the card to flip it. On the Mac, Space flips and the arrow keys move between cards.',
+      'The front shows a question that describes a term without naming it, with its topic and exam question above it. Say the term(s) yourself, then tap the card to turn it. On the Mac, Space turns it and the arrow keys move between cards.',
+      'The back shows the answer first, large and bold, so you can check yourself at a glance. The explanation is under it.',
       'After flipping, press "Got it" or "Again". "Again" cards come back a few cards later in the same session.',
       'Your marks are saved on this device. Each topic shows how many of its cards you have got; "Practise again" shows only the cards you marked "Again".',
-      'Cards come in order. Turn on Shuffle to mix them. A small "Correction:" line under an explanation marks a place where your own summary was wrong.',
+      'Cards come in order. Turn on Shuffle to mix them.',
     ],
   },
   inherited_diseases: {
@@ -17704,23 +17705,26 @@ function InheritedDiseasesQuiz({ onBack }) {
 // ─────────────────────────────────────────────────────────────
 // GENETICS — FLASHCARDS
 // Data: genetics-flashcards.js (window.GENETICS_FLASHCARDS), one flat array
-// of { topic, topicTitle, question, group, front, back }. Topics, groups and
-// counts are all derived from it, so adding Topics 4–19 is a data-only change.
-// Marks per card ('got' | 'again') live in localStorage 'sb_genetics_cards_v1',
-// keyed by topic + front. They are kept apart from window.Progress so that
+// of { topic, topicTitle, question, group, prompt, answer, explanation }.
+// The front is the prompt (a question that describes the term without naming
+// it); the back shows the answer large and bold, then the explanation. The
+// answer is never shown on the front or in any list. Topics, groups and counts
+// are all derived from the array, so adding Topics 5–19 is a data-only change.
+// Marks per card ('got' | 'again') live in localStorage 'sb_genetics_cards_v2',
+// keyed by topic + prompt (v1 held the old term-first cards). They are kept apart from window.Progress so that
 // card reviews do not count as answered exam questions in Genetics stats.
 // Layout follows the Muscle Lab: a side list (topics, groups) and a large
 // 3D flip card. The root is transparent so the site background shows through.
 // On a phone the list and the card are two screens.
 // ─────────────────────────────────────────────────────────────
-const FC_KEY = 'sb_genetics_cards_v1';
+const FC_KEY = 'sb_genetics_cards_v2';
 const FC_SHUFFLE_KEY = 'sb_genetics_cards_shuffle';
 const FC_AGAIN_GAP = 5;   // an "Again" card comes back this many cards later (or at the end)
 function fcLoad() {
   try { return JSON.parse(localStorage.getItem(FC_KEY) || '{}') || {}; } catch (e) { return {}; }
 }
 function fcSave(p) { try { localStorage.setItem(FC_KEY, JSON.stringify(p)); } catch (e) {} }
-function fcKey(c) { return c.topic + '|' + c.front; }
+function fcKey(c) { return c.topic + '|' + c.prompt; }
 function fcLabel(c) { return 'Topic ' + c.topic + ' · ' + c.question; }
 
 /* Topics in number order; groups in the order they first appear in the data. */
@@ -17843,9 +17847,10 @@ const FC_CSS = `
 .fc-face.back { transform: rotateY(180deg); }
 .fc-flip:focus-visible .fc-face { border-color: var(--sb-ink-2); }
 .fc-lbl { font-size: 11.5px; color: var(--sb-ink-3); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
-.fc-term { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--sb-serif); font-size: 2rem; line-height: 1.28; padding: 22px 0; }
+.fc-term { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--sb-serif); font-size: 1.5rem; line-height: 1.42; padding: 22px 6px; }
 .fc-hint { text-align: center; font-size: 12px; color: var(--sb-ink-4); letter-spacing: .04em; }
-.fc-term-small { font-family: var(--sb-serif); font-size: 1.3rem; line-height: 1.3; margin: 8px 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--sb-line-soft); }
+.fc-answer { font-size: 1.4rem; font-weight: 700; line-height: 1.38; margin: 12px 0 0; }
+.fc-answer + .fc-back { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--sb-line-soft); }
 .fc-back { font-size: 15.5px; line-height: 1.6; user-select: text; }
 .fc-back p { margin: 0 0 10px; }
 .fc-back ul, .fc-back ol { margin: 0 0 10px; padding-left: 22px; }
@@ -17898,7 +17903,8 @@ const FC_CSS = `
   .fc-mobile-back { display: inline-flex; }
   .fc-top { padding-right: 48px; }   /* clear of the fixed search button */
   .fc-face { padding: 18px 18px 20px; min-height: 58vh; }
-  .fc-term { font-size: 1.6rem; }
+  .fc-term { font-size: 1.28rem; }
+  .fc-answer { font-size: 1.22rem; }
   .fc-back { font-size: 15px; }
   .fc-tile { min-height: 58px; }
 }
@@ -18092,13 +18098,13 @@ function GeneticsFlashcards({ onBack }) {
           <div className={'fc-flip-in' + (sess.flipped ? ' on' : '')}>
             <div className="fc-face front" aria-hidden={sess.flipped}>
               <div className="fc-lbl">{fcLabel(c)}</div>
-              <div className="fc-term">{c.front}</div>
+              <div className="fc-term">{c.prompt}</div>
               <div className="fc-hint">tap to see the answer</div>
             </div>
             <div className="fc-face back" aria-hidden={!sess.flipped}>
               <div className="fc-lbl">{fcLabel(c)}</div>
-              <div className="fc-term-small">{c.front}</div>
-              <FcBack text={c.back} />
+              <div className="fc-answer">{fcInline(c.answer)}</div>
+              {c.explanation && <FcBack text={c.explanation} />}
             </div>
           </div>
         </div>
