@@ -13,7 +13,8 @@ NOTES.md uses the question / answer format:
     **Answer:** the term(s)
     explanation, word for word (- bullets, 1. numbered, **bold**,
     an indented "  - " line is a sub-bullet, a last line
-    "Correction: ..." becomes the quiet note)
+    "Correction: ..." becomes the quiet note, | rows | make a table;
+    "**Answer:**" alone on its line means the block under it is the answer)
 
 Text before the first "## Topic" heading is ignored. Each card becomes
 { topic, topicTitle, question, group, prompt, answer, explanation }.
@@ -38,10 +39,12 @@ HEADER = '''/* genetics-flashcards.js: flashcards for the Genetics final, by exa
  *   question     exam question label(s) after "Topic N · ", e.g. "Q10" or "Q6 / Topic 3 · Q13"
  *   group        sub-group heading inside the topic
  *   prompt       the front: a question that describes the term without naming it
- *   answer       top of the back, large and bold: the term(s)
+ *   answer       top of the back, large and bold: the term(s). Empty when the
+ *                answer is a table: the table is then the explanation, shown first.
  *   explanation  under the answer, word for word. Light markup: **bold**, lines
  *                starting "- " (bullets) or "1. " (numbered), indented "  - "
- *                sub-bullets, blank line = new paragraph, a last line starting
+ *                sub-bullets, "| a | b |" rows = a table (first row is the
+ *                header, "|---|" row skipped), blank line = new paragraph, a last line starting
  *                "Correction:" is shown as a quiet note. May be empty.
  *
  * The answer is never shown on the front or in any list.
@@ -64,9 +67,11 @@ def parse(text):
                 b.pop()
             while b and not b[0].strip():
                 b.pop(0)
-            if not b or not b[0].startswith('**Answer:** '):
+            if not b or not (b[0].startswith('**Answer:** ') or b[0].strip() == '**Answer:**'):
                 sys.exit('Card has no "**Answer:** " line right under its question: ' + cur['prompt'])
-            cur['answer'] = b.pop(0)[len('**Answer:** '):].strip()
+            # "**Answer:**" alone on its line: the answer is the block under it
+            # (e.g. a table), so it is kept as the explanation and shown first.
+            cur['answer'] = b.pop(0)[len('**Answer:**'):].strip()
             while b and not b[0].strip():
                 b.pop(0)
             cur['explanation'] = '\n'.join(b)

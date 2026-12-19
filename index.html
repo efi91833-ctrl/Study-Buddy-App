@@ -17742,13 +17742,20 @@ function fcTopics(cards) {
 }
 
 /* Back text -> blocks: paragraphs, "- " bullet lists, "1. " numbered lists,
- * indented "  - " sub-bullets under the item above, and a line starting
+ * indented "  - " sub-bullets under the item above, "| a | b |" tables, and a line starting
  * "Correction:" as a quiet note. Text is shown as written. */
 function fcBlocks(text) {
   const out = [];
   let list = null;
   const flush = () => { if (list) { out.push(list); list = null; } };
   String(text || '').split('\n').forEach(line => {
+    /* "| a | b |" rows: a table. The first row is the header; "|---|" rows are skipped. */
+    if (/^\s*\|.*\|\s*$/.test(line)) {
+      if (!list || list.kind !== 'table') { flush(); list = { kind: 'table', rows: [] }; }
+      const cells = line.trim().slice(1, -1).split('|').map(x => x.trim());
+      if (!cells.every(x => /^:?-{2,}:?$/.test(x))) list.rows.push(cells);
+      return;
+    }
     const sub = /^\s{2,}- (.*)$/.exec(line);
     if (sub && list && list.items.length) {
       const last = list.items[list.items.length - 1];
@@ -17783,6 +17790,11 @@ function FcBack({ text }) {
   return (
     <div className="fc-back">
       {fcBlocks(text).map((b, i) => {
+        if (b.kind === 'table') return (
+          <div key={i} className="fc-table-wrap"><table className="fc-table">
+            <thead><tr>{b.rows[0].map((t, j) => <th key={j}>{fcInline(t)}</th>)}</tr></thead>
+            <tbody>{b.rows.slice(1).map((r, k) => <tr key={k}>{r.map((t, j) => <td key={j}>{fcInline(t)}</td>)}</tr>)}</tbody>
+          </table></div>);
         if (b.kind === 'ul') return <ul key={i}><FcItems items={b.items} /></ul>;
         if (b.kind === 'ol') return <ol key={i} start={b.start}><FcItems items={b.items} /></ol>;
         return <p key={i} className={b.kind === 'note' ? 'fc-note' : undefined}>{fcInline(b.text)}</p>;
@@ -17832,7 +17844,7 @@ const FC_CSS = `
 .fc-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; min-height: 34px; }
 .fc-mobile-back { display: none; }
 .fc-sess-title { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--sb-ink-3); }
-.fc-count { margin-left: auto; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fc-count { margin-left: auto; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
 .fc-track { height: 4px; background: rgba(0,0,0,.08); border-radius: 2px; overflow: hidden; }
 .fc-track div { height: 100%; background: var(--sb-ink-2); border-radius: 2px; }
 .fc-sub { font-size: 12px; color: var(--sb-ink-3); margin: 7px 0 16px; text-align: right; }
@@ -17850,11 +17862,17 @@ const FC_CSS = `
 .fc-term { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--sb-serif); font-size: 1.5rem; line-height: 1.42; padding: 22px 6px; }
 .fc-hint { text-align: center; font-size: 12px; color: var(--sb-ink-4); letter-spacing: .04em; }
 .fc-answer { font-size: 1.4rem; font-weight: 700; line-height: 1.38; margin: 12px 0 0; }
+.fc-face.back .fc-lbl + .fc-back { margin-top: 14px; }
 .fc-answer + .fc-back { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--sb-line-soft); }
 .fc-back { font-size: 15.5px; line-height: 1.6; user-select: text; }
 .fc-back p { margin: 0 0 10px; }
 .fc-back ul, .fc-back ol { margin: 0 0 10px; padding-left: 22px; }
 .fc-back li { margin-bottom: 4px; }
+.fc-table-wrap { overflow-x: auto; margin: 4px 0 12px; }
+.fc-table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.fc-table th, .fc-table td { border: 1px solid var(--sb-line-soft); padding: 7px 9px; text-align: left; vertical-align: top; }
+.fc-table th { font-weight: 700; background: rgba(0,0,0,.03); }
+.fc-table td:first-child { font-weight: 600; color: var(--sb-ink-2); }
 .fc-back ul.fc-subl { margin: 4px 0 2px; padding-left: 20px; list-style: circle; }
 .fc-back .fc-note { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--sb-line-soft); font-size: 13px; line-height: 1.5; color: var(--sb-ink-3); }
 
@@ -18103,7 +18121,7 @@ function GeneticsFlashcards({ onBack }) {
             </div>
             <div className="fc-face back" aria-hidden={!sess.flipped}>
               <div className="fc-lbl">{fcLabel(c)}</div>
-              <div className="fc-answer">{fcInline(c.answer)}</div>
+              {c.answer && <div className="fc-answer">{fcInline(c.answer)}</div>}
               {c.explanation && <FcBack text={c.explanation} />}
             </div>
           </div>

@@ -400,9 +400,10 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
 // ── Genetics: Flashcards (question on the front, answer + explanation on the back) ──
 {
   const FC = w.GENETICS_FLASHCARDS || [];
-  const fields = ['topic', 'topicTitle', 'question', 'group', 'prompt', 'answer'];
-  check('Flashcards data loaded (130 cards, Topics 1-5)', FC.length >= 130, FC.length);
-  check('every card has topic, title, question, group, prompt and answer', FC.every(c => fields.every(f => c[f] !== undefined && c[f] !== '') && typeof c.explanation === 'string'));
+  const fields = ['topic', 'topicTitle', 'question', 'group', 'prompt'];
+  check('Flashcards data loaded (168 cards, Topics 1-5)', FC.length >= 168, FC.length);
+  check('every card has topic, title, question, group, prompt and answer', FC.every(c => fields.every(f => c[f] !== undefined && c[f] !== '') && typeof c.explanation === 'string' &&
+    typeof c.answer === 'string' && (c.answer !== '' || T.fcBlocks(c.explanation).some(b => b.kind === 'table'))));
   check('no card still uses the old front/back fields', FC.every(c => c.front === undefined && c.back === undefined));
   const tops = T.fcTopics(FC);
   const tc = tops.map(t => t.topic + ':' + t.cards.length).join(' ');
@@ -413,11 +414,18 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
     ['Gene regulation in prokaryotes', 'Bacterial biology', 'Antibiotics', 'Horizontal gene transfer', 'Molecular engineering'].every(n => tops[3].groups.some(g => g.name === n)));
   check('topic 4 has a Viruses group with 11+ cards', tops[3] && (tops[3].groups.find(g => g.name === 'Viruses') || { cards: [] }).cards.length >= 11);
   const t5 = tops.find(t => t.topic === 5);
+  const T5_ORDER = ['Mitosis', 'When mitosis goes wrong', 'Recombination', 'DNA damage', 'Spermatogenesis', 'Oogenesis',
+    'Apoptosis: basics', 'Apoptosis: regulators', 'Apoptosis: pathways', 'Apoptosis: clinical'];
+  check('topic 5 groups in order: Recombination, DNA damage, Spermatogenesis, Oogenesis, then the four Apoptosis groups', !!t5 &&
+    T5_ORDER.map(n => t5.groups.findIndex(g => g.name === n)).every((x, i, a) => x >= 0 && (i === 0 || x > a[i - 1])), t5 && t5.groups.map(g => g.name).join(' | '));
   check('topic 5 "Cell cycle, cell division and apoptosis": Mitosis first, then "When mitosis goes wrong"', !!t5 && t5.title === 'Cell cycle, cell division and apoptosis' &&
     t5.groups.findIndex(g => g.name === 'Mitosis') >= 0 && t5.groups.findIndex(g => g.name === 'Mitosis') < t5.groups.findIndex(g => g.name === 'When mitosis goes wrong'));
   check('topic 1 groups in order', tops[0].groups.map(g => g.name).join('|') === 'Cell structure|Prokaryotes|Proteins');
   check('card keys are unique', new Set(FC.map(T.fcKey)).size === FC.length);
   check('every prompt is a question, never the answer itself', FC.every(c => /\?$|\.$/.test(c.prompt) && c.prompt !== c.answer));
+  const cmp = FC.find(c => /^Compare the two recombination models/.test(c.prompt));
+  const tb = cmp ? T.fcBlocks(cmp.explanation).find(b => b.kind === 'table') : null;
+  check('recombination comparison: the answer is a table (header + 6 rows, 3 columns)', !!tb && tb.rows.length === 7 && tb.rows.every(r => r.length === 3));
   const pol = FC.find(c => /^Core enzyme \(2α/.test(c.answer));
   const ul = pol ? T.fcBlocks(pol.explanation).find(b => b.kind === 'ul') : null;
   check('RNA polymerase card: answer first, subunits as bullets', !!ul && ul.items.length === 4);
