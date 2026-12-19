@@ -77,7 +77,7 @@ run(
   'fbCalcCorrect, fbParseNumber, SUBJECT_PAGES, RangesGame, rgGrade, rgMakeScale, physioTermsIn, ' +
   'PhysioAbout, UnitQuestion, RgMapPanel, stemFlagKey, isStemFlagged, flaggedCount, ' +
   'PhysiologySandbox, SANDBOX_URL, PAGE_INSTRUCTIONS, SubjectPage, VhdPinQuiz, vpqGroupData, vpqUnits, VPQ_SECTIONS, VPQ_EXAM_SET, ' +
-  'InheritedDiseasesQuiz, GeneticsWrittenExam, GeneticsFlashcards, fcTopics, fcBlocks, fcKey };',
+  'InheritedDiseasesQuiz, GeneticsWrittenExam, GeneticsFlashcards, fcTopics, fcBlocks, fcKey, fcInline };',
   'app'
 );
 
@@ -401,7 +401,7 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
 {
   const FC = w.GENETICS_FLASHCARDS || [];
   const fields = ['topic', 'topicTitle', 'question', 'group', 'prompt'];
-  check('Flashcards data loaded (168 cards, Topics 1-5)', FC.length >= 168, FC.length);
+  check('Flashcards data loaded (209 cards, Topics 1-6)', FC.length >= 209, FC.length);
   check('every card has topic, title, question, group, prompt and answer', FC.every(c => fields.every(f => c[f] !== undefined && c[f] !== '') && typeof c.explanation === 'string' &&
     typeof c.answer === 'string' && (c.answer !== '' || T.fcBlocks(c.explanation).some(b => b.kind === 'table'))));
   check('no card still uses the old front/back fields', FC.every(c => c.front === undefined && c.back === undefined));
@@ -413,6 +413,16 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
   check('topic 4 also has its five newer groups (41+ cards)', tops[3] && tops[3].cards.length >= 41 &&
     ['Gene regulation in prokaryotes', 'Bacterial biology', 'Antibiotics', 'Horizontal gene transfer', 'Molecular engineering'].every(n => tops[3].groups.some(g => g.name === n)));
   check('topic 4 has a Viruses group with 11+ cards', tops[3] && (tops[3].groups.find(g => g.name === 'Viruses') || { cards: [] }).cards.length >= 11);
+  const t6 = tops.find(t => t.topic === 6);
+  const T6_ORDER = ['Variation and inheritance', 'Types of mutation', 'Somatic mutation timing', 'Causes of spontaneous mutation',
+    'Induced mutation', 'Small-scale mutations', 'Effects on function', 'Chromosome-level changes'];
+  check('topic 6 "Mutations, mutagens and DNA repair" comes after topic 5, with its eight groups in order', !!t6 && t6.title === 'Mutations, mutagens and DNA repair' &&
+    tops.indexOf(t6) === tops.findIndex(t => t.topic === 5) + 1 &&
+    T6_ORDER.map(n => t6.groups.findIndex(g => g.name === n)).every((x, i, a) => x >= 0 && (i === 0 || x > a[i - 1])), t6 && t6.groups.map(g => g.name).join(' | '));
+  const ames = FC.find(c => c.answer === 'The Ames test.');
+  const it = ames ? T.fcInline(T.fcBlocks(ames.explanation)[0].items[0].text) : [];
+  check('*italic* is rendered as italics (Salmonella typhimurium in the Ames test card)',
+    JSON.stringify(it).includes('"type":"i"') && JSON.stringify(it).includes('Salmonella typhimurium') && !JSON.stringify(it).includes('*Salmonella'));
   const t5 = tops.find(t => t.topic === 5);
   const T5_ORDER = ['Mitosis', 'When mitosis goes wrong', 'Recombination', 'DNA damage', 'Spermatogenesis', 'Oogenesis',
     'Apoptosis: basics', 'Apoptosis: regulators', 'Apoptosis: pathways', 'Apoptosis: clinical'];

@@ -17777,8 +17777,10 @@ function fcBlocks(text) {
   flush();
   return out;
 }
+/* **bold** and *italic* (e.g. species names) */
 function fcInline(text) {
-  return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
+  return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b>
+    : part.split(/\*([^*\s][^*]*?)\*/g).map((q, j) => (j % 2 ? <i key={i + '.' + j}>{q}</i> : q))));
 }
 function FcItems({ items }) {
   return items.map((it, j) => (
