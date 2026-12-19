@@ -401,7 +401,7 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
 {
   const FC = w.GENETICS_FLASHCARDS || [];
   const fields = ['topic', 'topicTitle', 'question', 'group', 'prompt', 'answer'];
-  check('Flashcards data loaded (113 cards, Topics 1-4)', FC.length >= 113, FC.length);
+  check('Flashcards data loaded (124 cards, Topics 1-4)', FC.length >= 124, FC.length);
   check('every card has topic, title, question, group, prompt and answer', FC.every(c => fields.every(f => c[f] !== undefined && c[f] !== '') && typeof c.explanation === 'string'));
   check('no card still uses the old front/back fields', FC.every(c => c.front === undefined && c.back === undefined));
   const tops = T.fcTopics(FC);
@@ -411,6 +411,7 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
     ['Prokaryotic genome', 'Prokaryotic transcription', 'Prokaryotic translation'].every(n => tops[3].groups.some(g => g.name === n)));
   check('topic 4 also has its five newer groups (41+ cards)', tops[3] && tops[3].cards.length >= 41 &&
     ['Gene regulation in prokaryotes', 'Bacterial biology', 'Antibiotics', 'Horizontal gene transfer', 'Molecular engineering'].every(n => tops[3].groups.some(g => g.name === n)));
+  check('topic 4 has a Viruses group with 11+ cards', tops[3] && (tops[3].groups.find(g => g.name === 'Viruses') || { cards: [] }).cards.length >= 11);
   check('topic 1 groups in order', tops[0].groups.map(g => g.name).join('|') === 'Cell structure|Prokaryotes|Proteins');
   check('card keys are unique', new Set(FC.map(T.fcKey)).size === FC.length);
   check('every prompt is a question, never the answer itself', FC.every(c => /\?$|\.$/.test(c.prompt) && c.prompt !== c.answer));
