@@ -401,7 +401,7 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
 {
   const FC = w.GENETICS_FLASHCARDS || [];
   const fields = ['topic', 'topicTitle', 'question', 'group', 'prompt'];
-  check('Flashcards data loaded (251 cards, Topics 1-6)', FC.length >= 251, FC.length);
+  check('Flashcards data loaded (303 cards, Topics 1-7)', FC.length >= 303, FC.length);
   check('every card has topic, title, question, group, prompt and answer', FC.every(c => fields.every(f => c[f] !== undefined && c[f] !== '') && typeof c.explanation === 'string' &&
     typeof c.answer === 'string' && (c.answer !== '' || T.fcBlocks(c.explanation).length > 0)));
   check('no card still uses the old front/back fields', FC.every(c => c.front === undefined && c.back === undefined));
@@ -423,6 +423,19 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
   check('topic 6 "Mutations, mutagens and DNA repair" comes after topic 5, with its nineteen groups in order', !!t6 && t6.title === 'Mutations, mutagens and DNA repair' &&
     tops.indexOf(t6) === tops.findIndex(t => t.topic === 5) + 1 &&
     T6_ORDER.map(n => t6.groups.findIndex(g => g.name === n)).every((x, i, a) => x >= 0 && (i === 0 || x > a[i - 1])), t6 && t6.groups.map(g => g.name).join(' | '));
+  const t7 = tops.find(t => t.topic === 7);
+  const T7_ORDER = ["Mendel's experiments", 'Mendelian laws', 'Beyond simple dominance', 'Gene interactions',
+    'Types of gene interaction and their ratios', 'Linkage', "When Mendel's laws don't hold", 'Extranuclear inheritance',
+    'The mitochondrial genome', 'Origin of mitochondria', 'Inheritance dynamics of mitochondrial DNA', 'Mitochondrial diseases'];
+  check('topic 7 "Mendelian and non-Mendelian inheritance" comes after topic 6, with its twelve groups in order', !!t7 && t7.title === 'Mendelian and non-Mendelian inheritance' &&
+    tops.indexOf(t7) === tops.findIndex(t => t.topic === 6) + 1 &&
+    T7_ORDER.map(n => t7.groups.findIndex(g => g.name === n)).every((x, i, a) => x >= 0 && (i === 0 || x > a[i - 1])), t7 && t7.groups.map(g => g.name).join(' | '));
+  const cis = FC.find(c => c.prompt === 'Cis vs. trans');
+  const cb = cis ? T.fcBlocks(cis.explanation) : [];
+  check('table followed by bullets on one card (Cis vs. trans)', cb.length === 2 && cb[0].kind === 'table' && cb[0].rows.length === 3 && cb[1].kind === 'ul');
+  const endo = FC.find(c => c.prompt === 'Endosymbiotic theory');
+  const eb = endo ? T.fcBlocks(endo.explanation).find(b => b.kind === 'ul') : null;
+  check('nested evidence list (Endosymbiotic theory: 4 sub-bullets)', !!eb && (eb.items[0].sub || []).length === 4);
   const ames = FC.find(c => c.answer === 'The Ames test.');
   const it = ames ? T.fcInline(T.fcBlocks(ames.explanation)[0].items[0].text) : [];
   check('*italic* is rendered as italics (Salmonella typhimurium in the Ames test card)',
@@ -436,7 +449,8 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
     t5.groups.findIndex(g => g.name === 'Mitosis') >= 0 && t5.groups.findIndex(g => g.name === 'Mitosis') < t5.groups.findIndex(g => g.name === 'When mitosis goes wrong'));
   check('topic 1 groups in order', tops[0].groups.map(g => g.name).join('|') === 'Cell structure|Prokaryotes|Proteins');
   check('card keys are unique', new Set(FC.map(T.fcKey)).size === FC.length);
-  check('every prompt is a question, never the answer itself', FC.every(c => /\?$|\.$/.test(c.prompt) && c.prompt !== c.answer));
+  // A front is a question or, from Topic 7 on, sometimes just a term (on purpose); never the answer itself.
+  check('every front has text and is never the answer itself', FC.every(c => c.prompt.trim().length > 2 && c.prompt !== c.answer));
   const cmp = FC.find(c => /^Compare the two recombination models/.test(c.prompt));
   const tb = cmp ? T.fcBlocks(cmp.explanation).find(b => b.kind === 'table') : null;
   check('recombination comparison: the answer is a table (header + 6 rows, 3 columns)', !!tb && tb.rows.length === 7 && tb.rows.every(r => r.length === 3));
