@@ -401,9 +401,9 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
 {
   const FC = w.GENETICS_FLASHCARDS || [];
   const fields = ['topic', 'topicTitle', 'question', 'group', 'prompt'];
-  check('Flashcards data loaded (209 cards, Topics 1-6)', FC.length >= 209, FC.length);
+  check('Flashcards data loaded (251 cards, Topics 1-6)', FC.length >= 251, FC.length);
   check('every card has topic, title, question, group, prompt and answer', FC.every(c => fields.every(f => c[f] !== undefined && c[f] !== '') && typeof c.explanation === 'string' &&
-    typeof c.answer === 'string' && (c.answer !== '' || T.fcBlocks(c.explanation).some(b => b.kind === 'table'))));
+    typeof c.answer === 'string' && (c.answer !== '' || T.fcBlocks(c.explanation).length > 0)));
   check('no card still uses the old front/back fields', FC.every(c => c.front === undefined && c.back === undefined));
   const tops = T.fcTopics(FC);
   const tc = tops.map(t => t.topic + ':' + t.cards.length).join(' ');
@@ -415,8 +415,12 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
   check('topic 4 has a Viruses group with 11+ cards', tops[3] && (tops[3].groups.find(g => g.name === 'Viruses') || { cards: [] }).cards.length >= 11);
   const t6 = tops.find(t => t.topic === 6);
   const T6_ORDER = ['Variation and inheritance', 'Types of mutation', 'Somatic mutation timing', 'Causes of spontaneous mutation',
-    'Induced mutation', 'Small-scale mutations', 'Effects on function', 'Chromosome-level changes'];
-  check('topic 6 "Mutations, mutagens and DNA repair" comes after topic 5, with its eight groups in order', !!t6 && t6.title === 'Mutations, mutagens and DNA repair' &&
+    'Induced mutation', 'Small-scale mutations', 'Effects on function', 'Chromosome-level changes',
+    'Birth defects and teratology', 'DNA repair pathways', 'Repair mechanisms step by step', 'How the cell responds to DNA damage',
+    'Repair genes and their inherited defects', 'Genes and cancer risk', 'Diseases from failed DNA maintenance',
+    'Programmed DNA breaks in B and T lymphocytes', 'The three kinds of genetic disorder', 'How mutations damage function',
+    'Examples by protein function'];
+  check('topic 6 "Mutations, mutagens and DNA repair" comes after topic 5, with its nineteen groups in order', !!t6 && t6.title === 'Mutations, mutagens and DNA repair' &&
     tops.indexOf(t6) === tops.findIndex(t => t.topic === 5) + 1 &&
     T6_ORDER.map(n => t6.groups.findIndex(g => g.name === n)).every((x, i, a) => x >= 0 && (i === 0 || x > a[i - 1])), t6 && t6.groups.map(g => g.name).join(' | '));
   const ames = FC.find(c => c.answer === 'The Ames test.');
