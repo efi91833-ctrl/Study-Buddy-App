@@ -77,7 +77,7 @@ run(
   'fbCalcCorrect, fbParseNumber, SUBJECT_PAGES, RangesGame, rgGrade, rgMakeScale, physioTermsIn, ' +
   'PhysioAbout, UnitQuestion, RgMapPanel, stemFlagKey, isStemFlagged, flaggedCount, ' +
   'PhysiologySandbox, SANDBOX_URL, PAGE_INSTRUCTIONS, SubjectPage, VhdPinQuiz, vpqGroupData, vpqUnits, VPQ_SECTIONS, VPQ_EXAM_SET, ' +
-  'InheritedDiseasesQuiz, GeneticsWrittenExam, GeneticsFlashcards, fcTopics, fcBlocks, fcKey, fcInline, fcMixCards, fcMixTitle, FC_FLAGS, fcMigrate };',
+  'InheritedDiseasesQuiz, idGroup, GeneticsWrittenExam, GeneticsFlashcards, fcTopics, fcBlocks, fcKey, fcInline, fcMixCards, fcMixTitle, FC_FLAGS, fcMigrate };',
   'app'
 );
 
@@ -388,10 +388,17 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
 // ── Genetics: Inherited Diseases test ──
 {
   const ID = w.INHERITED_DISEASES;
-  check('Inherited Diseases data loaded (27 diseases)', !!ID && ID.list.length === 27, ID && ID.list.length);
-  check('every disease has a mode and an explanation', !!ID && ID.list.every(d => ID.order.includes(d.mode) && d.about && d.about.length > 20));
-  check('disease ids are unique', !!ID && new Set(ID.list.map(d => d.id)).size === ID.list.length);
-  check('mode counts match the original (13/6/6/2)', !!ID && ['AD', 'AR', 'XR', 'XD'].map(m => ID.list.filter(d => d.mode === m).length).join('/') === '13/6/6/2');
+  const L = ID ? ID.list : [];
+  check('Inherited Diseases data loaded (59 diseases)', L.length === 59, L.length);
+  check('every disease has a mode, a count and its three texts', L.every(d => ID.order.includes(d.mode) && Number.isInteger(d.repeated) && d.repeated >= 0 &&
+    d.what.length > 20 && d.effects.length > 10 && d.frequency.length > 10 && d.about === undefined));
+  check('disease ids are unique', new Set(L.map(d => d.id)).size === L.length);
+  check('mode counts are 23/25/9/2', ['AD', 'AR', 'XR', 'XD'].map(m => L.filter(d => d.mode === m).length).join('/') === '23/25/9/2');
+  check('groups are 30 repeated more / 29 repeated less', T.idGroup(L, 'more').length === 30 && T.idGroup(L, 'less').length === 29);
+  /* flags, mistakes and the round in progress are stored under these ids */
+  const OLD = 'achondroplasia brachydactyly dentinogenesis-imperfecta familial-adenomatous-polyposis familial-hypercholesterolemia huntington-disease hereditary-non-polyposis-colorectal-cancer marfan-syndrome neurofibromatosis polycystic-kidney-disease-adult polydactyly retinoblastoma von-hippel-lindau adrenogenital-syndrome albinism cystic-fibrosis microcephaly phenylketonuria sickle-cell-anemia agammaglobulinemia becker-muscular-dystrophy color-blindness duchenne-muscular-dystrophy hemophilia-a hemophilia-b incontinentia-pigmenti vitamin-d-resistant-rachitis'.split(' ');
+  const gone = OLD.filter(x => !L.some(d => d.id === 'inh-' + x));
+  check('the 27 original disease ids still exist (saved flags keep working)', OLD.length === 27 && !gone.length, gone.join(' '));
   check('Inherited Diseases is a Genetics tool', T.SUBJECT_PAGES.Genetics.tools().some(t => t.type === 'inherited_diseases'));
   check('Inherited Diseases has instructions', (T.PAGE_INSTRUCTIONS.inherited_diseases || {}).steps?.length >= 3);
   check('Genetics has no A/B/C/D banks', T.QUESTION_BANK.Genetics.exams.length === 0);
@@ -547,6 +554,35 @@ const mount = (el) => {
   w.ReactDOM.flushSync ? w.ReactDOM.flushSync(() => root.render(el)) : root.render(el);
   return host;
 };
+
+/* Inherited Diseases: answer, flag, then open the app again */
+{
+  const LS = w.localStorage, FS = f => w.ReactDOM.flushSync(f), L = w.INHERITED_DISEASES.list;
+  const btn = (h, re) => [...h.querySelectorAll('button')].find(b => re.test(b.textContent));
+  let err = null, text = '', again = '', before = '', kept = false, ended = '';
+  try {
+    LS.setItem('sb_inherited_flags_v1', JSON.stringify({ 'inh-marfan-syndrome': 1 }));
+    const h1 = mount(R.createElement(T.InheritedDiseasesQuiz, { onBack() {} }));
+    const name = h1.querySelector('.id-name').textContent, d = L.find(x => x.name === name);
+    before = h1.textContent;
+    const wrongMode = ['AD', 'AR', 'XR', 'XD'].find(m => m !== d.mode);
+    FS(() => btn(h1, new RegExp('^' + wrongMode)).click());
+    FS(() => h1.querySelector('.id-flag').click());
+    text = h1.textContent;
+    kept = JSON.parse(LS.getItem('sb_inherited_results_v1'))[d.id].last === false && Object.keys(JSON.parse(LS.getItem('sb_inherited_flags_v1'))).length >= 1;
+    const h2 = mount(R.createElement(T.InheritedDiseasesQuiz, { onBack() {} }));
+    again = h2.querySelector('.id-name').textContent === name && h2.textContent.includes('Wrong: it is ' + d.mode) && /Mistakes \(1\)/.test(h2.textContent) ? 'ok' : h2.textContent.slice(0, 200);
+    /* a save with a disease that no longer exists, on the last card */
+    LS.setItem('sb_inherited_session_v1', JSON.stringify({ cur: 'more', rounds: { more: { kind: 'more', ids: ['inh-gone', d.id], i: 1, pick: null, score: 1, wrong: [{ id: 'inh-gone', pick: 'AD' }], done: false } } }));
+    ended = mount(R.createElement(T.InheritedDiseasesQuiz, { onBack() {} })).textContent;
+    check('the card shows only the name before an answer', !before.includes(d.what) && !before.includes(d.effects));
+    check('after an answer the back has the result and all three texts', text.includes('Wrong: it is ' + d.mode) && [d.what, d.effects, d.frequency].every(x => text.includes(x)), text.slice(0, 200));
+    check('a session saved with a removed disease still opens', ended.includes(d.name) && ended.includes('1 / 1'), ended.slice(0, 200));
+  } catch (e) { err = e; }
+  check('Inherited Diseases renders and answers without throwing', !err, err && err.message);
+  check('mistakes and flags are saved at once', kept);
+  check('opening the app again resumes the same disease with its mistake', again === 'ok', again);
+}
 
 {
   let fErr = null, fHost = null;

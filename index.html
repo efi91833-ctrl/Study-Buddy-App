@@ -5438,7 +5438,7 @@ const SUBJECT_PAGES = {
         { type: 'genetics_flashcards', name: 'Flashcards',
           meta: fc.length + ' cards in ' + fcTopicN + ' exam topics · question first, name the term, then Got it or Again' },
         { type: 'inherited_diseases', name: 'Inherited Diseases',
-          meta: (ih ? ih.list.length : 0) + ' diseases, one at a time · AD, AR, XR or XD · flag the hard ones' },
+          meta: (ih ? ih.list.length : 0) + ' diseases, one at a time · AD, AR, XR or XD · flags and mistakes are kept' },
       ];
     },
     counter: () => {
@@ -13121,7 +13121,7 @@ const PAGE_INSTRUCTIONS = {
       'The front shows a question that describes a term without naming it, with its topic and exam question above it. Say the term(s) yourself, then tap the card to turn it. On the Mac, Space turns it and the arrow keys move between cards.',
       'The back shows the answer first, large and bold, so you can check yourself at a glance. The explanation is under it.',
       'After flipping, press "Got it" or "Again". "Again" cards come back a few cards later in the same session.',
-      'Your marks are saved on this device. Each topic shows how many of its cards you have got; "Practise again" shows only the cards you marked "Again".',
+      'Your marks and the session you are in are saved on this device, so after a reload or an app update you continue at the same card. Each topic shows how many of its cards you have got; "Practise again" shows only the cards you marked "Again".',
       'Cards come in order. Turn on Shuffle to mix them.',
       'Flag any card above it: Hard (red), Medium (orange) or Easy (green), or press 1, 2 or 3. Press the same flag again to remove it. Flagged cards get a coloured edge.',
       '"Hard cards" practises every hard card from all topics in random order. "Mix topics" lets you tick any topics (for example 1 to 4) and choose all cards or only the hard, medium or easy ones, in random order.',
@@ -13131,8 +13131,11 @@ const PAGE_INSTRUCTIONS = {
     title: 'Inherited Diseases',
     steps: [
       'You see one disease name at a time. Pick how it is inherited: AD, AR, XR or XD (or press 1–4).',
-      'After you pick, the right answer turns green (yours red if it was wrong) and a short explanation of the disease appears. Press Next or Enter.',
+      'After you pick, the right answer turns green (yours red if it was wrong) and the card flips over: what the disease is, its effects and its frequency. Click the card to turn it back and forth. Press Next or Enter to go on.',
+      'The upper left corner shows how often the disease appears in your summaries. Above the card, choose All, Repeated more (5 times or more) or Repeated less.',
       'Press Flag on any disease you find hard. "Flagged only" repeats just those; flags stay until you remove them.',
+      '"Mistakes" collects every disease whose last answer was wrong. A disease leaves the list when you get it right.',
+      'Everything is saved on this device as you go: flags, mistakes, score and the card you are on. After a reload or an app update you continue where you stopped.',
       'At the end you see your score and your mistakes, and can retry only the mistakes.',
     ],
   },
@@ -17528,177 +17531,330 @@ function GeneticsWrittenExam({ onBack }) {
 // ─────────────────────────────────────────────────────────────
 // GENETICS — INHERITED DISEASES (one at a time)
 // Data: genetics-inheritance.js (window.INHERITED_DISEASES).
-// Only the disease name is shown. Pick AD / AR / XR / XD; the answer
-// and a short explanation of the disease appear after the pick.
-// Flags live in localStorage 'sb_inherited_flags_v1'.
+// The front of the card shows only the name. Pick AD / AR / XR / XD; the
+// right button turns green and the card flips to the disease text.
+// The root is transparent so the site background shows, and the card and
+// chips follow the Genetics flashcards.
+// Everything is saved at once, under the disease id, on this device:
+//   sb_inherited_flags_v1    { id: time flagged }
+//   sb_inherited_results_v1  { id: { a, c, last, pick, t } }  attempts, correct,
+//                            last answer right?, last pick, time. `last: false`
+//                            puts a disease in the "Mistakes" list.
+//   sb_inherited_session_v1  { cur, rounds: { kind: round } }  rounds in progress,
+//                            so a reload or an app update resumes the same card.
+// Unknown ids are skipped, never deleted, so a data update loses nothing.
 // ─────────────────────────────────────────────────────────────
 const ID_FLAG_KEY = 'sb_inherited_flags_v1';
-function idLoadFlags() {
-  try { return JSON.parse(localStorage.getItem(ID_FLAG_KEY) || '{}') || {}; } catch (e) { return {}; }
+const ID_RESULT_KEY = 'sb_inherited_results_v1';
+const ID_SESSION_KEY = 'sb_inherited_session_v1';
+const ID_MORE_MIN = 5;        // "Repeated more" = mentioned this often or more
+const ID_FLIP_DELAY = 450;    // ms the green / red button is seen before the card turns
+function idLoad(key) {
+  try { const v = JSON.parse(localStorage.getItem(key) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; }
 }
-function idSaveFlags(f) { try { localStorage.setItem(ID_FLAG_KEY, JSON.stringify(f)); } catch (e) {} }
+function idSave(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+
+const ID_TITLES = { all: 'All', more: 'Repeated more', less: 'Repeated less', flagged: 'Flagged only', mistakes: 'Mistakes', retry: 'Retry mistakes' };
+function idGroup(list, kind) {
+  if (kind === 'more') return list.filter(d => d.repeated >= ID_MORE_MIN);
+  if (kind === 'less') return list.filter(d => d.repeated < ID_MORE_MIN);
+  return list;
+}
+function idNewRound(kind, list) {
+  return { kind, ids: shuffled(list).map(d => d.id), i: 0, pick: null, score: 0, wrong: [], done: false };
+}
+/* Saved ids that still exist, with the position moved to match. */
+function sbResume(ids, pos, byId) {
+  const kept = [];
+  let at = 0;
+  ids.forEach((id, n) => { if (byId[id]) { if (n < pos) at++; kept.push(id); } });
+  return { ids: kept, pos: at };
+}
+function idResumeRound(r, byId) {
+  if (!r || !ID_TITLES[r.kind] || !Array.isArray(r.ids) || !Array.isArray(r.wrong)) return null;
+  const k = sbResume(r.ids, r.i || 0, byId);
+  if (!k.ids.length) return null;
+  const same = byId[r.ids[r.i]];
+  const over = k.pos >= k.ids.length;
+  return { kind: r.kind, ids: k.ids, i: over ? k.ids.length - 1 : k.pos, pick: same && !over ? r.pick || null : null,
+    score: r.score || 0, wrong: r.wrong.filter(w => w && byId[w.id]), done: !!r.done || over };
+}
+function idLoadSession(list) {
+  const byId = {}; list.forEach(d => { byId[d.id] = d; });
+  const raw = idLoad(ID_SESSION_KEY), rounds = {};
+  Object.keys(raw.rounds || {}).forEach(k => { const r = idResumeRound(raw.rounds[k], byId); if (r) rounds[k] = r; });
+  const cur = rounds[raw.cur] ? raw.cur : 'all';
+  if (!rounds[cur]) rounds[cur] = idNewRound('all', list);
+  return { cur, rounds };
+}
 
 const ID_CSS = `
-.id-root { min-height: 100vh; background: var(--sb-panel); padding: 36px 24px 60px; box-sizing: border-box; font-family: var(--sb-sans); color: var(--sb-ink); }
-.id-wrap { max-width: 560px; margin: 0 auto; }
-.id-bar { display: flex; align-items: center; gap: 12px; padding-right: 60px; margin-bottom: 22px; flex-wrap: wrap; }
-.id-link { font: inherit; font-size: 13px; background: none; border: 0; color: var(--sb-ink-2); cursor: pointer; padding: 4px 2px; }
+.id-root { min-height: 100vh; background: transparent; padding: 28px 24px 60px; box-sizing: border-box; font-family: var(--sb-sans); color: var(--sb-ink); }
+.id-wrap { max-width: 700px; margin: 0 auto; }
+.id-bar { display: flex; align-items: center; gap: 12px; padding-right: 60px; margin-bottom: 18px; flex-wrap: wrap; }
+.id-title { font-family: var(--sb-serif); font-size: 24px; }
+.id-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.id-chip { font: inherit; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 999px; cursor: pointer; color: var(--sb-ink-2); background: var(--sb-card); border: 1px solid rgba(0,0,0,.12); }
+.id-chip small { font-size: inherit; font-weight: 400; color: var(--sb-ink-3); }
+.id-chip.on { border-color: var(--sb-ink); color: var(--sb-ink); box-shadow: inset 0 0 0 1px var(--sb-ink); }
+.id-chip:disabled { opacity: .45; cursor: default; }
+.id-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.id-sess { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--sb-ink-3); }
+.id-count { margin-left: auto; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.id-link { font: inherit; font-size: 12.5px; background: none; border: 0; color: var(--sb-ink-2); cursor: pointer; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
 .id-meta { font-size: 12.5px; color: var(--sb-ink-3); }
-.id-track { height: 4px; background: #e6e3da; border-radius: 2px; margin-bottom: 22px; overflow: hidden; }
-.id-track div { height: 100%; background: var(--sb-ink); border-radius: 2px; transition: width .3s; }
-.id-card { position: relative; background: var(--sb-card); border: 1px solid rgba(0,0,0,.12); border-radius: 13px; padding: 46px 24px 40px; text-align: center; margin-bottom: 16px; }
-.id-name { font-family: var(--sb-serif); font-size: 30px; line-height: 1.25; }
-.id-flag { position: absolute; top: 12px; right: 12px; font: inherit; font-size: 12px; padding: 5px 11px; border-radius: 7px; border: 1px solid rgba(0,0,0,.2); background: var(--sb-card); color: var(--sb-ink-2); cursor: pointer; }
-.id-flag.on { background: var(--sb-ink); color: #fff; border-color: var(--sb-ink); }
+.id-track { height: 4px; background: rgba(0,0,0,.08); border-radius: 2px; overflow: hidden; }
+.id-track div { height: 100%; background: var(--sb-ink-2); border-radius: 2px; }
+.id-sub { display: flex; justify-content: space-between; align-items: center; min-height: 26px; margin: 4px 0 10px; }
+
+/* both faces share one grid cell, so the card is as tall as its text */
+.id-flip { perspective: 1400px; margin-bottom: 14px; outline: none; -webkit-tap-highlight-color: transparent; }
+.id-flip.can { cursor: pointer; }
+.id-flip-in { display: grid; grid-template-columns: minmax(0, 1fr); transform-style: preserve-3d; transition: transform .55s cubic-bezier(.4,.2,.2,1); }
+.id-flip-in.on { transform: rotateY(180deg); }
+.id-face { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; box-sizing: border-box; min-height: 250px; min-width: 0;
+  background: rgba(255,253,250,.95); border: 1px solid rgba(0,0,0,.09); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.07); padding: 16px 18px 24px; display: flex; flex-direction: column; }
+.id-face.back { transform: rotateY(180deg); }
+.id-face.off { pointer-events: none; }
+.id-flip.flagged .id-face { box-shadow: inset 5px 0 0 #a5483f, 0 2px 12px rgba(0,0,0,.07); }
+.id-flip:focus-visible .id-face { border-color: var(--sb-ink-2); }
+.id-face-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.id-rep { font-size: 12px; color: var(--sb-ink-3); }
+.id-flag { font: inherit; font-size: 12.5px; font-weight: 600; padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(0,0,0,.16); background: var(--sb-card); color: var(--sb-ink-2); cursor: pointer; }
+.id-flag.on { background: #a5483f; color: #fff; border-color: #a5483f; }
+.id-name { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--sb-serif); font-size: 30px; line-height: 1.25; padding: 14px 8px; overflow-wrap: anywhere; }
+.id-body { padding: 8px 12px 0; font-size: 15.5px; line-height: 1.6; overflow-wrap: break-word; }
+.id-bname { font-family: var(--sb-serif); font-size: 25px; line-height: 1.25; }
+.id-syn { color: var(--sb-ink-3); font-size: 13.5px; margin-top: 3px; }
+.id-verdict { font-weight: 700; margin-top: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--sb-line-soft); }
+.id-lbl { font-size: 11.5px; color: var(--sb-ink-3); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; margin-top: 13px; }
+.id-body p { margin: 2px 0 0; }
+
 .id-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.id-opt { font: inherit; padding: 16px 12px; border-radius: 11px; border: 1.5px solid rgba(0,0,0,.14); background: var(--sb-card); color: var(--sb-ink); cursor: pointer; transition: opacity .2s; }
-.id-opt b { display: block; font-size: 19px; letter-spacing: .02em; }
-.id-opt span { display: block; font-size: 12px; color: var(--sb-ink-3); margin-top: 3px; }
-.id-opt.ok { border-color: #4a7c6a; background: rgba(74,124,106,.12); }
+.id-opt { font: inherit; padding: 14px 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,.14); background: var(--sb-card); color: var(--sb-ink); cursor: pointer; }
+.id-opt b { display: block; font-size: 18px; letter-spacing: .02em; }
+.id-opt span { display: block; font-size: 12px; color: var(--sb-ink-3); margin-top: 2px; }
+.id-opt.ok { border-color: #4a7c6a; background: #e4ebe4; box-shadow: inset 0 0 0 1px #4a7c6a; }
 .id-opt.ok b { color: #4a7c6a; }
-.id-opt.bad { border-color: #7c4a4a; background: rgba(124,74,74,.12); }
+.id-opt.bad { border-color: #7c4a4a; background: #efe4e0; box-shadow: inset 0 0 0 1px #7c4a4a; }
 .id-opt.bad b { color: #7c4a4a; }
-.id-opt.dim { opacity: .4; }
+.id-opt.dim { opacity: .5; }
 .id-opt:disabled { cursor: default; }
-.id-verdict { margin-top: 18px; text-align: center; font-size: 15.5px; font-weight: 700; }
-.id-about { margin-top: 12px; padding: 13px 16px; background: var(--sb-cream); border: 1px solid var(--sb-line-soft); border-radius: 10px; font-size: 14.5px; line-height: 1.55; }
-.id-about .syn { color: var(--sb-ink-3); font-size: 13px; margin-bottom: 4px; }
-.id-btn { font: inherit; font-size: 14px; font-weight: 600; padding: 11px 26px; border-radius: 9px; border: 1px solid var(--sb-line); background: var(--sb-card); color: var(--sb-ink); cursor: pointer; }
-.id-btn.dark { background: var(--sb-ink); border-color: var(--sb-ink); color: #fff; }
-.id-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; background: var(--sb-card); border: 1px solid rgba(0,0,0,.1); border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
+.id-acts { display: flex; flex-direction: column; gap: 14px; }
+.id-btn { font: inherit; font-size: 14px; font-weight: 700; padding: 12px 22px; border-radius: 12px; border: 1px solid rgba(0,0,0,.14); background: var(--sb-card); color: var(--sb-ink); cursor: pointer; }
+.id-btn.dark { background: var(--sb-ink); border-color: var(--sb-ink); color: var(--sb-cream); }
+.id-btn.wide { width: 100%; min-height: 52px; font-size: 1rem; }
+.id-end { background: rgba(255,253,250,.95); border: 1px solid rgba(0,0,0,.09); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.07); padding: 26px; }
+.id-end .id-chips { margin: 10px 0 0; }
+.id-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--sb-line-soft); font-size: 14.5px; }
+@media (max-width: 760px) {
+  .id-root { padding: 28px 14px 40px; }
+  .id-face { padding: 14px 14px 20px; min-height: 200px; }
+  .id-name { font-size: 25px; }
+  .id-body { padding: 8px 4px 0; font-size: 15px; }
+  .id-bname { font-size: 22px; }
+  .id-chip { padding: 9px 12px; }
+  .id-end { padding: 22px 16px; }
+  .id-nextrow { order: -1; }   /* right under the card, no scrolling past the answers */
+}
+@media (prefers-reduced-motion: reduce) { .id-flip-in { transition: none; } }
 `;
 
 function InheritedDiseasesQuiz({ onBack }) {
   const D = window.INHERITED_DISEASES;
-  const [flags, setFlags] = useState(idLoadFlags);
-  const [round, setRound] = useState(() => ({ title: 'All diseases', list: D ? shuffled(D.list) : [] }));
-  const [i, setI] = useState(0);
-  const [pick, setPick] = useState(null);
-  const [score, setScore] = useState(0);
-  const [wrong, setWrong] = useState([]);
-  const [done, setDone] = useState(false);
+  const LIST = D ? D.list : [];
+  const byId = useMemo(() => { const m = {}; LIST.forEach(d => { m[d.id] = d; }); return m; }, [LIST]);
+  const [flags, setFlags] = useState(() => idLoad(ID_FLAG_KEY));
+  const [results, setResults] = useState(() => idLoad(ID_RESULT_KEY));
+  const [sess, setSess] = useState(() => idLoadSession(LIST));
+  const r = sess.rounds[sess.cur];
+  const [flipped, setFlipped] = useState(!!(r && r.pick));
+  const q = byId[r.ids[r.i]];
 
-  const q = round.list[i];
-  const flagged = D ? D.list.filter(d => flags[d.id]) : [];
+  const flagged = LIST.filter(d => flags[d.id]);
+  const mistakes = LIST.filter(d => results[d.id] && results[d.id].last === false);
 
-  function start(title, list) {
-    setRound({ title, list: shuffled(list) }); setI(0); setPick(null); setScore(0); setWrong([]); setDone(false);
+  function commit(next) { setSess(next); idSave(ID_SESSION_KEY, next); }
+  function update(patch) {
+    commit({ cur: sess.cur, rounds: Object.assign({}, sess.rounds, { [sess.cur]: Object.assign({}, r, patch) }) });
+  }
+  function show(round) {
+    commit({ cur: round.kind, rounds: Object.assign({}, sess.rounds, { [round.kind]: round }) });
+    setFlipped(!!round.pick);
     window.scrollTo(0, 0);
   }
+  function start(kind, list) { if (list.length) show(idNewRound(kind, list)); }
+  /* a group you left half-way goes on where you stopped */
+  function openGroup(kind) {
+    const old = sess.rounds[kind];
+    if (old && !old.done) { if (kind !== sess.cur) show(old); }
+    else start(kind, idGroup(LIST, kind));
+  }
   function choose(m) {
-    if (pick || !q) return;
-    setPick(m);
-    if (m === q.mode) setScore(s => s + 1); else setWrong(w => w.concat([{ d: q, pick: m }]));
+    if (r.pick || r.done || !q) return;
+    const ok = m === q.mode;
+    const p = results[q.id] || { a: 0, c: 0 };
+    const res = Object.assign({}, results, { [q.id]: { a: p.a + 1, c: p.c + (ok ? 1 : 0), last: ok, pick: m, t: Date.now() } });
+    setResults(res); idSave(ID_RESULT_KEY, res);
+    update({ pick: m, score: r.score + (ok ? 1 : 0), wrong: ok ? r.wrong : r.wrong.concat([{ id: q.id, pick: m }]) });
   }
   function next() {
-    if (i + 1 >= round.list.length) setDone(true);
-    else { setI(i + 1); setPick(null); }
+    if (!r.pick) return;
+    setFlipped(false);
+    if (r.i + 1 >= r.ids.length) update({ done: true, pick: null });
+    else update({ i: r.i + 1, pick: null });
+    window.scrollTo(0, 0);
   }
   function toggleFlag(id) {
     const f = Object.assign({}, flags);
     if (f[id]) delete f[id]; else f[id] = Date.now();
-    setFlags(f); idSaveFlags(f);
+    setFlags(f); idSave(ID_FLAG_KEY, f);
   }
 
-  /* keys: 1–4 pick AD / AR / XR / XD, Enter goes on */
+  /* first the green / red button, then the card turns */
+  useEffect(() => {
+    if (!r.pick || flipped) return;
+    const t = setTimeout(() => setFlipped(true), ID_FLIP_DELAY);
+    return () => clearTimeout(t);
+  }, [sess.cur, r.i, r.pick]);
+
+  /* keys: 1–4 pick AD / AR / XR / XD, Enter goes on. Enter is taken from a
+   * focused button, or it would also press Flag again and remove the flag. */
   useEffect(() => {
     const h = e => {
-      if (done || !D) return;
+      if (!D || r.done || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
       const n = '1234'.indexOf(e.key);
-      if (n >= 0 && !pick) choose(D.order[n]);
-      else if (e.key === 'Enter' && pick) next();
+      if (n >= 0 && !r.pick) choose(D.order[n]);
+      else if (e.key === 'Enter' && r.pick) {
+        e.preventDefault();
+        const a = document.activeElement; if (a && a.blur && a !== document.body) a.blur();
+        next();
+      }
     };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
   });
 
-  if (!D) return <div className="id-root"><button className="topbar-back" onClick={onBack}>← Genetics</button><p>The file genetics-inheritance.js did not load.</p></div>;
-
   const css = <style>{ID_CSS}</style>;
+  if (!LIST.length) return <div className="id-root">{css}<button className="topbar-back" onClick={onBack}>← Genetics</button><p>The file genetics-inheritance.js did not load.</p></div>;
+
   const bar = (
     <div className="id-bar">
       <button className="topbar-back" onClick={onBack}>← Genetics</button>
-      <span style={{ fontFamily: 'var(--sb-serif)', fontSize: 22 }}>Inherited Diseases</span>
-      <span style={{ flex: 1 }} />
-      {round.title !== 'Flagged' && flagged.length > 0 && !done &&
-        <button className="id-link" onClick={() => start('Flagged', flagged)}>Flagged only ({flagged.length})</button>}
-      {round.title !== 'All diseases' && !done &&
-        <button className="id-link" onClick={() => start('All diseases', D.list)}>All diseases</button>}
+      <span className="id-title">Inherited Diseases</span>
+    </div>);
+  const chip = (kind, n, onClick) => {
+    const on = sess.cur === kind && !r.done;
+    return (
+      <button key={kind} className={'id-chip' + (on ? ' on' : '')} aria-pressed={on} disabled={!n && !on} onClick={onClick}>
+        {ID_TITLES[kind]} <small>({n})</small>
+      </button>);
+  };
+  const chips = (
+    <div className="id-chips" role="group" aria-label="What to practise">
+      {['all', 'more', 'less'].map(k => chip(k, idGroup(LIST, k).length, () => openGroup(k)))}
+      {chip('flagged', flagged.length, () => start('flagged', flagged))}
+      {chip('mistakes', mistakes.length, () => start('mistakes', mistakes))}
     </div>);
 
-  if (done) {
-    const total = round.list.length;
-    const pct = total ? Math.round(score / total * 100) : 0;
+  if (r.done) {
+    const total = r.ids.length;
+    const pct = total ? Math.round(r.score / total * 100) : 0;
     return (
       <div className="id-root">{css}
         <div className="id-wrap">{bar}
-          <div style={{ textAlign: 'center', margin: '18px 0 26px' }}>
-            <div style={{ fontFamily: 'var(--sb-serif)', fontSize: 48, color: pct >= 80 ? '#4a7c6a' : pct >= 60 ? 'var(--sb-ink)' : '#7c4a4a' }}>{pct}%</div>
-            <div className="id-meta" style={{ fontSize: 15, marginTop: 4 }}>{score} / {total} correct · {round.title.toLowerCase()}</div>
-          </div>
-          {wrong.length > 0 && (
-            <div style={{ marginBottom: 24 }}>
-              <div style={{ ...HX_LABEL, marginBottom: 10 }}>Mistakes to review</div>
-              {wrong.map(({ d, pick: p }) => (
-                <div key={d.id} className="id-row">
-                  <span style={{ fontWeight: 600 }}>{d.name}</span>
-                  <span>
-                    <span style={{ color: '#7c4a4a', textDecoration: 'line-through', marginRight: 10 }}>{p}</span>
-                    <b style={{ color: '#4a7c6a' }}>{d.mode}</b>
-                  </span>
-                </div>))}
-            </div>)}
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button className="id-btn dark" onClick={() => start('All diseases', D.list)}>Restart all ({D.list.length})</button>
-            {wrong.length > 0 && <button className="id-btn" onClick={() => start('Mistakes', wrong.map(w => w.d))}>Retry mistakes ({wrong.length})</button>}
-            {flagged.length > 0 && <button className="id-btn" onClick={() => start('Flagged', flagged)}>Flagged ({flagged.length})</button>}
+          <div className="id-end">
+            <div style={{ textAlign: 'center' }}>
+              <div className="id-sess">{ID_TITLES[r.kind]}</div>
+              <div style={{ fontFamily: 'var(--sb-serif)', fontSize: 48, color: pct >= 80 ? '#4a7c6a' : pct >= 60 ? 'var(--sb-ink)' : '#7c4a4a' }}>{pct}%</div>
+              <div className="id-meta" style={{ fontSize: 15 }}>{r.score} / {total} correct</div>
+            </div>
+            {r.wrong.length > 0 && (
+              <div style={{ marginTop: 20 }}>
+                <div className="id-lbl">Mistakes to review</div>
+                {r.wrong.map(({ id, pick }) => (
+                  <div key={id} className="id-row">
+                    <span style={{ fontWeight: 600 }}>{byId[id].name}</span>
+                    <span style={{ whiteSpace: 'nowrap' }}>
+                      <span style={{ color: '#7c4a4a', textDecoration: 'line-through', marginRight: 10 }}>{pick}</span>
+                      <b style={{ color: '#4a7c6a' }}>{byId[id].mode}</b>
+                    </span>
+                  </div>))}
+                <button className="id-btn dark wide" style={{ marginTop: 18 }} onClick={() => start('retry', r.wrong.map(w => byId[w.id]))}>Retry mistakes ({r.wrong.length})</button>
+              </div>)}
+            <div className="id-lbl" style={{ marginTop: 22 }}>Practise next</div>
+            {chips}
           </div>
         </div>
       </div>);
   }
 
-  if (!q) return <div className="id-root">{css}<div className="id-wrap">{bar}<p className="id-meta">Nothing to practise here.</p></div></div>;
-
-  const right = pick === q.mode;
+  const right = r.pick === q.mode;
+  const back = flipped && !!r.pick;
+  const isFlagged = !!flags[q.id];
+  const turn = () => { if (r.pick) setFlipped(!flipped); };
+  const faceTop = hidden => (
+    <div className="id-face-top">
+      <span className="id-rep">{q.repeated ? 'Repeated ' + q.repeated : 'Not in the summaries'}</span>
+      <button className={'id-flag' + (isFlagged ? ' on' : '')} aria-pressed={isFlagged} tabIndex={hidden ? -1 : 0}
+        onClick={e => { e.stopPropagation(); toggleFlag(q.id); }}
+        title={isFlagged ? 'Remove the flag' : 'Flag to repeat later'}>{isFlagged ? 'Flagged' : 'Flag'}</button>
+    </div>);
   return (
     <div className="id-root">{css}
-      <div className="id-wrap">{bar}
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-          <span className="id-meta">{i + 1} / {round.list.length}{round.title !== 'All diseases' ? ' · ' + round.title.toLowerCase() : ''}</span>
-          <span className="id-meta">Score: {score}</span>
+      <div className="id-wrap">{bar}{chips}
+        <div className="id-top">
+          <span className="id-sess">{ID_TITLES[r.kind]}</span>
+          <span className="id-count">{r.i + 1} / {r.ids.length}</span>
         </div>
-        <div className="id-track"><div style={{ width: (i / round.list.length * 100) + '%' }} /></div>
-
-        <div className="id-card">
-          <button className={'id-flag' + (flags[q.id] ? ' on' : '')} onClick={() => toggleFlag(q.id)}
-            title={flags[q.id] ? 'Remove the flag' : 'Flag to repeat later'}>{flags[q.id] ? 'Flagged' : 'Flag'}</button>
-          <div className="id-name">{q.name}</div>
+        <div className="id-track"><div style={{ width: ((r.i + 1) / r.ids.length * 100) + '%' }} /></div>
+        <div className="id-sub">
+          <span className="id-meta">Score: {r.score}</span>
+          {(r.i > 0 || r.pick) && <button className="id-link" onClick={() => start(r.kind, r.ids.map(id => byId[id]))}>Start over</button>}
         </div>
 
+        {/* keyed by disease, so the next one starts on its front without turning;
+            the back is only in the page after an answer */}
+        <div key={q.id} className={'id-flip' + (r.pick ? ' can' : '') + (isFlagged ? ' flagged' : '')} onClick={turn}>
+          <div className={'id-flip-in' + (back ? ' on' : '')}>
+            <div className={'id-face front' + (back ? ' off' : '')} aria-hidden={back}>
+              {faceTop(back)}
+              <div className="id-name">{q.name}</div>
+            </div>
+            {r.pick && (
+              <div className={'id-face back' + (back ? '' : ' off')} aria-hidden={!back}>
+                {faceTop(!back)}
+                <div className="id-body">
+                  <div className="id-bname">{q.name}</div>
+                  {q.synonym && <div className="id-syn">Also called: {q.synonym}</div>}
+                  <div className="id-verdict" style={{ color: right ? '#4a7c6a' : '#7c4a4a' }}>
+                    {right ? 'Correct: ' + D.modes[q.mode] : 'Wrong: it is ' + q.mode + ' (' + D.modes[q.mode] + ')'}
+                  </div>
+                  <div className="id-lbl">What it is</div><p>{q.what}</p>
+                  <div className="id-lbl">Effects</div><p>{q.effects}</p>
+                  <div className="id-lbl">Frequency</div><p>{q.frequency}</p>
+                </div>
+              </div>)}
+          </div>
+        </div>
+
+        <div className="id-acts">
         <div className="id-grid">
           {D.order.map(m => {
             let k = '';
-            if (pick) k = m === q.mode ? 'ok' : m === pick ? 'bad' : 'dim';
+            if (r.pick) k = m === q.mode ? 'ok' : m === r.pick ? 'bad' : 'dim';
             return (
-              <button key={m} className={'id-opt ' + k} disabled={!!pick} onClick={() => choose(m)}>
+              <button key={m} className={'id-opt ' + k} disabled={!!r.pick} onClick={() => choose(m)}>
                 <b>{m}</b><span>{D.modes[m]}</span>
               </button>);
           })}
         </div>
-
-        {pick && (
-          <div>
-            <div className="id-verdict" style={{ color: right ? '#4a7c6a' : '#7c4a4a' }}>
-              {right ? 'Correct — ' + D.modes[q.mode] : 'Wrong — it is ' + q.mode + ' (' + D.modes[q.mode] + ')'}
-            </div>
-            <div className="id-about">
-              {q.synonym && <div className="syn">Also called: {q.synonym}</div>}
-              {q.about}
-            </div>
-            <div style={{ textAlign: 'center', marginTop: 16 }}>
-              <button className="id-btn dark" onClick={next}>{i + 1 >= round.list.length ? 'See results' : 'Next →'}</button>
-            </div>
+        {r.pick && (
+          <div className="id-nextrow">
+            <button className="id-btn dark wide" onClick={next}>{r.i + 1 >= r.ids.length ? 'See results' : 'Next →'}</button>
           </div>)}
+        </div>
       </div>
     </div>
   );
@@ -17745,6 +17901,26 @@ function fcMigrate(store, cards) {
     if (best !== undefined) { store[c.id] = best; changed = true; }
   });
   return changed;
+}
+/* The session in progress, stored as card ids, so a reload or an app update
+ * goes on at the same card. Cards that no longer exist are skipped. */
+const FC_SESSION_KEY = 'sb_genetics_cards_session_v1';
+function fcSaveSession(s) {
+  try {
+    if (!s || s.done) localStorage.setItem(FC_SESSION_KEY, 'null');
+    else localStorage.setItem(FC_SESSION_KEY, JSON.stringify(Object.assign({}, s, { cards: s.cards.map(fcKey), queue: s.queue.map(fcKey) })));
+  } catch (e) {}
+}
+function fcLoadSession(cards) {
+  try {
+    const s = JSON.parse(localStorage.getItem(FC_SESSION_KEY) || 'null');
+    if (!s || !Array.isArray(s.queue) || !Array.isArray(s.cards)) return null;
+    const byId = {}; cards.forEach(c => { byId[fcKey(c)] = c; });
+    const k = sbResume(s.queue, s.pos || 0, byId);
+    if (k.pos >= k.ids.length) return null;
+    return { id: s.id, title: s.title, cards: s.cards.map(id => byId[id]).filter(Boolean), queue: k.ids.map(id => byId[id]),
+      pos: k.pos, flipped: !!s.flipped && !!byId[s.queue[s.pos]], got: s.got || {}, again: s.again || {}, done: false };
+  } catch (e) { return null; }
 }
 function fcLabel(c) { return 'Topic ' + c.topic + ' · ' + c.question; }
 
@@ -18043,9 +18219,11 @@ function GeneticsFlashcards({ onBack }) {
   const [flags, setFlags] = useState(() => { const f = fcLoadFlags(); if (fcMigrate(f, ALL)) fcSaveFlags(f); return f; });
   const [shuffle, setShuffle] = useState(() => { try { return localStorage.getItem(FC_SHUFFLE_KEY) === '1'; } catch (e) { return false; } });
   const [open, setOpen] = useState({});      // topic number -> groups shown
-  const [sess, setSess] = useState(null);    // { id, title, cards, queue, pos, flipped, got, again, done }
-  const [view, setView] = useState(null);    // null (topic list) | 'mix' (choose topics and cards to mix)
+  const [sess, setSess] = useState(() => fcLoadSession(ALL));    // { id, title, cards, queue, pos, flipped, got, again, done }
+  const [view, setView] = useState(() => (sess && sess.id === 'mix' ? 'mix' : null));    // null (topic list) | 'mix' (choose topics and cards to mix)
   const [mix, setMix] = useState(() => fcLoadMix(topicNums));
+
+  useEffect(() => { fcSaveSession(sess); }, [sess]);
 
   const statusOf = c => (prog[fcKey(c)] || {}).s;
   const gotN = list => list.filter(c => statusOf(c) === 'got').length;
