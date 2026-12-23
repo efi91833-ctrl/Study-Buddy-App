@@ -1,25 +1,29 @@
 /* genetics-flashcards.js: flashcards for the Genetics final, by exam topic.
  *
  * window.GENETICS_FLASHCARDS is one flat array. Each card:
+ *   id           permanent id. Progress and flags are saved under it, so it
+ *                must never change, even when the card's text is rewritten.
  *   topic        exam topic number (1, 2, 3 ...)
  *   topicTitle   topic title shown on the topic list (the app adds "Topic N")
  *   question     exam question label(s) after "Topic N · ", e.g. "Q10" or "Q6 / Topic 3 · Q13"
  *   group        sub-group heading inside the topic
  *   prompt       the front: a question that describes the term without naming it
  *   answer       top of the back, large and bold: the term(s). Empty when the
- *                answer is a table: the table is then the explanation, shown first.
- *   explanation  under the answer, word for word. Light markup: **bold**, lines
- *                starting "- " (bullets) or "1. " (numbered), indented "  - "
+ *                answer is a block (a table or a list): it is then the explanation, shown first.
+ *   explanation  under the answer, word for word. Light markup: **bold**, *italic*,
+ *                lines starting "- " (bullets) or "1. " (numbered), indented "  - "
  *                sub-bullets, "| a | b |" rows = a table (first row is the
- *                header, "|---|" row skipped), blank line = new paragraph, a last line starting
- *                "Correction:" is shown as a quiet note. May be empty.
+ *                header, "|---|" row skipped), blank line = new paragraph, a last
+ *                line starting "Correction:" is shown as a quiet note. May be empty.
+ *   was          (optional) earlier fronts of this card. Progress saved under an
+ *                old front is moved to the id when the app loads.
  *
  * The answer is never shown on the front or in any list.
- * Add cards with tools/add-flashcards.py; adding Topics 5-19 is a data-only change.
- * Progress is keyed by topic + prompt, so keep a card's prompt unchanged once studied.
+ * Add or replace cards only with tools/add-flashcards.py, which keeps every id.
  */
 window.GENETICS_FLASHCARDS = [
   {
+    id: "g35619251",
     topic: 1,
     topicTitle: "Cell biology foundations",
     question: "Q1",
@@ -27,8 +31,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which DNA does a cell have outside the nucleus? How many genes does it carry, and from which parent do we inherit it?",
     answer: "Mitochondrial DNA (mtDNA). 37 genes, inherited from the mother only.",
     explanation: "A small circular double-stranded DNA in the mitochondrial matrix, like bacterial DNA. With their own ribosomes, mitochondria are partly autonomous. Of the 37 genes, 13 code respiratory-chain proteins, 22 code transfer RNAs and 2 code ribosomal RNAs. Most mitochondrial proteins are still coded in the nucleus.",
+    was: ["Which DNA does the cell have outside the nucleus? How many genes does it carry, and from which parent is it inherited?"],
   },
   {
+    id: "g4998b658",
     topic: 1,
     topicTitle: "Cell biology foundations",
     question: "Q1 / Q11",
@@ -36,8 +42,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "DNA is packed in steps, from the bare molecule to the metaphase chromosome. Name each packing level by its diameter: 2 nm, 11 nm, 30 nm, 300 nm, 700 nm.",
     answer: "Double helix → nucleosomes → chromatin fiber → extended loops → condensed metaphase chromosome.",
     explanation: "- **2 nm:** DNA double helix.\n- **11 nm:** nucleosomes (\"beads on a string\"). DNA wraps about twice around 8 core histones (H2A, H2B, H3, H4 × 2); H1 sits on the linker DNA.\n- **30 nm:** chromatin fiber (packed nucleosomes).\n- **300 nm:** extended loops on a non-histone protein scaffold (open euchromatin).\n- **700 nm:** condensed chromatin, a chromatid of the metaphase chromosome.",
+    was: ["Name each level of DNA packing by its diameter: 2 nm, 11 nm, 30 nm, 300 nm, 700 nm, 1400 nm."],
   },
   {
+    id: "g16572725",
     topic: 1,
     topicTitle: "Cell biology foundations",
     question: "Q1",
@@ -47,6 +55,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The nucleolus is where rRNA is made, processed and assembled into ribosomal subunits. It is basophilic because of dense rRNA, and bigger in cells that make a lot of protein.",
   },
   {
+    id: "g8509b40d",
     topic: 1,
     topicTitle: "Cell biology foundations",
     question: "Q1",
@@ -56,6 +65,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Centrosome:** sits near the nucleus. Microtubules grow from γ-tubulin rings in its protein material. It helps regulate the cell cycle.\n- **Centrioles:** set at right angles to each other.\n- **In division:** duplicated in S phase; in mitosis the two centrosomes form the spindle poles.",
   },
   {
+    id: "gb97635c6",
     topic: 1,
     topicTitle: "Cell biology foundations",
     question: "Q2",
@@ -65,6 +75,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The capsule is present only in some bacteria. The wall keeps the shape and stops the cell bursting in hypotonic surroundings. Peptidoglycan is sugars cross-linked by short peptides.\n- **Gram-positive:** thick peptidoglycan; holds crystal violet, so it stains purple.\n- **Gram-negative:** thin peptidoglycan plus an outer membrane (lipopolysaccharide, porins), with the periplasm between them; stains red with safranin.",
   },
   {
+    id: "gab640c89",
     topic: 1,
     topicTitle: "Cell biology foundations",
     question: "Q2",
@@ -74,6 +85,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "They regulate the fluidity and rigidity of the bacterial membrane.",
   },
   {
+    id: "g25469e21",
     topic: 1,
     topicTitle: "Cell biology foundations",
     question: "Q2",
@@ -83,6 +95,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "A Gram-negative phylum, named for its blue-green colour. Water is split to release O₂, and CO₂ is fixed into sugar. They live in moist soil and water.",
   },
   {
+    id: "gc68caca6",
     topic: 1,
     topicTitle: "Cell biology foundations",
     question: "Q2",
@@ -92,6 +105,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "They are not organelles: they have no true membrane.",
   },
   {
+    id: "g3cbc06b4",
     topic: 1,
     topicTitle: "Cell biology foundations",
     question: "Q2",
@@ -101,6 +115,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Triggered by nutrient shortage or extreme pH or temperature. The spore forms inside the cell wall, survives almost anything, and germinates back into an active cell when conditions improve. It is for survival, not reproduction.",
   },
   {
+    id: "gb38b4789",
     topic: 1,
     topicTitle: "Cell biology foundations",
     question: "Q2",
@@ -110,6 +125,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "About 1.5–20 kb. They also carry virulence genes, and pass between bacteria through the pilus, so resistance spreads fast. They are used as vectors in genetic engineering.",
   },
   {
+    id: "g16bb5181",
     topic: 1,
     topicTitle: "Cell biology foundations",
     question: "Q2",
@@ -119,6 +135,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The nucleoid has no membrane around it. The chromosome is usually one circular double-stranded DNA.",
   },
   {
+    id: "g0b60d481",
     topic: 1,
     topicTitle: "Cell biology foundations",
     question: "Q2",
@@ -128,6 +145,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Flagellum:** a hollow, rigid filament, turned by a basal body anchored in the wall and membrane.\n- **Pili:** anchor the bacterium through adhesion proteins. The sex pilus is used in conjugation.",
   },
   {
+    id: "gea22854b",
     topic: 1,
     topicTitle: "Cell biology foundations",
     question: "Q2",
@@ -137,6 +155,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The slime layer also helps attachment to host tissues. The capsule makes pathogens more virulent.",
   },
   {
+    id: "g03b81b97",
     topic: 1,
     topicTitle: "Cell biology foundations",
     question: "Q2",
@@ -146,6 +165,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Bacilli:** large surface area, so better exchange with the surroundings.\n- **Cocci:** less likely to dry out.\n- **Spirals:** usually motile.\nThe arrangement depends on how the cells divide: chains come from division in one plane, sheets or packets from 2–3 planes, irregular clusters from many planes.",
   },
   {
+    id: "g16dd313f",
     topic: 1,
     topicTitle: "Cell biology foundations",
     question: "Q4",
@@ -155,6 +175,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "1. **Enzymes:** e.g. hexokinase.\n2. **Binding molecules:** e.g. hemoglobin and O₂, antibodies.\n3. **Structural support:** collagen, keratin, elastin.\n4. **Transport across membranes:** channels and carriers.\n5. **Signal transduction:** receptors.\n6. **Movement:** actin and myosin; kinesin and dynein.\nAlso: immunity, cell adhesion, cell-cycle control (p53), oncotic pressure (albumin), energy, and the extracellular matrix.",
   },
   {
+    id: "g83a48e0a",
     topic: 1,
     topicTitle: "Cell biology foundations",
     question: "Q4",
@@ -164,6 +185,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It is part of the protein's tertiary structure. Heme contains the iron that binds O₂.",
   },
   {
+    id: "g92be44bc",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q5",
@@ -173,6 +195,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The base binds at C1 of the sugar, and the phosphate at C5. Nucleotides are joined into strands by phosphodiester bonds.\nMemory: nucleo**t**ide has the extra par**t**, the phosphate.",
   },
   {
+    id: "g85790c77",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q5",
@@ -182,6 +205,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Major groove:** wide and deep. The base pairs can be read here, so binding is sequence-specific (e.g. transcription factors).\n- **Minor groove:** narrow. Binding here is mostly non-specific.",
   },
   {
+    id: "g14fdf576",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q5",
@@ -191,6 +215,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **B-DNA:** the normal form. Right-handed, long and narrow, 10 base pairs per turn.\n- **A-DNA:** right-handed, short and wide, 11 base pairs per turn. Forms when there is less water.\n- **Z-DNA:** left-handed, 12 base pairs per turn. Forms in alternating purine/pyrimidine sequences.",
   },
   {
+    id: "g7a38000c",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q6",
@@ -200,6 +225,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **rRNA:** builds the ribosome; made in the nucleolus.\n- **mRNA:** carries the code to the ribosome. ~5% of RNA, the most varied.\n- **tRNA:** brings amino acids and reads codons.",
   },
   {
+    id: "g6cc1f5e3",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q6",
@@ -209,6 +235,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "In a polycistronic mRNA each gene has its own Shine-Dalgarno sequence, start codon and stop codon. A monocistronic mRNA makes one polypeptide.",
   },
   {
+    id: "gff13ff33",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q6 / Topic 3 · Q13",
@@ -218,6 +245,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "tRNA has a cloverleaf structure. The amino acid is attached to the 3′ CCA with an ester bond by aminoacyl-tRNA synthetase, using ATP. The anticodon decides which amino acid the tRNA carries.",
   },
   {
+    id: "g0fcf203b",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q6",
@@ -227,6 +255,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "These are regulatory RNAs: non-coding, and not directly part of protein synthesis. snRNA forms snRNPs. miRNA and siRNA carry out RNA interference.",
   },
   {
+    id: "g31c1c21f",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q7",
@@ -236,6 +265,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It binds specific transcription factors and controls the timing and tissue of expression of the gene cluster.",
   },
   {
+    id: "g8ad86302",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q7 / Topic 3 · Q12",
@@ -245,6 +275,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The promoter is where general transcription factors and RNA polymerase bind to start transcription. TATA-binding protein binds the TATA box. The CAAT box binds transcription factors and sets how efficiently transcription starts.",
   },
   {
+    id: "g04637be3",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q8",
@@ -254,6 +285,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Cis:** the promoter, enhancers, silencers and the HRE, usually near the gene.\n- **Trans:** come from another gene and can act anywhere in the genome.",
   },
   {
+    id: "gc03cd1df",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q8 / Topic 1 · Q3",
@@ -263,6 +295,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It is a cis element. Binding of the complex raises or lowers transcription of the nearby gene.",
   },
   {
+    id: "g163a3c29",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q8",
@@ -272,6 +305,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "How they arise:\n1. The product is no longer needed (e.g. bitter-taste genes).\n2. Mutations after a gene duplication: one copy dies, the other still works.\n3. Processed: there is no promoter, so they are \"dead on arrival\".",
   },
   {
+    id: "g117d34de",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q8",
@@ -281,6 +315,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Tandem:** satellite, minisatellite and microsatellite DNA.\n- **Interspersed:** LINEs and SINEs.",
   },
   {
+    id: "ge04cc295",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q8",
@@ -290,6 +325,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Satellite DNA lies in heterochromatin. Minisatellites are very variable between people. Microsatellites are used as genetic markers.",
   },
   {
+    id: "gab489e19",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q8",
@@ -299,6 +335,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Above a threshold the gene stops working normally. Huntington disease is autosomal dominant: abnormal huntingtin causes late-onset neurodegeneration with dementia and movement disorders. Normal: under 30 repeats. Patients: 40 or more.",
   },
   {
+    id: "ga26e3f46",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q8",
@@ -308,6 +345,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "They move by an RNA copy that is reverse transcribed back into DNA (\"jumping genes\"). LINEs are ~21% of the genome; SINEs, which code for no protein and use the LINE machinery, are ~10%.",
   },
   {
+    id: "ga9399907",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q9",
@@ -317,6 +355,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The first base of the anticodon pairs loosely with the third base of the codon (e.g. G–U pairs). Fewer tRNAs are needed, and many third-position mutations don't change the amino acid.",
   },
   {
+    id: "g7a8227d8",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q10",
@@ -326,6 +365,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Origins are A=T-rich, so they are easy to open. The helicase ORC loads (MCM) unwinds the DNA.",
   },
   {
+    id: "g20d97755",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q10",
@@ -335,6 +375,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "",
   },
   {
+    id: "gd9c566d8",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q10",
@@ -344,6 +385,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It cuts the DNA, lets it rotate and rejoins it.",
   },
   {
+    id: "gf8437f3c",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q10 / Topic 3 · Q12",
@@ -353,6 +395,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "In prokaryotes, DNA Pol III replicates and proofreads, and Pol I removes RNA primers and fills the gaps. One RNA polymerase makes all their RNA.",
   },
   {
+    id: "gf3fe9cf7",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q10",
@@ -362,6 +405,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It joins the lagging-strand fragments once the RNA primers have been replaced by DNA.",
   },
   {
+    id: "g03830ae8",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q10",
@@ -371,6 +415,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The end of the lagging strand can't be fully copied, so telomeres shorten every cycle until real genes would be lost. Telomerase is a reverse transcriptase.",
   },
   {
+    id: "g1983da07",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q11",
@@ -380,6 +425,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The centromere divides the chromosome into the p (short) and q (long) arms. Telomeres prevent end-to-end fusion and degradation. The kinetochore sits on the centromere.",
   },
   {
+    id: "g4dd2ef22",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q11",
@@ -389,6 +435,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Each chromosome has its own pattern, so banding identifies chromosomes and structural changes, and helps to say where a gene lies.",
   },
   {
+    id: "gb48b7b22",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q11 / Topic 3 · Q13",
@@ -396,8 +443,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Newly made proteins can misfold. Which helper proteins make sure other proteins fold correctly?",
     answer: "Chaperones (e.g. heat-shock proteins).",
     explanation: "They are not the DNA packaging proteins: DNA is packed by histones and scaffold proteins.",
+    was: ["Which proteins help other proteins fold correctly and prevent misfolding?"],
   },
   {
+    id: "g9a29ab1b",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q11",
@@ -407,6 +456,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Acrocentric chromosomes (13, 14, 15, 21, 22) often carry satellites with rRNA genes. Telocentric chromosomes have only a q arm and are not found in humans.",
   },
   {
+    id: "g9c46a21b",
     topic: 2,
     topicTitle: "DNA, RNA and the gene",
     question: "Q11",
@@ -416,6 +466,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **A:** largest. 1 and 3 metacentric, 2 submetacentric.\n- **B:** large, submetacentric.\n- **C:** medium, submetacentric.\n- **D:** medium, acrocentric with satellites.\n- **E:** small. 16 metacentric, 17 and 18 submetacentric.\n- **F:** small, metacentric.\n- **G:** smallest, acrocentric. 21 and 22 have satellites, Y does not.",
   },
   {
+    id: "gc360290e",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q12",
@@ -425,6 +476,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "1. The triphosphatase removes one of the 3 phosphates.\n2. The transferase adds GMP from GTP.\n3. The methyltransferase adds the methyl.\nThe cap protects the mRNA from degradation and is needed to start translation.",
   },
   {
+    id: "g4e0517b3",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q12",
@@ -434,6 +486,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The tail is 100–250 adenines. It protects the mRNA from degradation and helps start translation.",
   },
   {
+    id: "gd4fff5f2",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q12",
@@ -443,6 +496,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Exons are kept; introns (GU … A … AG) are removed.\n1. The 5′ end of the intron (GU) is cut, and that end attaches to the branch-point A inside the intron, forming the lariat.\n2. Exon 1 joins exon 2 at the AG.\n3. The lariat is released and degraded.",
   },
   {
+    id: "gff055fc4",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q12 / Q16",
@@ -452,6 +506,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Example: membrane-bound and secreted IgM in B cells.",
   },
   {
+    id: "g4340eefd",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q12",
@@ -461,6 +516,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The CCA end is where the amino acid binds.",
   },
   {
+    id: "g3ff35c7b",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q13",
@@ -470,6 +526,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The amino acid is activated with ATP (as aminoacyl-AMP) and attached to the 3′ CCA end. The enzyme recognises the tRNA mainly by its anticodon and acceptor stem.",
   },
   {
+    id: "g2358e7d7",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q13",
@@ -479,6 +536,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "",
   },
   {
+    id: "gccb36931",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q13",
@@ -488,6 +546,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The initiator Met-tRNA starts in the P site.",
   },
   {
+    id: "g19863629",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q13",
@@ -497,6 +556,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Many of them use GTP. eEF1 brings each new tRNA to the A site. eRF (release factor) binds the stop codon and releases the chain.",
   },
   {
+    id: "g9cab02f2",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q13",
@@ -506,6 +566,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It moves the growing chain from the P-site tRNA onto the A-site amino acid.",
   },
   {
+    id: "g4ba07637",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q13",
@@ -515,6 +576,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Co-translational:** e.g. the signal peptide is cut off on entry into the rough endoplasmic reticulum.\n- **Post-translational:** phosphorylation, glycosylation, lipidation, hydroxylation (collagen), methylation, acetylation, trimming (activating zymogens), folding, ubiquitination.",
   },
   {
+    id: "g976514d0",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q13",
@@ -522,8 +584,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which small molecule is attached to a defective protein to signal \"destroy this\"? Where is the protein then destroyed? And which enzymes cut peptide bonds, for example to activate an inactive enzyme?",
     answer: "Ubiquitin (ubiquitination); the proteasome; proteases.",
     explanation: "Cutting precursors into the active protein is called trimming.",
+    was: ["Which small protein tags defective proteins for destruction, where are they destroyed, and which enzymes cut peptide bonds (e.g. to activate zymogens)?"],
   },
   {
+    id: "gf266d3c3",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q13 / Q17",
@@ -533,6 +597,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **miRNA:** binds the 3′ UTR and blocks translation or destabilises the mRNA.\n- **siRNA:** with Argonaute, cuts the complementary mRNA.",
   },
   {
+    id: "g061f7758",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q14",
@@ -542,6 +607,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The SRP is a ribonucleoprotein (RNA + protein) in the cytosol. When it docks, GTP is used, the translocon opens, and the SRP is released.",
   },
   {
+    id: "g95312fd7",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q14",
@@ -551,6 +617,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "",
   },
   {
+    id: "g094f4748",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q14",
@@ -560,6 +627,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It opens after the SRP docks and closes when translation ends.",
   },
   {
+    id: "gf43e40f3",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q14",
@@ -569,6 +637,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It cuts as the chain enters the RER lumen.",
   },
   {
+    id: "ge496d5cd",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q14",
@@ -578,6 +647,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It sits in the middle of the protein. Because it stays, proteins can re-enter the nucleus after each mitosis. Examples: polymerases, transcription factors.",
   },
   {
+    id: "g7d6cb9d9",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q15",
@@ -587,6 +657,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **GTFs:** with RNA polymerase II they handle binding to the promoter (TATA box), promoter escape and termination.\n- **Specific TFs:** the DNA loops so they can raise or lower transcription.\nTranscription factors also recruit the enzymes that change histones.",
   },
   {
+    id: "ga0d8579f",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q15 / Q17",
@@ -596,6 +667,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Histone acetyltransferase:** acetyl on lysines makes histones less positive, so they hold DNA less tightly and the gene is ON.\n- **Histone deacetylase:** histones bind DNA tightly again, so the gene is OFF.",
   },
   {
+    id: "gc01bcf2f",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q16",
@@ -605,6 +677,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Low iron:** the IRE-binding protein sits on the IRE and blocks translation.\n- **High iron:** iron binds the protein, which releases the mRNA, and ferritin is made.",
   },
   {
+    id: "g09df98eb",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q17",
@@ -614,6 +687,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "\"Epi\" = above the gene. This is why all cells have the same DNA but express different genes.",
   },
   {
+    id: "g7eea17da",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q17 / Q12",
@@ -623,6 +697,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It is used by DNA methyltransferase, by histone methyltransferases, and in mRNA capping.",
   },
   {
+    id: "g864295aa",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q17",
@@ -632,6 +707,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "CpG = a cytosine followed by a guanine. When the island in a promoter is methylated, the gene is off. In housekeeping genes (genes every cell needs) the islands stay unmethylated, so the genes stay on.",
   },
   {
+    id: "g0ce8d69b",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q17",
@@ -641,6 +717,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Acetylation is added by histone acetyltransferase and removed by histone deacetylase.",
   },
   {
+    id: "g5a3946f1",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q17",
@@ -650,6 +727,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The silencing lasts for life. Examples: Angelman and Prader-Willi syndromes.",
   },
   {
+    id: "g1ebe3d1b",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q17",
@@ -659,6 +737,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Number of Barr bodies = number of X chromosomes − 1.",
   },
   {
+    id: "g87d35e51",
     topic: 3,
     topicTitle: "Gene expression in eukaryotes",
     question: "Q17",
@@ -668,6 +747,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Angelman:** happy appearance, no speech, intellectual disability.\n- **Prader-Willi:** short stature, intellectual disability, incomplete sexual development.\nIn each case the other parent's copy is normally silent, so no working copy remains.\nMemory: **A**ngelman = **A**bsent from mum.",
   },
   {
+    id: "g0f68699a",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q18",
@@ -675,8 +755,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "How large is the genome of E. coli compared with the human genome, and how many copies of it does each cell carry?",
     answer: "E. coli: about 4.6 million base pairs, one copy (haploid). Human: about 3 billion base pairs, two copies in body cells (diploid).",
     explanation: "Bacteria have one small circular chromosome; humans have many linear chromosomes with about 20,000–25,000 protein-coding genes.",
+    was: ["How large is a typical bacterial genome (and E. coli's) compared with the human haploid genome? What is the ploidy of each?"],
   },
   {
+    id: "g48021c0d",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q18",
@@ -686,6 +768,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Bacterial genes are packed tightly, with no introns and little space between genes. Eukaryotic non-coding DNA includes introns, regulatory sequences, repeats and pseudogenes.",
   },
   {
+    id: "gfc6ba4f1",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q18",
@@ -695,6 +778,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Bacterial DNA sits in the nucleoid with only a few DNA-binding proteins. Eukaryotic DNA is packed through higher chromatin levels up to the chromosome, inside a nucleus.",
   },
   {
+    id: "ga9cc743a",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q18 / Q22",
@@ -704,6 +788,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Many R plasmids code for the sex pilus themselves, so they spread quickly, even between species, producing multi-drug-resistant bacteria.",
   },
   {
+    id: "ga88bf5ce",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q18 / Q22",
@@ -713,6 +798,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "1. The transposon is expressed as transposase.\n2. Transposase cuts the transposon out.\n3. It inserts it at a new site, in the chromosome or a plasmid.\nTransposons create variability and often carry resistance or virulence genes onto plasmids.",
   },
   {
+    id: "g599df8cc",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q21",
@@ -722,6 +808,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Examples of virulence factors: toxins, enzymes, the capsule, pili, flagella. Damage comes from these or from the immune response. The genes often sit on plasmids, transposons and pathogenicity islands, so they can be gained by horizontal gene transfer.",
   },
   {
+    id: "ge6af75f0",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q18 / Q21",
@@ -731,6 +818,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The different G+C content shows they came from another organism by horizontal gene transfer. They are usually flanked by repeats or tRNA genes. They are present in pathogenic strains and absent in non-pathogenic ones (e.g. gut flora). A harmless bacterium that gains one can become pathogenic.",
   },
   {
+    id: "gdeab3605",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q19",
@@ -740,6 +828,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **β:** catalytic.\n- **β′:** binds the DNA template. The active site is formed by β and β′ together.\n- **2α:** assemble the enzyme and interact with regulators.\n- **ω:** stabilises the enzyme.\nThe core transcribes but can't find promoters. Prokaryotes have one RNA polymerase for all RNA types.",
   },
   {
+    id: "g2e799858",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q19",
@@ -749,6 +838,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It recognises the −35 and −10 sequences. Different σ factors switch on whole groups of genes in response to the environment (e.g. heat shock, starvation).",
   },
   {
+    id: "g75cb7b71",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q19",
@@ -758,6 +848,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The Pribnow box is the prokaryotic equivalent of the TATA box; being A–T rich, it unwinds easily. The −35 sequence is where the holoenzyme first recognises and binds the promoter.",
   },
   {
+    id: "g605bedf7",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q19",
@@ -765,8 +856,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which bacterial enzyme cuts both DNA strands to relieve the over-winding ahead of RNA polymerase?",
     answer: "DNA gyrase (the bacterial topoisomerase II).",
     explanation: "It uses ATP. It works ahead of both transcription and replication.",
+    was: ["Which bacterial topoisomerase II introduces negative supercoils ahead of RNA polymerase, and which antibiotics target it?"],
   },
   {
+    id: "g9fd3c0ac",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q19",
@@ -776,6 +869,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It happens after the DNA has opened, before the polymerase leaves the promoter.",
   },
   {
+    id: "gaec50b38",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q19",
@@ -783,8 +877,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "After about 10 nucleotides of RNA, bacterial RNA polymerase lets go of σ and leaves the promoter to start elongating. What is this step called?",
     answer: "Promoter escape (also called promoter clearance).",
     explanation: "From here the core enzyme continues alone, and the promoter is free for another polymerase.",
+    was: ["What is the step called in which σ is released and the core enzyme escapes the promoter to start elongating?"],
   },
   {
+    id: "g0c4294c9",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q19",
@@ -794,6 +890,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The hairpin makes the polymerase pause and detach. The U–A pairs after it have only 2 H-bonds, so the RNA lets go of the template.",
   },
   {
+    id: "g2ab94664",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q19",
@@ -803,6 +900,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The polymerase pauses at the termination sequence; Rho moves along the RNA, catches up with it, and separates the RNA from the template.",
   },
   {
+    id: "gc0ded6ea",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q20",
@@ -812,6 +910,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It is possible only in prokaryotes, because translation starts while the mRNA is still being made.\n- **Plenty of Trp:** the ribosome passes the leader's Trp codons quickly, a terminator hairpin forms, and transcription stops.\n- **Little Trp:** the ribosome stalls, an anti-terminator hairpin forms instead, and the Trp-making enzymes are produced.",
   },
   {
+    id: "g0315b86f",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q19",
@@ -821,6 +920,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Each gene in a polycistronic mRNA has its own. Eukaryotes don't have one: their small subunit binds the 5′ cap and scans for AUG.",
   },
   {
+    id: "g2eb30300",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q19",
@@ -830,6 +930,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It is methionine with a formyl group added after loading onto the initiator tRNA. It goes straight to the P site at the AUG, then the 50S subunit joins to form the 70S ribosome. Eukaryotes start with plain Met.",
   },
   {
+    id: "g9eee8db3",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q19",
@@ -839,6 +940,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "EF = elongation factor. The energy for each step comes from GTP. Translocation = the ribosome moves one codon forward.",
   },
   {
+    id: "g484871a7",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q20",
@@ -848,6 +950,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Operons exist only in prokaryotes. The structural genes are transcribed together as one polycistronic mRNA. The regulatory genes that make the repressor or activator are not part of the operon and can lie elsewhere in the genome.",
   },
   {
+    id: "g659ce4f1",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q20",
@@ -857,6 +960,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Their products are needed constantly for basic cell function and homeostasis. Most other genes are regulated, mainly at transcription, which saves the most energy because each later step uses ATP.",
   },
   {
+    id: "gd30778f9",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q20",
@@ -866,6 +970,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Activators bind an activator site and stimulate RNA polymerase. Repressors bind the operator and block it. They are made by regulatory genes; their trigger can be a signal cascade or a molecule entering the cell.",
   },
   {
+    id: "gf81354ee",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q20",
@@ -875,6 +980,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "lacI has its own promoter and is always expressed. The order on the DNA is CAP site → promoter → operator → lacZ → lacY → lacA. β-galactosidase splits lactose into glucose and galactose. E. coli prefers glucose and uses the lac operon only when glucose is missing.",
   },
   {
+    id: "g3717f07e",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q20",
@@ -884,6 +990,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Glucose only:** the repressor sits on the operator; no CAP–cAMP. This is the usual state.\n- **Lactose only:** allolactose binds the repressor, which leaves the operator. Low glucose raises cAMP (made from ATP by adenylyl cyclase), and CAP–cAMP binds the CAP site, speeding initiation.\n- **Both:** the repressor is off, but glucose keeps cAMP low, so there is no CAP–cAMP and expression is negligible.\nThe lac genes are made only when the operator is empty and CAP–cAMP is bound.",
   },
   {
+    id: "g78d5b9c0",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q20",
@@ -891,8 +998,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "One bacterial operon has 5 structural genes that make the enzymes for an amino acid, and that amino acid itself switches the operon off. Name the operon and the molecule that acts as its co-repressor. Where does the repressor bind?",
     answer: "The tryptophan (trp) operon. Tryptophan is the co-repressor. The repressor binds the operator.",
     explanation: "The operon is normally ON. When tryptophan is plentiful, it binds the repressor, changing its shape so it binds the operator, and the operon turns OFF. Attenuation is a second brake that stops transcription early.",
+    was: ["One bacterial operon has 5 structural genes that make the enzymes for an amino acid, and that amino acid itself switches the operon off. Name the operon, its repressor gene, where RNA polymerase binds, the on/off switch, and the molecule that acts as the co-repressor."],
   },
   {
+    id: "g054cf824",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q20",
@@ -902,6 +1011,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Lac:** breaks a nutrient down (lactose). Its inducer (allolactose) pulls the repressor off the operator. It is also under positive control by CAP–cAMP.\n- **Trp:** builds a product (tryptophan). Its co-repressor (tryptophan) makes the repressor bind the operator. It is also controlled by attenuation.",
   },
   {
+    id: "gc322da17",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q21",
@@ -911,6 +1021,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The Gram-negative outer membrane is made of phospholipids, lipopolysaccharide and porins.",
   },
   {
+    id: "gf4ced1bd",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q21",
@@ -920,6 +1031,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The result is two nearly equal, genetically identical daughter cells, unless a mutation happened during replication.",
   },
   {
+    id: "gd84361bc",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q21 / Q22",
@@ -929,6 +1041,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Mutations:** the main source. The rate is low, but E. coli in the gut makes about 2 × 10¹⁰ new cells a day, so about 2,000 carry a mutation in a given gene every day.\n- **Transformation, transduction, conjugation:** horizontal gene transfer, the movement of genes between cells independent of reproduction.\n- **Transposition:** jumping genes.",
   },
   {
+    id: "ge6682309",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q21",
@@ -938,6 +1051,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "These antibiotics bind and block the bacterial ribosome (they don't destroy it), so the bacterium can't make the proteins it needs. Our ribosomes are not affected.",
   },
   {
+    id: "gff206c76",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q21",
@@ -945,8 +1059,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Some antibiotics attack a bacterial structure that human cells don't have at all. Which structure is it, and what is it made of?",
     answer: "The cell wall, made of peptidoglycan.",
     explanation: "Without a working wall the bacterium bursts. Human cells have no cell wall, so they are not harmed.",
+    was: ["Which antimicrobial agents act on a structure that human cells don't have at all, and what is that structure made of?"],
   },
   {
+    id: "gd3aa2d08",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q22",
@@ -956,6 +1072,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The resistance genes usually sit on R plasmids and transposons, so they spread fast. Checking which resistance genes a bacterium carries helps choose the right antibiotic.",
   },
   {
+    id: "gb5c90294",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q22",
@@ -965,6 +1082,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Transformation:** a competent cell takes up DNA fragments (e.g. from a dead bacterium) and inserts them by homologous recombination. Examples: Streptococcus pneumoniae, Haemophilus influenzae type B.\n- **Transduction:** a bacteriophage carries the DNA; no cell contact is needed.\n- **Conjugation:** a one-way transfer of single-stranded DNA from donor to recipient. It is a key route of antibiotic resistance.\nAnalogy: transformation = taping in a loose page from a neighbour's cookbook; transduction = a delivery driver drops off a recipe; conjugation = a friend plugs in a USB drive.",
   },
   {
+    id: "gc8443e58",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q21",
@@ -974,6 +1092,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It is a step in gene cloning. The plasmid carries the wanted gene and often an antibiotic-resistance marker, so only bacteria that took up the plasmid survive selection. The bacteria then multiply and copy the gene.",
   },
   {
+    id: "g6531d585",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q22",
@@ -983,6 +1102,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The F factor can sit on a plasmid or in the chromosome. The F⁺ cell copies its plasmid and sends a single strand through the pilus; if the whole plasmid arrives, the F⁻ cell becomes F⁺.",
   },
   {
+    id: "gf8b025fb",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q22",
@@ -992,6 +1112,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The transferred DNA recombines with the recipient's chromosome, producing a recombinant bacterium with a new genetic variant.",
   },
   {
+    id: "g335b604d",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q22",
@@ -1001,6 +1122,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It attaches to the bacterium and injects its DNA. It either multiplies and bursts the cell, or integrates into the host chromosome as a prophage. Phages carry DNA between bacteria in transduction. Bacteria defend themselves by methylating their own DNA, so restriction enzymes cut only the foreign phage DNA.",
   },
   {
+    id: "gd6a8bf00",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q22",
@@ -1008,8 +1130,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "In generalised transduction, a virus moves DNA from one bacterium to another by mistake. What are the five steps?",
     answer: "Infection → host DNA fragmented → packaging error → burst → recombination.",
     explanation: "1. The phage injects its DNA into the donor.\n2. Phage proteins shut down the host and cut its chromosome into fragments.\n3. Most capsids get phage DNA, but occasionally one packs host DNA.\n4. The cell bursts and releases the phages.\n5. The phage with host DNA injects it into a new bacterium (no phage DNA, so no new phages), where it recombines into the chromosome.",
+    was: ["In generalised transduction, what is a phage that accidentally carries host DNA instead of phage DNA called? Name the five steps of the process."],
   },
   {
+    id: "g233d0ac1",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q22",
@@ -1019,6 +1143,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Generalised:** random host fragments are packaged by mistake.\n- **Specialised:** the phage DNA first integrates into the host chromosome as a prophage. When it later cuts itself out imprecisely, it takes the neighbouring host genes with it to the next bacterium.",
   },
   {
+    id: "gbdf6fa10",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q21",
@@ -1028,6 +1153,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The plasmid replicates independently of the genome and may carry an antibiotic-resistance gene as a selection marker. The host (usually E. coli) multiplies and copies the gene. Used in research, diagnostics and therapy (e.g. insulin production).",
   },
   {
+    id: "g54d1bc22",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q21",
@@ -1035,8 +1161,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which lab method makes millions of copies of a DNA sequence, and which heat-stable enzyme does it rely on?",
     answer: "PCR (polymerase chain reaction); Taq polymerase.",
     explanation: "Each cycle has three steps: heat to separate the strands (denaturation), cool so primers bind (annealing), then DNA synthesis (extension). Taq comes from bacteria that live in heat, so it survives the repeated high temperatures without being denatured.",
+    was: ["Which lab method makes millions of copies of a DNA sequence, and which heat-stable enzyme from a hot-spring bacterium does it rely on?"],
   },
   {
+    id: "gcefb0d87",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q23",
@@ -1046,6 +1174,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It can't reproduce on its own. It is made of a genome (DNA or RNA), a protein coat, and in some viruses an envelope. A virus is acellular: no plasma membrane, no organelles, no metabolism, and it replicates only inside living cells.",
   },
   {
+    id: "g015972cb",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q23",
@@ -1055,6 +1184,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "So a virus is much smaller than a bacterium, and a bacterium is about 10 times smaller than most of our cells.\n1 µm (micrometre) = 1,000 nm (nanometres).",
   },
   {
+    id: "gf671837b",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q23",
@@ -1064,6 +1194,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Capsid:** protects the genome and attaches the virus to the host cell.\n- **Envelope:** carries virus-encoded glycoproteins that bind host receptors and help the virus avoid the immune system. It fuses with the host membrane so the capsid and genome get in.",
   },
   {
+    id: "gb4caffd1",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q23",
@@ -1073,6 +1204,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "They are made by host ribosomes from viral mRNA during infection, then assemble around new viral genomes.",
   },
   {
+    id: "g996f4a43",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q23",
@@ -1082,6 +1214,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "1. **Attachment:** viral proteins bind specific host receptors, which sets the host range (e.g. HIV binds CD4 on T-helper cells).\n2. **Penetration:** entry by receptor-mediated endocytosis or membrane fusion.\n3. **Uncoating:** the capsid is removed and the genome released.\n4. **Replication:** host machinery copies the viral genome, free or after integrating into host DNA.\n5. **Protein synthesis:** viral mRNA is translated into viral proteins, e.g. capsomeres.\n6. **Assembly and release:** new particles (capsid + genome) form and leave the cell.",
   },
   {
+    id: "gaf1341c8",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q23",
@@ -1091,6 +1224,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Lysogenic:** the integrated viral DNA is called a provirus (in bacteria, a prophage). One day it is expressed, and the cell enters the lytic cycle.\n- **Budding:** e.g. HIV. The virus slowly uses up the cell membrane and eventually kills the cell.",
   },
   {
+    id: "g76ffed59",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q23",
@@ -1100,6 +1234,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Plus-strand:** the genome itself works as mRNA.\n- **Minus-strand:** the genome is complementary to mRNA, so it must be transcribed first.\nNeither type converts its RNA into DNA.",
   },
   {
+    id: "g740b2d77",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q23",
@@ -1109,6 +1244,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **DNA viruses:** mostly double-stranded. Human papillomavirus and adenovirus are DNA viruses too.\n- **RNA viruses:** include plus-strand, minus-strand and retroviruses.",
   },
   {
+    id: "g45326a19",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q23",
@@ -1118,6 +1254,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "1. **Reverse transcription:** reverse transcriptase, carried inside the virion (coded by the pol gene), copies the viral RNA into DNA.\n2. **Integration:** the viral DNA is inserted into the host genome and copied with it.\n3. **Expression:** host machinery makes viral proteins (e.g. capsids).\n4. **New genomes:** host RNA polymerase transcribes the provirus back into viral RNA, which is packed into new capsids, and the virions infect more cells.",
   },
   {
+    id: "gef0d6753",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q23",
@@ -1125,8 +1262,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which virus can cause cervical cancer, and how does it make cells divide without control?",
     answer: "HPV (human papillomavirus). Its proteins switch off tumour suppressors.",
     explanation: "Tumour suppressors normally brake the cell cycle. HPV removes that brake, so E2F (the transcription factor that starts S phase) stays active and the cell keeps dividing. HPV is a DNA virus.",
+    was: ["Which virus causes most cervical cancer, and which two of its proteins inactivate which two tumour suppressors?"],
   },
   {
+    id: "g751b10f6",
     topic: 4,
     topicTitle: "Prokaryotes and viruses",
     question: "Q23",
@@ -1136,6 +1275,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Gene therapy:** a correct gene is inserted into the virus, which carries it into host cells to replace a defective one. Adenoviruses can be engineered for specificity and fewer side effects.\n- **Oncolytic therapy:** they target, infect and kill cancer cells, and the new virions released attack the rest of the tumour.\nIn nature, adenoviruses are DNA viruses that cause common respiratory infections.",
   },
   {
+    id: "g526727b5",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q25",
@@ -1145,6 +1285,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Each sister chromatid's kinetochore is captured by microtubules from the opposite pole, so the two chromatids will later be pulled apart to different cells.",
   },
   {
+    id: "g83423e9a",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q25",
@@ -1152,8 +1293,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What is the imaginary plane at the cell's equator where the chromosomes line up called, and what does the cell check before it lets the chromatids separate?",
     answer: "The metaphase plate. The spindle-assembly checkpoint checks that every chromosome is attached to the spindle.",
     explanation: "The chromosomes line up during metaphase. Separation starts only when every chromosome is properly attached to both poles.",
+    was: ["What is the imaginary plane at the cell's equator where the chromosomes line up called, and which checkpoint acts while they sit there?"],
   },
   {
+    id: "g2973b7ed",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q25",
@@ -1163,6 +1306,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Sometimes cytokinesis fails as well, giving a binucleated cell. In early embryonic development it produces mosaicism: a mix of normal and abnormal cell lines. In meiosis, non-disjunction is linked to maternal age.",
   },
   {
+    id: "g41f69fc4",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q25",
@@ -1172,6 +1316,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Unlike non-disjunction, no daughter cell gets an extra copy; the chromatid simply ends up outside both nuclei and is lost.",
   },
   {
+    id: "g53cf5847",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q25",
@@ -1181,6 +1326,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The DNA is replicated again and again without mitosis, so the cell holds many sets of chromosomes. In the body this happens normally in megakaryocytes, the cells that make platelets.",
   },
   {
+    id: "g25f2b57a",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q25",
@@ -1190,6 +1336,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **(a):** mitosis goes ahead but the cleavage furrow never splits the cell.\n- **(b):** whole cells join together, so their nuclei share one cytoplasm. Greek syn \"together\" + kytos \"cell\".",
   },
   {
+    id: "g5e4e0266",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q26 / Q27",
@@ -1199,6 +1346,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The paired homologues form a bivalent (tetrad), held tightly aligned by the synaptonemal complex. Only when the homologues lie exactly side by side can non-sister chromatids exchange matching segments in pachytene.",
   },
   {
+    id: "g56608466",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q26 / Q27",
@@ -1206,8 +1354,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Sister chromatids are held together from S phase until they separate. What protein holds them, and which enzyme cuts it?",
     answer: "Cohesin holds them. Separase cuts it.",
     explanation: "- **Meiosis I:** cohesin along the chromosome arms is cut, so the homologues separate.\n- **Meiosis II:** cohesin at the centromeres is cut, so the sister chromatids separate.",
+    was: ["Which ring-shaped protein complex holds sister chromatids together from S phase until they separate, and how is its removal split between the two meiotic divisions?"],
   },
   {
+    id: "g98b723fd",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q27",
@@ -1215,8 +1365,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "One model says that recombination starts with a cut in just one strand of each DNA molecule. What is this model called, and what are its steps?",
     answer: "The Holliday model:",
     explanation: "1. The homologous DNA molecules align. One strand of each is cut (nicked) at the same place.\n2. Each cut strand invades the other molecule and pairs with it.\n3. The strands are joined, which makes a cross-shaped Holliday junction.\n4. The junction slides along the DNA (branch migration), so a longer stretch is mixed (heteroduplex = one strand from each molecule).\n5. The junction is cut apart (resolution). The result is recombinant or non-recombinant DNA, depending on the cut.",
+    was: ["In the model where recombination starts with a nick in one DNA strand, what are the steps from aligned DNA to the final products?"],
   },
   {
+    id: "gf1caba4d",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q27",
@@ -1224,8 +1376,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "During crossing-over, two homologous DNA molecules swap strands and form an X-shaped crossing. What is this crossing called, and what happens to it next?",
     answer: "The Holliday junction. It slides along the DNA (branch migration) and is then cut apart (resolution).",
     explanation: "Sliding lengthens the stretch of mixed (heteroduplex) DNA. The way the junction is cut decides whether the products are recombinant.",
+    was: ["What is the X-shaped, four-stranded crossing that forms when strands are exchanged between two homologous DNA molecules called, and who proposed the model built on it, and when?"],
   },
   {
+    id: "ge47fe847",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q27",
@@ -1235,6 +1389,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Horizontal cut** (through the strands that originally crossed): the flanking genes stay as they were (A with B, a with b); onlya short mixed (heteroduplex) stretch remains.\n- **Vertical cut** (through the other pair of strands): the flanking genes are swapped (A with b, a with B).",
   },
   {
+    id: "g5b28da4b",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q27",
@@ -1242,8 +1397,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "The other model says that recombination starts with a break through both strands of one DNA molecule. What are its main steps?",
     answer: "Double-strand break model:",
     explanation: "1. Both strands of one DNA molecule break.\n2. The 5′ ends are trimmed (resection), which leaves single-stranded 3′ ends.\n3. A 3′ end coated with RAD51 invades the matching DNA molecule and pairs with it.\n4. New DNA is made, using the unbroken molecule as the template.\n5. Two Holliday junctions form and are cut apart, with or without a crossover.\n\nRAD51 is the protein that helps the strand find and enter the matching sequence.",
+    was: ["In the model where recombination starts with both strands of one DNA molecule being cut, what are all the steps?"],
   },
   {
+    id: "g2ed3ad18",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q27",
@@ -1253,6 +1410,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "1. It is a major source of genetic variation: offspring differ from their parents, which drives evolution; a beneficial new combination can be favoured by natural selection.\n2. Recombination rates show how genes are linked, which is how genetic maps (in centimorgans) are built.\n3. The same machinery repairs DNA double-strand breaks (homologous recombination repair).\nCrossing-over is also more likely on larger chromosomes, and is affected by mutagens and by maternal age.",
   },
   {
+    id: "g2c79b11e",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q27",
@@ -1260,8 +1418,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Compare the Holliday model and the double-strand break model of recombination: how does each start, and how many Holliday junctions form?",
     answer: "",
     explanation: "| | Holliday model | Double-strand break model |\n|---|---|---|\n| Starts with | a nick in one strand of each molecule | a break through both strands of one molecule |\n| Holliday junctions | one | two |\n| Products | recombinant or non-recombinant, depending on the cut | recombinant or non-recombinant, depending on the cut |",
+    was: ["Compare the two recombination models by: how they start, how many four-stranded junctions form, whether new DNA is synthesised, and which one explains meiotic crossing-over today."],
   },
   {
+    id: "g3ac1f778",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q27",
@@ -1271,6 +1431,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Chemical:** deaminating agents (nitrous acid: C → U), base analogs (5-bromouracil), alkylating agents (EMS → O⁶-ethylguanine pairs with T).\n- **Physical:** ionizing radiation (X, γ rays → free radicals and strand breaks); UV light (pyrimidine dimers).\n- **Biological:** viruses that insert into the genome; bacteria that cause inflammation and DNA damage.\nThe Ames test shows whether a chemical is a mutagen.",
   },
   {
+    id: "g4968e957",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q27",
@@ -1280,6 +1441,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- Weeks 0–2: the embryo usually either dies or is not affected.\n- Weeks 9–38: decreasing sensitivity → growth and functional defects.\nGroups: **biological** (rubella, syphilis, toxoplasmosis, maternal diabetes), **chemical** (alcohol, warfarin, smoking, heavy metals), **physical** (ionizing radiation, hyperthermia, mechanical pressure). The effect depends on genotype, dose and timing.",
   },
   {
+    id: "gfb3d409f",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q28",
@@ -1289,6 +1451,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "1. **Spermatogonia** (2n, 46): stem cells dividing by mitosis.\n2. **Primary spermatocyte** (2n, 46): committed to meiosis.\n3. **Meiosis I** → 2 **secondary spermatocytes** (n, 23: 22+X or 22+Y).\n4. **Meiosis II** (sister chromatids separate) → 4 **spermatids** (n).\n5. **Spermiogenesis** (maturation, no division) → **spermatozoa**.\nOne primary spermatocyte gives 4 spermatids; both meiotic divisions are symmetric.",
   },
   {
+    id: "g3d9a08bf",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q28",
@@ -1296,8 +1459,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "In the testis, tight junctions between neighbouring Sertoli cells form a barrier. What is it called, and why is it needed?",
     answer: "The blood–testis barrier. It keeps immune cells away from the developing sperm.",
     explanation: "Sperm carry antigens that the immune system hasn't learned to accept as its own. Without the barrier, an autoimmune attack on them could follow.\nSertoli cells are the supporting cells of the seminiferous tubules.",
+    was: ["Into which two compartments do the junctions between Sertoli cells divide the seminiferous tubule, and which germ cells sit in each?"],
   },
   {
+    id: "g8887ac09",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q28",
@@ -1307,6 +1472,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "They arise in the epiblast (the outer layer of the early embryo). In the ovary they become oogonia, which multiply quickly by mitosis.",
   },
   {
+    id: "ga08725c0",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q28",
@@ -1316,6 +1482,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "They form from the 3rd fetal month, when oogonia enter meiosis I and stop in diplotene as primary oocytes. Each month several follicles start to mature, and usually one reaches ovulation.",
   },
   {
+    id: "g1bfed30c",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q28",
@@ -1325,6 +1492,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "After birth the ovaries are inactive except for atresia. Of all oocytes, only about 450 are ever ovulated (one per ~28-day cycle over 30–40 fertile years); all the others degenerate.",
   },
   {
+    id: "g1c6f80c5",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q28",
@@ -1332,8 +1500,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "How many germ cells does a female fetus have at the peak, and about how many oocytes are left at puberty?",
     answer: "About 7 million at the peak (around the 5th fetal month), and about 300,000 at puberty.",
     explanation: "The rest are lost through atresia (degeneration). Only about 450 will ever be ovulated.",
+    was: ["How many oocytes are there at the peak in fetal life, about how many at birth, and about how many are left at puberty?"],
   },
   {
+    id: "g3eede51e",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q28",
@@ -1343,6 +1513,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The secondary oocyte is ovulated arrested in metaphase II. When a sperm enters, meiosis II is completed → haploid ovum + 2nd polar body. Ovum + sperm nuclei = zygote (2n). One primary oocyte yields one ovum and two to three polar bodies (unequal divisions).",
   },
   {
+    id: "g6b7f91b5",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1352,6 +1523,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Apoptosis is highly regulated, unlike necrosis (uncontrolled death from injury). The cell is packed into apoptotic bodies and eaten by macrophages, so its contents never leak out and neighbouring cells are protected.",
   },
   {
+    id: "g5965be69",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1361,6 +1533,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The name means they use cysteine in their active site and cut proteins after aspartate. They are made as inactive zymogens (pro-caspases). Caspase-8 starts the extrinsic pathway, caspase-9 the intrinsic one; both activate caspase-3/7, which dismantle the cell's structural, nuclear and regulatory proteins.",
   },
   {
+    id: "gc0a15f7c",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1368,8 +1541,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What are the six visible changes, in order, that a cell goes through when it dies by apoptosis?",
     answer: "Shrinkage → pyknosis → karyorrhexis → blebbing → fragmentation → engulfment.",
     explanation: "1. **Shrinkage:** the cell contracts and rounds; caspases degrade the cytoskeleton.\n2. **Pyknosis:** the chromatin condenses into dense patches against the nuclear envelope.\n3. **Karyorrhexis:** the nuclear envelope breaks up and DNA is cut further.\n4. **Blebbing:** the membrane forms irregular buds.\n5. **Fragmentation:** DNA and organelles are cut; the cell breaks into apoptotic bodies.\n6. **Engulfment:** macrophages eat the apoptotic bodies, leaving no trace.",
+    was: ["List, in order, the six morphological stages a cell goes through during programmed cell death."],
   },
   {
+    id: "gb079a943",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1379,6 +1554,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Pro-apoptotic:** BAX, BAK (pore formers); PUMA, NOXA (activators).\n- **Anti-apoptotic:** BCL-2, BCL-xL.\nFate depends on the balance: BAX–BAX homodimers → death; BCL-2–BAX heterodimers → survival.",
   },
   {
+    id: "gdb264f22",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29 / Q30",
@@ -1388,6 +1564,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "They bind and hold back BAX and BAK, so the mitochondrial outer membrane stays intact. Survival factors (growth factors acting through PI3K → AKT) support this side. Overexpression blocks apoptosis, e.g. BCL-2 in follicular B-cell lymphoma, where a translocation places it next to a highly active gene.",
   },
   {
+    id: "g3e267ef2",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1397,6 +1574,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "p53 (\"guardian of the genome\") first induces p21 to pause the cell cycle for repair. If the damage can't be repaired, it induces BAX, PUMA and NOXA and represses BCL-2. PUMA and NOXA neutralise BCL-2/BCL-xL; BAX (moving from the cytosol) and BAK (already in the outer membrane) then form pores. p53 is mutated in about half of all tumours.",
   },
   {
+    id: "g8fa7227e",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1406,6 +1584,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "ATM detects double-strand breaks and activates p53 (and the repair machinery). Without survival signals (PDGF, FGF, IGF via PI3K → AKT), BAX/BAK are no longer held back.",
   },
   {
+    id: "gb16e03b8",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1415,6 +1594,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "They bind and block caspases (including caspase-9, -3 and -7). To proceed with apoptosis the cell must remove this brake: SMAC/DIABLO released from the mitochondria neutralises the IAPs.",
   },
   {
+    id: "g98591e3a",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1424,6 +1604,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "When the outer mitochondrial membrane becomes leaky, it moves into the cytosol, binds the IAPs (inhibitors of apoptosis proteins) and neutralises them, so caspases can be activated.",
   },
   {
+    id: "g6ddd47b2",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1431,8 +1612,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "During apoptosis the outer membrane of the mitochondria becomes leaky, and after this the cell can't be saved. What is this step called, and what causes it?",
     answer: "Mitochondrial outer membrane permeabilisation. BAX and BAK make pores in the membrane.",
     explanation: "BAX moves from the cytosol to the mitochondria and joins BAK, which is already in the outer membrane. Cytochrome c, SMAC/DIABLO and the apoptosis-inducing factor then escape into the cytosol.",
+    was: ["What is the irreversible step in which the mitochondrial outer membrane becomes leaky during programmed cell death called, and what causes it?"],
   },
   {
+    id: "g373f6c56",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1442,6 +1625,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It forms when BAX and BAK oligomerise in the outer membrane, making it leaky and letting cytochrome c and SMAC/DIABLO leave the mitochondria.",
   },
   {
+    id: "g0bf155ef",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1451,6 +1635,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "After it leaks out, it binds APAF-1 (apoptotic protease activating factor 1) in the cytosol and triggers assembly of the apoptosome.",
   },
   {
+    id: "gea517303",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1460,6 +1645,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Cytochrome c changes the shape of APAF-1; several units assemble and recruit pro-caspase-9, which becomes active caspase-9. Caspase-9 then cleaves and activates the effector caspases 3 and 7.",
   },
   {
+    id: "g7cd79426",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1469,6 +1655,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The receptors trimerise and their intracellular death domains gather FADD. In the DISC, pro-caspase-8 molecules come close and cut each other → active caspase-8 → caspase-3/7.",
   },
   {
+    id: "gbfe7af8b",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1476,8 +1663,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Besides Fas ligand, another signal molecule can start apoptosis from outside the cell through its own death receptor. What is it called, and which two proteins pass its signal on?",
     answer: "TNF-α (tumour necrosis factor alpha). TRADD and FADD pass the signal on.",
     explanation: "It binds the TNF receptor → TRADD → FADD → the death-inducing signalling complex → caspase-8 → caspase-3 → the cell dies.\nTRADD = TNF receptor-associated death domain protein; FADD = Fas-associated death domain protein.",
+    was: ["Which cytokine, mainly from macrophages, can trigger programmed cell death through its own death receptor? What does its name stand for, and which adaptors does it use?"],
   },
   {
+    id: "g85e91b41",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1487,6 +1676,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "1. AIF is stored in the mitochondrial intermembrane space (described especially in neurons).\n2. After damage it leaves the mitochondria for the cytoplasm.\n3. It enters the nucleus and fragments the DNA → death without caspase-3.",
   },
   {
+    id: "g70c1936d",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1496,6 +1686,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "1. Cell stress (DNA damage, reactive oxygen species)\n2. → p53\n3. → PUMA/NOXA\n4. → BAX/BAK switch on while BCL-2 is blocked\n5. → the outer mitochondrial membrane becomes leaky\n6. → cytochrome c and SMAC/DIABLO leave the mitochondria\n7. → apoptosome forms and activates caspase-9\n8. → caspase-3/7\n9. → cell dies.",
   },
   {
+    id: "gcfd06cc3",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q29",
@@ -1505,6 +1696,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "1. Fas ligand or TNF-α binds a death receptor\n2. → FADD is recruited\n3. → DISC forms\n4. → caspase-8\n5. → caspase-3/7\n6. → cell dies.\nCaspase-8 can also cut the protein BID. The cut piece activates BAX/BAK and amplifies the signal through the intrinsic pathway.",
   },
   {
+    id: "g084230b4",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q30",
@@ -1514,6 +1706,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "1. Mutations in genes that induce apoptosis (acting like tumour suppressors): TP53, BAX/BAK, the Fas and TNF receptor genes.\n2. Too much BCL-2 (or similar), through a mutation in its regulatory region, a translocation next to a highly expressed gene (follicular B-cell lymphoma), or gene amplification.\nSome viruses also block it on purpose, e.g. the viral caspase inhibitor P35.",
   },
   {
+    id: "gdd7a3545",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q30",
@@ -1523,6 +1716,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Cancer:** damaged cells survive and accumulate (p53 mutated in ~50% of cancers; BCL-2 in follicular lymphoma).\n- **Developmental defects:** tissues not shaped properly, e.g. interdigital cells remain → syndactyly.\n- **Autoimmunity:** self-reactive T and B cells escape deletion.\n- **Immunodeficiency:** infected cells are not eliminated and keep harming the body.",
   },
   {
+    id: "gdef57dfe",
     topic: 5,
     topicTitle: "Cell cycle, cell division and apoptosis",
     question: "Q30",
@@ -1532,6 +1726,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Atrophy:** tissue wasting.\n- **HIV:** drives T-helper cells into apoptosis, so the immune system fails.\n- **Huntington disease:** mutant huntingtin loses its protective role, so certain brain neurons die by apoptosis.",
   },
   {
+    id: "g86ed218c",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q31",
@@ -1541,6 +1736,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Continuous:** many genes add up (polygenic), often with the environment, giving a smooth range, e.g. height, skin colour.\n- **Discontinuous:** one or two major genes give distinct classes, e.g. blood group; even a single nucleotide change can give a distinct phenotype.",
   },
   {
+    id: "gd22bbe92",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q31",
@@ -1550,6 +1746,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The genotype sets the potential for traits; the phenotype is what is actually expressed, shaped also by the environment. Humans share ~99.9% of their DNA; the remaining 0.1% makes us individual.",
   },
   {
+    id: "g72021d2a",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q31",
@@ -1559,6 +1756,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It can be as short as a few nucleotides or as long as a whole chromosome. Alleles close together are usually passed on as one block over many generations. Crossing-over (recombination) rearranges haplotypes, and SNPs make the two homologues' haplotypes differ.",
   },
   {
+    id: "gb994e694",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q31",
@@ -1568,6 +1766,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Each of the 23 pairs orients independently, so maternal and paternal chromosomes are mixed in each gamete. Together with crossing-over and random fertilization it is a source of new allele combinations (not new alleles).",
   },
   {
+    id: "g18f8eb80",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q31",
@@ -1575,8 +1774,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which source of genetic variation comes from the fact that any sperm can fuse with any egg?",
     answer: "Random fertilization.",
     explanation: "Each gamete carries its own mix of alleles, so every fusion gives a new genotype. This variation is the raw material of natural selection.",
+    was: ["Which source of genetic variation comes from the fact that any sperm can fuse with any egg? How many combinations does it allow?"],
   },
   {
+    id: "ga49eaf90",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32 / Q34",
@@ -1586,6 +1787,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Spontaneous:** natural changes in DNA, without an outside agent: replication errors (tautomers, wobble), strand slippage, depurination, deamination, transposons.\n- **Induced:** caused by mutagens: chemical, physical (radiation) or biological (viruses, bacteria). A mutagen is any agent that significantly raises the mutation rate above the spontaneous rate.",
   },
   {
+    id: "g4452f005",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q33 / Q34",
@@ -1595,6 +1797,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Endogenous (inside the cell):** reactive oxygen species from the cell's own metabolism, replication errors, faulty recombination.\n- **Exogenous (outside):** radiation (ionizing, UV), chemicals (alkylating agents, base analogues, heavy metals), infections.",
   },
   {
+    id: "g60b3e615",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q33",
@@ -1604,6 +1807,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Directly:** e.g. ionizing radiation physically breaks both strands.\n- **Indirectly:** single-strand damage that repair fails to fix turns into a double-strand break.\nAlso chemicals, free radicals (ROS) and some infections. Results: deletions, duplications, translocations, inversions, ring chromosomes, micronuclei.",
   },
   {
+    id: "g8d79f810",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32",
@@ -1613,6 +1817,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Small-scale:** a few nucleotides: point mutations, insertions and deletions (indels), trinucleotide repeat expansions (e.g. CAG in Huntington disease).\n- **Large-scale:** chromosome structure: deletion, duplication, insertion, inversion, translocation (number changes are aneuploidy and polyploidy).",
   },
   {
+    id: "g812ee1ce",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32 / Q33",
@@ -1622,6 +1827,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Somatic:** in body cells that don't make gametes; passed by mitosis to a clone of daughter cells, affecting only the individual (e.g. cancer).\n- **Germline:** in cells that will become gametes; if that gamete is fertilized, the child carries the mutation in every cell and can pass it on.",
   },
   {
+    id: "g035a2725",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q33",
@@ -1631,6 +1837,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "The mutated cell is the progenitor of a clone. Earlier in development it has more divisions ahead, so more cells inherit the mutation.",
   },
   {
+    id: "g11805113",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q33",
@@ -1640,6 +1847,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Cells of a clone (identical cells derived asexually from one progenitor) stay close together, forming a patch. It is visible only if its phenotype contrasts with the surrounding wild-type tissue (e.g. a patch of different eye or coat colour).",
   },
   {
+    id: "gb8cddf79",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q33",
@@ -1649,6 +1857,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Whether a somatic mutation shows also depends on dominance (a recessive one is masked by the normal allele) and on whether the tissue divides.",
   },
   {
+    id: "g1d31448f",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q33",
@@ -1656,8 +1865,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Haemophilia in the European royal families came from a new mutation. In which cells did it probably arise, and why were only males ill?",
     answer: "In the germ cells of Queen Victoria or one of her parents. Haemophilia is X-linked recessive, and males have only one X.",
     explanation: "Females with one mutant X were carriers. A healthy parent can carry mutant gametes. The mutation shows only when such a gamete forms a zygote.",
+    was: ["Which classic inherited disorder in the European royal families shows a new mutation that arose in a parent's germ cells, and why did it affect only males?"],
   },
   {
+    id: "g1ac8a73e",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q34",
@@ -1667,6 +1878,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Imino form** of A (normally amino) pairs with C; imino C pairs with A.\n- **Enol form** of G (normally keto) pairs with T; enol T pairs with G.\nIf the base is in its rare form during replication, the wrong nucleotide is inserted opposite it.",
   },
   {
+    id: "ga16fc890",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q34",
@@ -1676,6 +1888,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- Round 1: T mispairs with G in the new strand.\n- Round 2: that G is the template and pairs with C.\n→ A permanent T·A → C·G transition. Repair can't detect it, because every pair now looks correct.",
   },
   {
+    id: "gfad7e63d",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q34",
@@ -1685,6 +1898,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- Loop in the **new** strand → extra repeats → **insertion**.\n- Loop in the **template** strand → repeats skipped → **deletion**.\nThis is how trinucleotide repeats expand (e.g. CAG in Huntington disease). Unequal crossing-over of misaligned homologues does the same at a larger scale.",
   },
   {
+    id: "gf757c22b",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q34",
@@ -1694,6 +1908,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Depurination:** a purine (A or G) is lost from the sugar, leaving an apurinic site; at replication polymerase usually puts A opposite the gap → mutation if it was a G.\n- **Deamination:** an amino group (NH₂) is lost: C → U (pairs with A), 5-methylcytosine → T. Both give C·G → T·A transitions.",
   },
   {
+    id: "gb6fc7c58",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q34",
@@ -1703,6 +1918,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What they are:** molecules so similar to a normal base that DNA polymerase incorporates them during replication.\n- **How they damage DNA:** they shift into their rare tautomeric form more often than normal bases, so they pair with the wrong partner. 5-bromouracil normally pairs with A, but in its rare form pairs with G.\n- **Result:** in the next replication the wrong base is copied → A·T ↔ G·C transitions.",
   },
   {
+    id: "g0949017d",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q34",
@@ -1712,6 +1928,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What they are:** reactive chemicals that donate alkyl groups (methyl −CH₃, ethyl −CH₂CH₃).\n- **How they damage DNA:** an alkyl group on a base changes the base's pairing surface. EMS ethylates guanine to O⁶-ethylguanine, which pairs with T instead of C. Some cause depurination; bifunctional ones (mustard gas) crosslink the strands and block replication.\n- **Result:** C·G → T·A transitions, gaps and breaks.",
   },
   {
+    id: "ga331b828",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q34",
@@ -1721,6 +1938,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What they are:** chemicals that remove the amino group (−NH₂) from bases that have one (C, A, G).\n- **How they damage DNA:** the base becomes a different base with new pairing: cytosine → uracil (pairs with A), adenine → hypoxanthine (pairs with C), guanine → xanthine (pairs with C).\n- **Result:** after replication, transitions (e.g. C·G → T·A).",
   },
   {
+    id: "g29e37a21",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q34",
@@ -1730,6 +1948,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What they are:** chemicals that add an −OH group to a base, specifically to the amino group of cytosine.\n- **How they damage DNA:** hydroxylamino-cytosine pairs with A instead of G.\n- **Result:** after replication, a C·G → T·A transition. It acts only in this one direction.",
   },
   {
+    id: "g64b589c2",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q34",
@@ -1739,6 +1958,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What they are:** planar molecules about the size of a base pair that insert (intercalate) between adjacent bases in the helix.\n- **How they damage DNA:** they stretch and distort the helix, so during replication DNA polymerase adds an extra nucleotide or skips one.\n- **Result:** insertions or deletions of one base → frameshift mutations.",
   },
   {
+    id: "g64b2257e",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q34",
@@ -1748,6 +1968,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What they are:** highly reactive oxygen molecules made by mitochondrial respiration, inflammation, radiation and smoking.\n- **How they damage DNA:** they oxidise bases. Guanine becomes 8-oxoguanine, which pairs with A. They also break the sugar-phosphate backbone.\n- **Result:** G·C → T·A transversions, single- and double-strand breaks.",
   },
   {
+    id: "g61a192d1",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q34",
@@ -1757,6 +1978,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "UV has less energy than ionizing radiation but is mutagenic with long exposure. The dimer distorts the helix and blocks replication. Faulty repair then puts in wrong bases, which can lead to skin cancer. Normally the dimers are removed by nucleotide excision repair.",
   },
   {
+    id: "ga4c127fa",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q34",
@@ -1766,6 +1988,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "1. *Salmonella typhimurium* strains that cannot make histidine (His⁻) and can't grow without it.\n2. Add rat liver extract (S9), because many chemicals become mutagenic only after liver metabolism.\n3. Add the chemical and plate on medium without histidine.\n4. Count colonies: a mutagen causes reverse mutations His⁻ → His⁺, giving many more colonies than the control.\nA positive result means mutagenic, so likely (not certainly) carcinogenic.",
   },
   {
+    id: "gd5b09136",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32",
@@ -1775,6 +1998,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Because of complementarity, at the next replication the partner base on the other strand changes too, so a whole base pair is substituted. By the effect on the protein it can be silent, missense or nonsense.",
   },
   {
+    id: "g3c1ab4ef",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32",
@@ -1784,6 +2008,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Transition:** purine ↔ purine (A ↔ G) or pyrimidine ↔ pyrimidine (C ↔ T). The more common type.\n- **Transversion:** purine ↔ pyrimidine (e.g. A ↔ T, G ↔ C).",
   },
   {
+    id: "g566d8767",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32",
@@ -1793,6 +2018,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "When the number of nucleotides is not a multiple of 3, they shift the reading frame. A multiple of 3 adds or removes whole amino acids but keeps the frame (e.g. the ΔF508 deletion in cystic fibrosis).",
   },
   {
+    id: "g94d26791",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32",
@@ -1802,6 +2028,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Every codon after the change is read differently, so the amino acids change and a premature stop codon usually appears → a truncated, non-functional protein (e.g. Tay-Sachs disease). Intercalating agents typically cause it.",
   },
   {
+    id: "g09ae4e30",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32",
@@ -1811,6 +2038,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Missense:** a different amino acid (e.g. sickle cell anaemia: glutamic acid → valine in β-globin).\n- **Nonsense:** a stop codon → premature termination, a shorter, usually non-functional protein.\n- **Silent:** the same amino acid thanks to the redundant genetic code.",
   },
   {
+    id: "g5f8b1183",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32",
@@ -1820,6 +2048,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "One normal allele usually still makes enough product (e.g. most enzyme deficiencies such as phenylketonuria).",
   },
   {
+    id: "gf8de3835",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32",
@@ -1829,6 +2058,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "One mutant allele is enough to cause the effect, e.g. activating mutations that turn proto-oncogenes into oncogenes, or the Philadelphia BCR-ABL1 fusion.",
   },
   {
+    id: "gb6be6aa7",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32",
@@ -1838,6 +2068,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It is typical of proteins that work as dimers or multimers: one faulty subunit spoils the whole complex, so the heterozygote has far less than half the normal function.",
   },
   {
+    id: "g2a8d753e",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32",
@@ -1847,6 +2078,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Recessive lethals kill only homozygotes and can be carried silently; dominant lethals kill heterozygotes and are not passed on (they arise new each time).",
   },
   {
+    id: "g99698fc9",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32",
@@ -1856,6 +2088,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Intragenic:** in the same gene, e.g. a deletion near an insertion restores the reading frame, or a second amino acid change compensates.\n- **Intergenic:** in another gene, e.g. a mutant tRNA that reads a premature stop codon as an amino acid, or a partner protein that adapts to the altered one.",
   },
   {
+    id: "g2c7b8747",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32 / Q31",
@@ -1865,6 +2098,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "Extra gene copies change gene dosage. Duplications are also a source of new genes in evolution (e.g. globin gene families).",
   },
   {
+    id: "g4271ce9e",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32",
@@ -1874,6 +2108,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It can disrupt a gene at the insertion site.",
   },
   {
+    id: "g1e755742",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q31 / Q34",
@@ -1883,6 +2118,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "It happens easily in regions with repeated sequences.",
   },
   {
+    id: "g55118922",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32",
@@ -1890,8 +2126,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which syndrome is caused by a deletion on the short arm of chromosome 5? How is it written, and what is its typical sign?",
     answer: "Cri du chat syndrome, 46,XX,5p− or 46,XY,5p−. Affected babies have a cat-like cry.",
     explanation: "- The cry comes from an underdeveloped larynx (voice box).\n- It is rare, about 1 in 50,000 births.\n- French cri du chat = \"cry of the cat\". 5p = the short arm of chromosome 5; the minus sign = a missing piece.",
+    was: ["Which syndrome is caused by a deletion on the short arm of chromosome 5? How is it written, and what are its main features?"],
   },
   {
+    id: "gf92ccf3d",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q32",
@@ -1901,6 +2139,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- It is the shortened chromosome 22 from a reciprocal translocation.\n- BCR-ABL1 codes a constantly active tyrosine kinase → uncontrolled proliferation of myeloid cells (a gain-of-function).",
   },
   {
+    id: "g5a85e1ac",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q35",
@@ -1910,6 +2149,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Malformation:** the organ forms wrongly from the start, because its own development goes wrong (e.g. cleft lip, a heart defect).\n- **Disruption:** development starts normally and is then broken by an outside factor (e.g. amniotic bands cutting off a finger).\n- **Deformation:** a normally formed part is pushed out of shape by mechanical force (e.g. clubfoot when there is too little amniotic fluid).\n- **Dysplasia:** the cells are organised abnormally inside a tissue, so the whole tissue is abnormal wherever it occurs (e.g. skeletal dysplasias).",
   },
   {
+    id: "g6979f155",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q35",
@@ -1919,6 +2159,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Anomaly:** any deviation from normal structure; a congenital anomaly is one present at birth.\n- **Syndrome:** several anomalies with one common cause (e.g. Down syndrome, caused by trisomy 21).\n- **Association:** anomalies that occur together more often than chance would explain, without one known cause (e.g. VACTERL: vertebral, anal, cardiac, tracheo-oesophageal, renal and limb defects).",
   },
   {
+    id: "g13c5cb8f",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q35",
@@ -1928,6 +2169,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Weeks 0–2:** the embryo either diesor is usually not affected.\n- **Weeks 3–8:** organs are forming (organogenesis), so sensitivity is greatest and major structural malformations result. Each organ has its own most sensitive window.\n- **Weeks 9–38:** sensitivity falls. The organs already exist, so the results are growth retardation, functional defects (especially of the brain) and minor anomalies.\nThe damage also depends on the dose, how long the exposure lasts, and the genotype of the embryo and the mother.",
   },
   {
+    id: "geab37a2a",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q35",
@@ -1937,6 +2179,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Biological:** viruses (rubella, herpes, HIV), bacteria (syphilis) and parasites (toxoplasmosis); the risk is highest with a first infection early in pregnancy.\n- **Chemical:** alcohol (fetal alcohol syndrome: small head, short eye openings, thin upper lip), warfarin (crosses the placenta and blocks vitamin K, causing nasal and brain defects), nicotine (narrows vessels, so the fetus gets too little oxygen), tetracyclines (discoloured teeth), solvents and heavy metals.\n- **Physical:** ionizing radiation (cell death, chromosome damage, small head, neural tube defects), high fever or heat (brain damage), and mechanical pressure (too little amniotic fluid deforms the limbs).\n- **Maternal disease:** diabetes (high glucose raises the risk of malformations; tight control from before conception helps) and maternal phenylketonuria (high phenylalanine damages the fetal brain).\nA teratogen (Greek *teras* = monster) causes developmental defects; a mutagen changes the DNA itself.",
   },
   {
+    id: "geb7f7dbd",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q37",
@@ -1944,8 +2187,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Some DNA damage is simply reversed, without cutting anything out. Name the two ways this happens and what each one fixes.",
     answer: "Photoreactivation (fixes pyrimidine dimers) and removal of a methyl group (fixes methylated guanine).",
     explanation: "- **Photoreactivation:** the enzyme photolyase uses light energy to split the pyrimidine dimers that UV light creates. Humans don't have this enzyme.\n- **Methyl group removal:** a methyltransferase takes the extra methyl group off guanine, so the normal base is back.",
+    was: ["Direct reversal: name its pathways and explain how each one works."],
   },
   {
+    id: "gddde1f69",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q37",
@@ -1953,8 +2198,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "When only one strand of the DNA is damaged, the other can serve as a template. Which three repair pathways use this, and what does each one fix?",
     answer: "Mismatch repair, base excision repair, nucleotide excision repair.",
     explanation: "- **Mismatch repair:** fixes wrong base pairs that DNA polymerase left behind during replication.\n- **Base excision repair:** fixes one small damaged base (e.g. a deaminated or oxidised one).\n- **Nucleotide excision repair:** fixes bulky damage that bends the double helix (e.g. UV pyrimidine dimers).\nIn all three, the faulty part is removed, DNA polymerase fills the gap and ligase seals it.",
+    was: ["Single-strand damage: name its repair pathways and explain how each one works."],
   },
   {
+    id: "ga91894db",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q37",
@@ -1962,8 +2209,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "When both strands of the DNA are broken, which two pathways can repair the break, and which one is more accurate?",
     answer: "Homologous recombination (accurate) and non-homologous end joining (less accurate).",
     explanation: "- **Homologous recombination:** copies the missing sequence from the sister chromatid, so it is error-free. It works only after replication, when a sister chromatid exists.\n- **Non-homologous end joining:** joins the two broken ends directly, without a template, so some nucleotides may be lost.",
+    was: ["Double-strand breaks: name their repair pathways and explain how each one works."],
   },
   {
+    id: "gd09f1555",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q37",
@@ -1971,8 +2220,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What do we call an enzyme that removes nucleotides from the end of a DNA strand, and one that cuts inside the strand?",
     answer: "Exonuclease (from the end); endonuclease (inside).",
     explanation: "Greek exo = \"outside\", endo = \"inside\".",
+    was: ["Exonuclease: what is it, and how does it differ from an endonuclease?"],
   },
   {
+    id: "g102ab34f",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q37",
@@ -1980,8 +2231,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What do we call a break in the backbone of only one of the two DNA strands?",
     answer: "A nick (single-strand break).",
     explanation: "DNA ligase can seal it.",
+    was: ["Nick: what is it?"],
   },
   {
+    id: "g4ff81ff2",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q37",
@@ -1989,8 +2242,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What do we call a spot in the DNA where the base is missing but the sugar is still in the backbone?",
     answer: "An AP site (apurinic/apyrimidinic site).",
     explanation: "Apurinic = without a purine (A or G). Apyrimidinic = without a pyrimidine (C or T).\nIt forms during base excision repair, after the damaged base is removed. It can also form by itself, through depurination.",
+    was: ["AP site: what is it, and what do the letters stand for?"],
   },
   {
+    id: "g294c639d",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q37",
@@ -1998,8 +2253,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "DNA polymerase has just added a wrong nucleotide. How does it correct its own mistake during replication, and what is this called?",
     answer: "Proofreading:",
     explanation: "1. DNA polymerase notices the wrong nucleotide.\n2. It goes back and removes it with its own 3′→5′ exonuclease activity.\n3. It adds the correct nucleotide and carries on.",
+    was: ["Proofreading: give the steps and the enzyme for each."],
   },
   {
+    id: "g3bd510b1",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q37",
@@ -2007,8 +2264,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "A wrong base pair was missed by proofreading and is still there after replication. Which repair pathway fixes it, and what are its steps?",
     answer: "Mismatch repair:",
     explanation: "1. Repair proteins find the wrong pair and recognise which strand is new.\n2. An exonuclease removes the wrong nucleotide from the new strand.\n3. DNA polymerase puts in the correct nucleotides.\n4. Ligase seals the strand.\n\nIn bacteria, the old strand is recognised because it carries methyl groups.",
+    was: ["Mismatch repair: give the steps and the enzyme for each."],
   },
   {
+    id: "g4519230f",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q37",
@@ -2016,8 +2275,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "One base in the DNA is chemically damaged, for example cytosine has become uracil. Which repair pathway fixes it, and what are its steps?",
     answer: "Base excision repair:",
     explanation: "1. DNA glycosylase removes the damaged base, which leaves an AP site (a spot without a base).\n2. AP endonuclease cuts the backbone at that spot.\n3. DNA polymerase puts in the correct nucleotide.\n4. Ligase seals the strand.",
+    was: ["Base excision repair: which damage does it fix? Give the steps and the enzyme for each."],
   },
   {
+    id: "gb097d376",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q37",
@@ -2025,8 +2286,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "UV light has joined two pyrimidines, and this bulky damage bends the double helix. Which repair pathway fixes it in humans, and what are its steps?",
     answer: "Nucleotide excision repair:",
     explanation: "1. The bend in the helix is recognised.\n2. The two strands are separated around the damage.\n3. The damaged strand is cut on both sides of the damage, and the piece is removed.\n4. DNA polymerase fills the gap and ligase seals it.\n\nXeroderma pigmentosum is the disease in which this pathway doesn't work.",
+    was: ["Nucleotide excision repair: give the steps and the enzyme for each (human version)."],
   },
   {
+    id: "g02b2e837",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q37",
@@ -2034,8 +2297,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Both DNA strands are broken, and there is no sister chromatid to copy from. Which repair pathway joins the ends, and what are its steps?",
     answer: "Non-homologous end joining:",
     explanation: "1. The Ku protein forms a ring around each broken end and brings the ends together.\n2. Damaged nucleotides at the ends are trimmed.\n3. DNA ligase joins the ends.\n\nIt uses no template, so some nucleotides may be lost.",
+    was: ["Non-homologous end joining (NHEJ): give the steps and the enzyme for each."],
   },
   {
+    id: "g4d86bbdb",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q37",
@@ -2043,8 +2308,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Both DNA strands are broken after replication, so a sister chromatid is available. Which accurate repair pathway is used, and what are its steps?",
     answer: "Homologous recombination:",
     explanation: "1. ATM recognises the break and activates BRCA1.\n2. The 5′ ends are trimmed, which leaves single-stranded 3′ ends.\n3. A 3′ end coated with RAD51 enters the sister chromatid and finds the matching sequence.\n4. DNA polymerase copies the missing sequence from the sister chromatid.\n\n- **ATM:** the enzyme that senses double-strand breaks (ataxia telangiectasia mutated).\n- **BRCA1 and BRCA2:** repair proteins (breast cancer genes 1 and 2). BRCA2 loads RAD51 onto the strand.\n- It is error-free, because it copies an intact sequence.",
+    was: ["Homologous recombination repair: give the steps and the enzyme for each."],
   },
   {
+    id: "g7e893d33",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q36",
@@ -2052,8 +2319,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What are the three main ways a cell reacts when its DNA is damaged?",
     answer: "It stops the cell cycle, repairs the DNA, or dies by apoptosis.",
     explanation: "- **Checkpoints:** the cell cycle stops, so there is time to repair the DNA before it is copied or divided.\n- **DNA repair:** the pathway that fits the damage fixes it.\n- **Apoptosis:** if the damage can't be repaired, the cell dies, so the mutation isn't passed on.\np53 controls this choice: it stops the cycle through p21, or triggers apoptosis.",
+    was: ["What are the four ways a cell responds to DNA damage?"],
   },
   {
+    id: "gacec063e",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q36",
@@ -2061,8 +2330,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which DNA repair pathway needs the genes MSH2, MSH6 and MLH1, and which inherited disease appears when one of them is mutated?",
     answer: "Mismatch repair. The disease is Lynch syndrome (hereditary non-polyposis colorectal cancer).",
     explanation: "Without mismatch repair, replication errors pile up, mostly in short repeated sequences (microsatellite instability). This raises the risk of colorectal cancer.\nMSH = MutS homologue, MLH = MutL homologue: human versions of bacterial repair proteins.",
+    was: ["MSH2, MSH6, MLH1: which pathway, which inherited disease, and what happens when they fail?"],
   },
   {
+    id: "gb6c01d78",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q36",
@@ -2070,8 +2341,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What does the ATM protein do when DNA is damaged, and which inherited disease appears when the ATM gene is mutated?",
     answer: "ATM senses double-strand breaks and starts the repair. The disease is ataxia telangiectasia.",
     explanation: "Double-strand breaks are not dealt with properly, so the genome becomes unstable and cancer risk rises.\nATM = ataxia telangiectasia mutated.",
+    was: ["ATM: which pathway, which inherited disease, and what happens when it fails?"],
   },
   {
+    id: "gf7025c58",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q36",
@@ -2079,8 +2352,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which DNA repair pathway needs BRCA1 and BRCA2, and which cancers become more likely when they are mutated?",
     answer: "Homologous recombination. Breast and ovarian cancer become more likely.",
     explanation: "Without them, double-strand breaks aren't repaired accurately. The risk of prostate and pancreatic cancer rises too.\nBRCA = breast cancer gene.",
+    was: ["BRCA1, BRCA2: which pathway, which inherited disease, and what happens when they fail?"],
   },
   {
+    id: "g4fa07553",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q36",
@@ -2088,8 +2363,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "In which inherited disease does nucleotide excision repair fail, and what happens to the patient?",
     answer: "Xeroderma pigmentosum. UV damage isn't repaired, so patients are very sensitive to sunlight and get skin cancer.",
     explanation: "Greek xeros = \"dry\", derma = \"skin\"; pigmentosum = \"pigmented\".",
+    was: ["XP genes: which pathway, which inherited disease, and what happens when they fail?"],
   },
   {
+    id: "gbda297e9",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q36",
@@ -2097,8 +2374,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which inherited syndrome comes from a mutation in TP53, the gene of the \"guardian of the genome\", and what happens to the patient?",
     answer: "Li-Fraumeni syndrome. Patients get many kinds of tumour at a young age.",
     explanation: "Normally p53 stops the cell cycle after DNA damage, or triggers apoptosis. Without it, damaged cells keep dividing.\nTypical tumours: sarcomas, breast cancer, adrenal carcinoma.",
+    was: ["TP53: which role, which inherited disease, and what happens when it fails?"],
   },
   {
+    id: "g4bf8d3c2",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q38",
@@ -2106,8 +2385,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What do we call a gene whose mutation makes other genes mutate more often? Give an example.",
     answer: "A mutator gene, for example a DNA repair gene such as MSH2.",
     explanation: "When a repair gene fails, errors stay in the DNA. Mutations then collect in other genes too, including oncogenes and tumour suppressors.",
+    was: ["Mutator gene: what is it? Give an example."],
   },
   {
+    id: "g57d2dd6c",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q38",
@@ -2115,8 +2396,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Some tumour suppressor genes control cell division directly, others protect the DNA from mutations. What are these two groups called? Give an example of each.",
     answer: "Gatekeepers (control division, e.g. RB1, APC) and caretakers (protect the DNA, e.g. BRCA1, MSH2).",
     explanation: "- **Gatekeepers:** when they are lost, the cell divides without control.\n- **Caretakers:** when they are lost, mutations pile up, so cancer follows indirectly.\nRB1 = retinoblastoma gene 1; APC = adenomatous polyposis coli.",
+    was: ["Gatekeepers vs. caretakers: what is the difference? Give examples of each."],
   },
   {
+    id: "g15758348",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q38",
@@ -2124,8 +2407,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "One copy of a gene is lost, and the one normal copy left can't make enough product. What is this called?",
     answer: "Haploinsufficiency.",
     explanation: "So losing just one copy is enough to cause disease. Greek haploos = \"single\".",
+    was: ["Haploinsufficiency: what is it?"],
   },
   {
+    id: "g5573f410",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q38",
@@ -2133,8 +2418,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "In Lynch syndrome, which genes are mutated, what goes wrong in the cell, and what is the result?",
     answer: "",
     explanation: "- **Mutated genes:** MSH2, MSH6, MLH1 (mismatch repair)\n- **What fails:** replication errors aren't corrected\n- **Result:** microsatellite instability and colorectal cancer at a young age",
+    was: ["Lynch syndrome: which gene is mutated, what fails in the cell, and what is the result?"],
   },
   {
+    id: "ga4f8dec9",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q38",
@@ -2142,8 +2429,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "In ataxia telangiectasia, which gene is mutated, what goes wrong in the cell, and what is the result?",
     answer: "",
     explanation: "- **Mutated gene:** ATM\n- **What goes wrong:** the cell doesn't sense double-strand breaks properly\n- **Result:** an unstable genome, faster ageing and a higher cancer risk",
+    was: ["Ataxia-telangiectasia: which gene is mutated, what fails in the cell, and what is the result?"],
   },
   {
+    id: "g7d463fcd",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q38",
@@ -2151,8 +2440,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "The spindle checkpoint fails, so the cell enters anaphase before all chromosomes are attached to the spindle. What is the result for the daughter cells?",
     answer: "Aneuploidy: the daughter cells get too many or too few chromosomes.",
     explanation: "This makes the genome unstable and can lead to tumours.",
+    was: ["Spindle checkpoint defect: which gene is mutated, what fails in the cell, and what is the result?"],
   },
   {
+    id: "g3506310d",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q38",
@@ -2160,8 +2451,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "B and T cells cut and rejoin their own DNA on purpose to make many different receptors. What is this process called, and how does it work?",
     answer: "V(D)J recombination:",
     explanation: "1. The enzymes RAG1 and RAG2 cut the DNA next to the V, D and J gene segments.\n2. One segment of each kind is chosen at random.\n3. Non-homologous end joining joins the chosen segments.\n\n- V = variable, D = diversity, J = joining. RAG = recombination-activating gene.\n- Nucleotides are also added or lost where the segments are joined, which gives even more variety.\n- **Class switching** (B cells only) is another cut: it changes the antibody class, for example from IgM to IgG.",
+    was: ["V(D)J recombination: give the steps."],
   },
   {
+    id: "gea0ccbc7",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q39",
@@ -2169,8 +2462,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What do we call disorders caused by a mutation in one gene, what are their inheritance types, and what are three examples?",
     answer: "Single-gene (monogenic) disorders.",
     explanation: "- **Types:** autosomal dominant, autosomal recessive, X-linked dominant, X-linked recessive\n- **Cystic fibrosis (autosomal recessive):** a faulty CFTR chloride channel makes mucus thick and sticky in the lungs and pancreas\n- **Huntington disease (autosomal dominant):** an expanded CAG repeat in the HTT gene slowly destroys brain neurons, causing movement problems and dementia in adulthood\n- **Duchenne muscular dystrophy (X-linked recessive):** loss of the protein dystrophin makes muscle fibres break down, mostly in boys\nCFTR = cystic fibrosis transmembrane conductance regulator; HTT = huntingtin.",
+    was: ["Single-gene (Mendelian) disorders: what are they, what are their types, and give examples."],
   },
   {
+    id: "g16ebf0dd",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q39",
@@ -2178,8 +2473,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What do we call disorders caused by a wrong number or structure of chromosomes, and what are examples?",
     answer: "Chromosomal disorders.",
     explanation: "- **Types:** numerical (aneuploidy, polyploidy) and structural (deletion, duplication, inversion, translocation)\n- **Down syndrome (trisomy 21):** an extra chromosome 21 causes intellectual disability, typical facial features and heart defects\n- **Turner syndrome (45,X):** a girl has only one X chromosome, so she is short and her ovaries don't develop\n- **Klinefelter syndrome (47,XXY):** a boy has an extra X, so he has small testes, is infertile and is often tall\n- **Cri du chat syndrome:** a deletion on the short arm of chromosome 5 causes a cat-like cry in babies and intellectual disability",
+    was: ["Chromosomal disorders: what are they, what are their types, and give examples."],
   },
   {
+    id: "g0fb10486",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q39",
@@ -2187,8 +2484,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What do we call disorders caused by many genes together with the environment, and what are examples?",
     answer: "Multifactorial disorders. They run in families, but don't follow Mendel's ratios.",
     explanation: "- **Types:** congenital malformations present at birth, and common adult diseases\n- **Cleft lip and palate:** the face and palate don't fuse completely during embryo development\n- **Neural tube defects (for example, spina bifida):** the neural tube doesn't close properly, and low folic acid raises the risk\n- **Type 2 diabetes:** many risk genes plus obesity and inactivity lead to insulin resistance\n- **Coronary heart disease:** genes plus diet, smoking and blood pressure narrow the heart's arteries",
+    was: ["Multifactorial disorders: what are they, what are their types, and give examples."],
   },
   {
+    id: "gf9352245",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q39",
@@ -2196,8 +2495,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What do we call a mutation outside the coding part of a gene that changes how much protein is made, but not the protein itself? Give an example.",
     answer: "A regulatory mutation, for example a promoter mutation in β-thalassaemia.",
     explanation: "The promoter of the β-globin gene works poorly, so too little normal β-globin is made and the patient becomes anaemic.",
+    was: ["Regulatory mutation: what is it? Give an example."],
   },
   {
+    id: "g1015a5dc",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q39",
@@ -2205,8 +2506,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What do we call a mutation inside the coding part of a gene that changes the protein itself? Give an example.",
     answer: "A coding (structural) mutation, for example the one in sickle cell anaemia.",
     explanation: "One base change puts valine in place of glutamic acid at position 6 of β-globin, so the haemoglobin is abnormal.",
+    was: ["Coding mutation: what is it? Give an example."],
   },
   {
+    id: "g11778770",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q39",
@@ -2214,8 +2517,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "A mutation can change what a protein does in three ways: less work, too much work, or something completely new. Name the three and give an example of each.",
     answer: "Loss of function, gain of function, novel property.",
     explanation: "- **Loss of function:** too little or no working protein (e.g. thalassaemia, retinoblastoma).\n- **Gain of function:** too much product or activity (e.g. an extra chromosome 21 in Down syndrome).\n- **Novel property:** the protein does something new and harmful (e.g. sickle haemoglobin sticks together into fibres).",
+    was: ["Loss of function vs. gain of function vs. novel property: what is the difference? Give an example of each."],
   },
   {
+    id: "g2de064b0",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q39",
@@ -2223,8 +2528,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which two diseases are caused by a missing or faulty enzyme, and what builds up in each?",
     answer: "Phenylketonuria (phenylalanine builds up) and Tay-Sachs disease (a lipid builds up in neurons).",
     explanation: "- **Phenylketonuria:** phenylalanine hydroxylase doesn't work, so phenylalanine isn't turned into tyrosine and damages the brain. Treatment: a diet low in phenylalanine.\n- **Tay-Sachs disease:** hexosaminidase A is missing, so a lipid called GM2 ganglioside collects in the neurons and destroys them.",
+    was: ["Enzyme defects: give examples and explain what goes wrong in each."],
   },
   {
+    id: "gca06a1cb",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q39",
@@ -2232,8 +2539,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Name two diseases caused by a faulty receptor. Which receptor is affected in each, and what goes wrong?",
     answer: "Familial hypercholesterolaemia (LDL receptor) and androgen insensitivity syndrome (androgen receptor).",
     explanation: "- **Familial hypercholesterolaemia:** LDL cholesterol isn't taken out of the blood, so its level is very high. Plaques block the arteries, which leads to early heart disease.\n- **Androgen insensitivity syndrome:** the body doesn't respond to testosterone, so a person with XY chromosomes develops a female outward appearance.\nLDL = low-density lipoprotein, the particle that carries cholesterol in the blood.",
+    was: ["Receptor defects: give examples and explain what goes wrong in each."],
   },
   {
+    id: "g44dc3c53",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q39",
@@ -2241,8 +2550,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which two diseases are caused by faulty haemoglobin, so that oxygen transport suffers, and what goes wrong in each?",
     answer: "Sickle cell anaemia (abnormal haemoglobin) and thalassaemia (too little globin).",
     explanation: "- **Sickle cell anaemia:** the abnormal haemoglobin forms fibres when it releases oxygen, so red cells bend into a sickle shape and block small vessels.\n- **Thalassaemia:** too little of one globin chain is made, so there is too little haemoglobin and the patient has anaemia. Greek thalassa = \"sea\" (the Mediterranean).",
+    was: ["Oxygen transport defects: give examples and explain what goes wrong in each."],
   },
   {
+    id: "g456c3d00",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q39",
@@ -2250,8 +2561,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which disease is caused by a faulty chloride channel, and what goes wrong?",
     answer: "Cystic fibrosis. The CFTR channel doesn't work, so mucus becomes thick and sticky.",
     explanation: "The thick mucus blocks the lungs and pancreas. The most common mutation is ΔF508, which deletes one amino acid, phenylalanine.\nCFTR = cystic fibrosis transmembrane conductance regulator.",
+    was: ["Channel defects: give examples and explain what goes wrong in each."],
   },
   {
+    id: "g7d1d768d",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q39",
@@ -2259,8 +2572,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Name two inherited diseases caused by faulty DNA repair. Which repair pathway fails in each, and which cancer follows?",
     answer: "Xeroderma pigmentosum (nucleotide excision repair → skin cancer) and Lynch syndrome (mismatch repair → colorectal cancer).",
     explanation: "- **Xeroderma pigmentosum:** UV damage stays in the skin.\n- **Lynch syndrome:** replication errors stay in the DNA.",
+    was: ["DNA repair defects: give examples and explain what goes wrong in each."],
   },
   {
+    id: "gf3e8e276",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q39",
@@ -2268,8 +2583,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Name two diseases caused by faulty growth signalling inside cells. Which protein is affected in each, and what goes wrong?",
     answer: "Achondroplasia (receptor FGFR3 is overactive) and neurofibromatosis type 1 (protein NF1 is lost).",
     explanation: "- **Achondroplasia:** the overactive receptor slows bone growth, which causes short limbs. FGFR3 = fibroblast growth factor receptor 3.\n- **Neurofibromatosis type 1:** NF1 normally switches off RAS, a protein that passes on \"grow\" signals. Without NF1 the signal stays on, and usually benign nerve tumours form.",
+    was: ["Signalling defects: give examples and explain what goes wrong in each."],
   },
   {
+    id: "g2ef4abaf",
     topic: 6,
     topicTitle: "Mutations, mutagens and DNA repair",
     question: "Q39",
@@ -2277,8 +2594,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Name two diseases caused by faulty control of the cell cycle. Which protein is lost in each, and what goes wrong?",
     answer: "Retinoblastoma (the RB protein is lost) and Li-Fraumeni syndrome (p53 is lost).",
     explanation: "- **Retinoblastoma:** without RB, the transcription factor E2F is free all the time. Cells of the retina keep entering S phase and form an eye tumour in children.\n- **Li-Fraumeni syndrome:** without p53, damaged cells aren't stopped or removed, so many tumours appear at a young age.",
+    was: ["Cell cycle defects: give examples and explain what goes wrong in each."],
   },
   {
+    id: "g6d76b4a5",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q40",
@@ -2288,6 +2607,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- The plant is homozygous (it has two identical alleles) for the trait, so it can pass on only one version.\n- Mendel started with these lines, for example always-purple and always-white peas. That way he knew exactly what he was crossing.",
   },
   {
+    id: "ge25df181",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q40",
@@ -2297,6 +2617,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- Pollination is the transfer of pollen from the stamen (male organ) to the carpel (female organ that holds the egg).\n- **Self-pollination:** pollen lands on the same plant. Mendel used it to keep pure lines and to get the F2 (second filial generation, the \"grandchildren\") from the F1 (first filial generation).\n- **Cross-pollination:** pollen is carried to another plant. Mendel used it to cross two different lines.",
   },
   {
+    id: "g9b82bed1",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q41",
@@ -2306,6 +2627,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- The recessive parent can give only **a**, so the offspring show directly which gametes the unknown parent made.\n- All offspring dominant → the unknown parent is homozygous dominant (AA).\n- Half dominant, half recessive (1:1) → the unknown parent is heterozygous (Aa).",
   },
   {
+    id: "g04ca9ab4",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q40",
@@ -2313,8 +2635,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What are Mendel's three laws of inheritance, and what does each one say?",
     answer: "Law of segregation · Law of dominance · Law of independent assortment.",
     explanation: "- **Law of segregation:** the two alleles of a gene separate into different gametes, so each gamete carries only one.\n- **Law of dominance:** in a heterozygote, the dominant allele hides the effect of the recessive one.\n- **Law of independent assortment:** alleles of different genes go into gametes independently of each other.",
+    was: ["Mendelian laws"],
   },
   {
+    id: "g8a6c0e01",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q40",
@@ -2322,8 +2646,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Red and white snapdragons are crossed, and all the offspring are pink. What is this type of dominance called?",
     answer: "Incomplete dominance: the heterozygote looks in between the two parents.",
     explanation: "- Crossing two pink plants gives 1 red : 2 pink : 1 white, so the alleles themselves were never mixed.",
+    was: ["Incomplete dominance"],
   },
   {
+    id: "g75909025",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q40",
@@ -2331,8 +2657,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "In a person with blood type AB, both the A and the B antigen appear on the red blood cells. What is this type of dominance called?",
     answer: "Codominance: both alleles are fully expressed side by side in the heterozygote.",
     explanation: "- An antigen is a surface molecule that the immune system can recognise.\n- There is no blending. Both products are there, complete.\n- Latin co- = \"together\".",
+    was: ["Codominance"],
   },
   {
+    id: "g823fcd82",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q42",
@@ -2342,6 +2670,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "| | Allelic interaction | Non-allelic interaction |\n|---|---|---|\n| Between | alleles of the same gene | different genes |\n| Examples | dominance, incomplete dominance, codominance | epistasis (one gene masks another), complementary genes (both genes are needed) |",
   },
   {
+    id: "g291aad07",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q42",
@@ -2351,6 +2680,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- The two genes are non-allelic: they sit at different loci (positions).\n- Don't mix it up with dominance, where one allele hides another allele of the **same** gene.\n- Greek epi \"upon\" + stasis \"standing\"; hypo = \"under\".",
   },
   {
+    id: "g3f6cca9f",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q40",
@@ -2360,6 +2690,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- Fibrillin-1 is a protein that builds elastic fibres in connective tissue.\n- Connective tissue is in many organs, so one fault shows up in many places.\n- Greek pleiōn \"more\" + tropos \"way\".",
   },
   {
+    id: "g70fb37da",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q42",
@@ -2369,6 +2700,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- One trait is controlled by many genes, and each adds a small effect.\n- The result is a continuous range, not separate classes.\n- If the environment also plays a part, as with height, the trait is called multifactorial.\n- Greek poly = \"many\".",
   },
   {
+    id: "gfa52124a",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q42",
@@ -2376,8 +2708,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "A sweet pea flower is purple only if both of two genes have at least one dominant allele. What are such genes called, and what is the F2 ratio?",
     answer: "Complementary genes, F2 ratio 9:7 (from AaBb × AaBb).",
     explanation: "- The trait appears only when **both** genes have at least one dominant allele (A_B_). If either gene is homozygous recessive, the trait is missing.\n- Example: flower colour in sweet pea, 9 purple : 7 white. The two genes make two steps of the same pigment pathway, so losing either step gives white.\n- Normal ratio with no interaction: 9:3:3:1.\n- Latin complere = \"to fill up\".",
+    was: ["Complementary genes"],
   },
   {
+    id: "geb61a8ea",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q42",
@@ -2385,8 +2719,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "In Labrador dogs, a homozygous recessive pair (ee) hides the colour set by another gene. What is this interaction called, and what is the F2 ratio?",
     answer: "Recessive epistasis, F2 ratio 9:3:4 (from a dihybrid cross).",
     explanation: "- A homozygous recessive pair at one gene masks the other gene.\n- Example: Labrador coat colour, 9 black : 3 brown : 4 yellow.\n- Gene B sets the pigment: B_ black, bb brown. Gene E puts the pigment into the hair. In **ee** dogs it isn't deposited, so they are yellow whatever the black/brown gene says.\n- Normal ratio with no interaction: 9:3:3:1.",
+    was: ["Recessive epistasis"],
   },
   {
+    id: "ga38e1e9e",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q42",
@@ -2394,8 +2730,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "In summer squash, one dominant allele (W) makes the fruit white and hides the colour set by another gene. What is this interaction called, and what is the F2 ratio?",
     answer: "Dominant epistasis, F2 ratio 12:3:1 (from a dihybrid cross).",
     explanation: "- One dominant allele at one gene is enough to mask the other gene.\n- Example: summer squash fruit colour, 12 white : 3 yellow : 1 green.\n- A dominant **W** makes the fruit white. Only in **ww** does the other gene show: Y_ yellow, yy green.\n- Normal ratio with no interaction: 9:3:3:1.",
+    was: ["Dominant epistasis"],
   },
   {
+    id: "g2a1016c7",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q42",
@@ -2403,8 +2741,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "A dominant allele has no visible trait of its own, but it stops another gene from making colour. What is this gene called, and what is the F2 ratio?",
     answer: "An inhibitory gene (dominant suppression), F2 ratio 13:3 (from a dihybrid cross).",
     explanation: "- A dominant allele at one gene (the inhibitor, **I**) blocks the other gene from showing its effect. The inhibitor has no visible trait of its own.\n- Example: feather colour in chickens, 13 white : 3 coloured.\n- Gene C is needed for colour, and I blocks it. Only **C_ ii** birds are coloured: they have the colour gene and no inhibitor.\n- Normal ratio with no interaction: 9:3:3:1.\n- Latin inhibere = \"to hold back\".",
+    was: ["Dominant suppression (inhibitory) epistasis"],
   },
   {
+    id: "g86ee3847",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q42",
@@ -2412,8 +2752,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Two genes do the same job, so one dominant allele at either of them is enough for the trait. What are they called, and what is the F2 ratio?",
     answer: "Duplicate genes, F2 ratio 15:1 (from a dihybrid cross).",
     explanation: "- Two genes do the same job. A dominant allele at **either** gene produces the trait, so only the double homozygous recessive (aabb) looks different.\n- Example: seed-capsule shape in shepherd's purse (a small weed), 15 triangular : 1 oval.\n- Normal ratio with no interaction: 9:3:3:1.",
+    was: ["Duplicate genes"],
   },
   {
+    id: "gf46d6b29",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q42",
@@ -2421,8 +2763,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "The effects of two genes add up: a dominant allele at one gene gives a middle phenotype, at both genes a stronger one. What are such genes called, and what is the F2 ratio?",
     answer: "Polymeric (additive) genes, F2 ratio 9:6:1 (from a dihybrid cross).",
     explanation: "- The effects of the two genes add up. A dominant allele at only one gene gives a middle phenotype. At both genes it gives a stronger one.\n- What counts is how many **genes** have a dominant allele: AA and Aa have the same effect.\n- Example: summer squash fruit shape, 9 disc (A_B_) : 6 spherical (A_bb or aaB_) : 1 elongated (aabb).\n- Normal ratio with no interaction: 9:3:3:1.\n- Greek poly \"many\" + meros \"part\".",
+    was: ["Additive (polymeric) genes"],
   },
   {
+    id: "g1610e354",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q43",
@@ -2430,8 +2774,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Two genes lie close together on the same chromosome. How are they inherited, what is this called, and who showed it?",
     answer: "They tend to be inherited together. This is gene linkage, shown by Thomas Hunt Morgan.",
     explanation: "- This breaks Mendel's law of independent assortment.\n- Morgan worked with fruit flies (Drosophila melanogaster).\n- Linked genes can still be separated by crossing over. The farther apart they are, the more often it happens.",
+    was: ["Morgan and gene linkage"],
   },
   {
+    id: "g4933094d",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q43",
@@ -2439,8 +2785,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What do we call the most common, normal version of a gene in a natural population?",
     answer: "The wild-type allele.",
     explanation: "- It's often written with a \"+\", for example a⁺.\n- The changed version is called the mutant allele.",
+    was: ["Wild-type allele"],
   },
   {
+    id: "gcf0d9e7e",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q43",
@@ -2448,8 +2796,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Two linked genes are both heterozygous. The two dominant alleles can sit on the same chromosome or on different ones. What are these two arrangements called?",
     answer: "Cis (coupling) = both dominant alleles on the same chromosome. Trans (repulsion) = one dominant allele on each chromosome.",
     explanation: "| | Cis (coupling) | Trans (repulsion) |\n|---|---|---|\n| Written | AB/ab | Ab/aB |\n| Each chromosome carries | one has both dominant alleles, the other both recessive | one dominant and one recessive allele |\n\n- It matters because it decides which offspring count as parental and which as recombinant.\n- Latin cis \"on this side\", trans \"across\".",
+    was: ["Cis vs. trans"],
   },
   {
+    id: "g0c2c71ce",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q43",
@@ -2457,8 +2807,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What do we call an offspring with a combination of alleles that neither of the parental chromosomes had, and how does it arise?",
     answer: "A recombinant. It arises by crossing over between the two genes.",
     explanation: "- Example: the parental chromosomes are AB and ab. Ab and aB are recombinant.\n- The alleles themselves are not new, only the combination.",
+    was: ["Recombinant"],
   },
   {
+    id: "gd98195b4",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q43",
@@ -2466,8 +2818,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "How do you calculate how often crossing over separates two genes? What is this value called, and what is its symbol?",
     answer: "The recombination fraction, θ (theta) = number of recombinant offspring ÷ total number of offspring.",
     explanation: "- **Meaning:** the share of offspring in which crossing over separated the two genes.\n- **Recombinant offspring:** those with a new allele combination. **Total:** recombinant + non-recombinant.\n- **θ = 0:** the genes are fully linked (never separated).\n- **θ = 0.5:** they behave as if unlinked (50% recombinants, like independent assortment). θ never goes above 0.5.\n- Example: 100 recombinants among 1,000 offspring → θ = 0.1, or 10%.",
+    was: ["Theta (θ), the recombination fraction"],
   },
   {
+    id: "g28daf2ef",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q43",
@@ -2475,8 +2829,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "In which unit do we measure the distance between two genes on a genetic map, and what does one unit mean?",
     answer: "The centimorgan (cM). 1 cM = 1% recombination (θ = 0.01).",
     explanation: "- θ (theta) is the recombination fraction: recombinant offspring ÷ all offspring.\n- It is a genetic distance, not a physical one: it is not the same as the distance in base pairs.\n- Latin centi- \"hundredth\" + Morgan, the fruit-fly geneticist.",
+    was: ["Centimorgan (cM)"],
   },
   {
+    id: "g885a4863",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q43",
@@ -2484,8 +2840,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which score tells us from family data whether two genes are really linked? Give its formula and how to read the result.",
     answer: "The LOD score (logarithm of the odds): LOD = log₁₀ [ (θᴿ × (1 − θ)ᴺᴿ) ÷ (0.5)ᴿ⁺ᴺᴿ ]",
     explanation: "- **R** = number of recombinant offspring. **NR** = number of non-recombinant offspring.\n- **θ** (theta) = the recombination fraction being tested.\n- **θᴿ × (1 − θ)ᴺᴿ** = the probability of these results if the genes **are linked** at distance θ. Each recombinant has probability θ, and each non-recombinant has probability 1 − θ.\n- **(0.5)ᴿ⁺ᴺᴿ** = the probability of the same results if the genes are **not linked**, when every child has a 50% chance either way.\n- **The fraction** compares the two: how many times more likely the results are if the genes are linked than if they aren't.\n- **log₁₀** turns that into a simple number. LOD 3 means odds of 1000:1 in favour of linkage.\n- **Interpretation:** LOD ≥ 3 is accepted as proof of linkage, LOD ≤ −2 rules it out (at the θ tested), and anything in between is inconclusive.\n- LOD scores from different families can be added together (at the same θ).",
+    was: ["LOD score (logarithm of the odds)"],
   },
   {
+    id: "g08b934c3",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q43",
@@ -2493,8 +2851,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What do we call a one-base difference between people at a single DNA position, and what do we call a block of nearby alleles that is inherited together?",
     answer: "SNP (single nucleotide polymorphism); haplotype.",
     explanation: "- **SNP:** one position in the DNA where people differ by a single base, common enough to be found in at least 1% of the population. Pronounced \"snip\".\n- **Haplotype:** a set of alleles or SNPs that sit close together on one chromosome and are usually inherited together as a block, because crossing over rarely separates them.\n- Greek haploos \"single\"; poly \"many\" + morphē \"form\".",
+    was: ["Haplotype and SNP (single nucleotide polymorphism)"],
   },
   {
+    id: "gc6489f28",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q44",
@@ -2502,8 +2862,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Mendel's ratios appear only if certain conditions are true. What are these seven conditions?",
     answer: "One gene with two alleles · full dominance · no linkage · genes in the nucleus · equal survival · no environmental effect · complete penetrance.",
     explanation: "1. Each trait is controlled by one gene with two alleles.\n2. One allele is fully dominant.\n3. The genes sit on different chromosomes (not linked).\n4. The genes are in the nucleus.\n5. Every genotype survives equally well.\n6. The environment doesn't change the phenotype.\n7. Penetrance is complete: everyone with the genotype shows the trait.\n\nWhen one of these fails, the ratios differ from Mendel's.",
+    was: ["Assumptions behind Mendel's laws"],
   },
   {
+    id: "g945e737a",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q44",
@@ -2511,8 +2873,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Everyone who has a certain genotype also shows the trait. What is this called?",
     answer: "Complete penetrance.",
     explanation: "- With **incomplete penetrance**, some people carry the allele but don't show the trait, so it can seem to skip a generation.\n- Example: 80% penetrance means 80 of 100 carriers of the genotype show the trait.",
+    was: ["Complete penetrance"],
   },
   {
+    id: "gd566e7b3",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q44",
@@ -2520,8 +2884,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Two people each have two genetically different cell lines. In one they come from a single fertilized egg, in the other from two. What do we call each condition?",
     answer: "Mosaicism (one fertilized egg) and chimerism (two or more fertilized eggs).",
     explanation: "| | Mosaicism | Chimerism |\n|---|---|---|\n| Origin | one fertilized egg | two or more fertilized eggs |\n| How it happens | a mutation, or non-disjunction (chromosomes fail to separate), after fertilization | two early embryos fuse |\n\n- In both, one person has two or more genetically different cell lines.\n- The Chimera was a Greek monster made of several animals.",
+    was: ["Mosaicism vs. chimerism"],
   },
   {
+    id: "g1e899fdc",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q45",
@@ -2529,8 +2895,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "A mother has a disease caused by a mutation in mitochondrial DNA. Which of her children can inherit it, and what if the father is the one affected?",
     answer: "All of her children can inherit it, sons and daughters. An affected father doesn't pass it on.",
     explanation: "- Mitochondrial DNA lies outside the nucleus (extranuclear), and we get it only from the mother.\n- The egg supplies the mitochondria to the embryo. The sperm's mitochondria are destroyed.",
+    was: ["Extranuclear (mitochondrial) DNA"],
   },
   {
+    id: "g93209cda",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q45",
@@ -2538,8 +2906,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Besides mitochondria, which organelle in plants has its own DNA, and what can we see when some of these organelles are faulty?",
     answer: "The chloroplast. The leaves are variegated (green and white patches).",
     explanation: "- The white patches have faulty chloroplasts, without the green pigment chlorophyll.\n- Chloroplast DNA is extranuclear, so it doesn't follow Mendel's laws.",
+    was: ["Chloroplast DNA"],
   },
   {
+    id: "g77e32e83",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q45",
@@ -2547,8 +2917,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Nuclear DNA is copied only before the cell divides. When is mitochondrial DNA copied?",
     answer: "At any time, independently of cell division. It is copied when the cell needs more energy.",
     explanation: "The cell's energy needs change during its life, and the number of mitochondria changes with them.",
+    was: ["What controls mitochondrial DNA replication"],
   },
   {
+    id: "g555132ed",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q45",
@@ -2556,8 +2928,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "The sperm's mitochondria do enter the egg. Which molecule marks them for destruction, and what does this mean for inheritance?",
     answer: "Ubiquitin. Because they are destroyed, mitochondrial DNA comes only from the mother.",
     explanation: "Ubiquitin is a small protein that the cell attaches to things it wants to destroy.",
+    was: ["Ubiquitin and paternal mitochondria"],
   },
   {
+    id: "g216c6bef",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q45",
@@ -2565,8 +2939,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "All copies of the mitochondrial DNA in a cell can be identical, or normal and mutant copies can be mixed. What do we call these two states?",
     answer: "Homoplasmy (all identical) and heteroplasmy (a mix).",
     explanation: "- In homoplasmy the copies can be all normal or all mutant.\n- In heteroplasmy the share of mutant copies can differ between cells, tissues and children.\n- Greek homos \"same\", heteros \"different\".",
+    was: ["Homoplasmy vs. heteroplasmy"],
   },
   {
+    id: "gf8e2789e",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q45",
@@ -2574,8 +2950,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Two people have the same mitochondrial DNA mutation, but one is much sicker. Which four things decide how strong the disease is?",
     answer: "The share of mutant copies · the threshold effect · the tissue's energy needs · random sorting of mitochondria.",
     explanation: "1. **Share of mutant copies:** the level of heteroplasmy (the mix of normal and mutant copies).\n2. **Threshold effect:** symptoms appear only once the mutant share passes a certain level.\n3. **Energy needs:** high-energy tissues like the brain, muscle and heart are hit first.\n4. **Random sorting:** mitochondria are shared out by chance when cells divide, so different tissues and different children can end up with very different mutant shares.",
+    was: ["What the phenotype of a mitochondrial DNA disease depends on"],
   },
   {
+    id: "g6eb9a7ea",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q46",
@@ -2583,8 +2961,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "What are the two strands of the mitochondrial DNA called, how do they differ, and how many genes does each carry?",
     answer: "The heavy (H) strand: rich in guanine, 28 genes. The light (L) strand: rich in cytosine, 9 genes.",
     explanation: "- Together that is 37 genes: 13 for proteins, 22 for transfer RNAs and 2 for ribosomal RNAs.\n- The whole molecule is a circle of about 16,500 base pairs.",
+    was: ["What the H strand and L strand carry"],
   },
   {
+    id: "g884b1315",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q46",
@@ -2592,8 +2972,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Why does mitochondrial DNA mutate more often than nuclear DNA? Give three reasons.",
     answer: "It has no histones, it lies close to the reactive oxygen species, and it has less repair. It mutates about 10 times faster.",
     explanation: "- **No histones:** it isn't wrapped around these protective packing proteins.\n- **Close to the danger:** reactive oxygen species (aggressive oxygen molecules that damage DNA) are made right there, by the respiratory chain.\n- **Less repair:** fewer repair mechanisms work in mitochondria than in the nucleus.",
+    was: ["No histones and fewer repair mechanisms (mitochondrial DNA)"],
   },
   {
+    id: "g33cb581b",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q46",
@@ -2601,8 +2983,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "According to one theory, mitochondria were once free-living bacteria. What is this theory called, and which features of mitochondria support it?",
     answer: "The endosymbiotic theory. Mitochondria have their own circular DNA, their own ribosomes and a double membrane.",
     explanation: "- A larger cell took the bacteria in and didn't digest them. They stayed and became mitochondria.\n- Chloroplasts arose in the same way.\n- Greek endon \"within\" + symbiosis \"living together\".",
+    was: ["Endosymbiotic theory"],
   },
   {
+    id: "g1abb84eb",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q46",
@@ -2610,8 +2994,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "A mother has a low share of mutant mitochondrial DNA, but her child has a very high one. Which event during egg formation explains this?",
     answer: "The mitochondrial bottleneck: only a small number of mitochondrial DNA copies pass into each egg, and these are then multiplied.",
     explanation: "- The few copies are chosen by chance, so their mutant share can differ a lot from the mother's.\n- The opposite can happen too: a mother with a high share can have a child with a low one.",
+    was: ["Mitochondrial bottleneck"],
   },
   {
+    id: "gcf8633ef",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q46",
@@ -2619,8 +3005,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "When a cell divides, how are its mitochondria shared between the two daughter cells, and what is this called?",
     answer: "Randomly. This is called replicative segregation.",
     explanation: "- Over many divisions the mutant share drifts, so different cells and tissues end up with different levels.\n- Latin segregare = \"to set apart from the flock\".",
+    was: ["Replicative segregation"],
   },
   {
+    id: "gcc54f878",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q46",
@@ -2628,8 +3016,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Mitochondrial DNA comes from only one parent and doesn't recombine, so harmful mutations pile up over the generations. What is this called?",
     answer: "Muller's ratchet.",
     explanation: "- Without recombination, there is no way to rebuild a mutation-free copy.\n- Name: a ratchet is a tool that turns only one way. Hermann Muller was a geneticist.",
+    was: ["Muller's ratchet"],
   },
   {
+    id: "ge6d14e7a",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q46",
@@ -2637,8 +3027,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Mitochondrial diseases can come from mutations in two different genomes. Which are they, and how is the disease inherited in each case?",
     answer: "Mitochondrial DNA (inherited from the mother) and nuclear DNA (inherited by Mendel's laws, usually recessive).",
     explanation: "- About 15% of cases come from mutations in mitochondrial DNA. The rest come from nuclear genes.\n- Most mitochondrial proteins are coded in the nucleus, so nuclear mutations can damage mitochondria too.",
+    was: ["Causes of mitochondrial diseases"],
   },
   {
+    id: "gcb4d2098",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q46",
@@ -2646,8 +3038,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "How common are mitochondrial diseases, and which organs do they affect most?",
     answer: "About 1 in 5,000 people. Organs that need a lot of energy: brain, heart, muscle.",
     explanation: "",
+    was: ["Frequency of mitochondrial diseases"],
   },
   {
+    id: "g0eebd6fb",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q46",
@@ -2655,8 +3049,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "A test before birth finds mutant mitochondrial DNA in the fetus. Why is it still hard to say how sick the child will be?",
     answer: "Because of heteroplasmy: normal and mutant copies are mixed, and the share differs between cells and tissues.",
     explanation: "- The share in the tested cells may not match the share in the brain, muscle or heart.\n- Mitochondria are shared out randomly at each division, so the share can change.\n- Symptoms appear only when the mutant share passes a threshold.",
+    was: ["Why prenatal diagnosis of mitochondrial diseases is hard"],
   },
   {
+    id: "g1ed4ef8e",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q46",
@@ -2664,8 +3060,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which mitochondrial disease causes loss of vision, usually as its only symptom, and what goes wrong in the cell?",
     answer: "Leber's hereditary optic neuropathy. NADH dehydrogenase doesn't work, so less ATP is made.",
     explanation: "- NADH dehydrogenase is the first enzyme complex of the respiratory chain.\n- Optic neuropathy = damage to the nerve of sight.",
+    was: ["LHON (Leber hereditary optic neuropathy)"],
   },
   {
+    id: "g4f1dd862",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q46",
@@ -2673,8 +3071,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "A patient with a mitochondrial disease has stroke-like episodes, with vomiting, headache and disturbed vision. Which disease is this, and which mutation causes it?",
     answer: "MELAS (mitochondrial encephalomyopathy, lactic acidosis and stroke-like episodes). Mutation m.3243A>G in the transfer RNA for leucine.",
     explanation: "- Diabetes and hearing loss can occur too. It is one of the most common mitochondrial diseases.\n- **m.3243A>G:** at position 3243 of the mitochondrial DNA, A is replaced by G.\n- Encephalomyopathy: Greek enkephalos \"brain\" + mys \"muscle\" + pathos \"suffering\".",
+    was: ["MELAS (mitochondrial encephalomyopathy, lactic acidosis and stroke-like episodes)"],
   },
   {
+    id: "g4899d0f1",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q46",
@@ -2682,8 +3082,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which mitochondrial disease causes epilepsy with sudden muscle jerks, and \"ragged-red fibres\" in the muscle? Which gene is mutated?",
     answer: "MERRF (myoclonic epilepsy with ragged-red fibres). The transfer RNA for lysine is mutated.",
     explanation: "- **Ragged-red fibres:** muscle fibres with clumps of diseased mitochondria, seen under the microscope.\n- **Myoclonic:** with sudden muscle jerks. Greek mys \"muscle\" + klonos \"turmoil\".",
+    was: ["MERRF (myoclonic epilepsy with ragged-red fibres)"],
   },
   {
+    id: "g811fbd47",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q46",
@@ -2691,8 +3093,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which mitochondrial disease starts before age 20 with weak or paralysed eye muscles and drooping eyelids?",
     answer: "Kearns-Sayre syndrome.",
     explanation: "- Other signs: muscle weakness in the limbs, deafness, kidney problems, dementia.\n- The muscle shows ragged-red fibres (clumps of diseased mitochondria).",
+    was: ["Kearns-Sayre syndrome"],
   },
   {
+    id: "g40331c42",
     topic: 7,
     topicTitle: "Mendelian and non-Mendelian inheritance",
     question: "Q46",
@@ -2700,8 +3104,10 @@ window.GENETICS_FLASHCARDS = [
     prompt: "Which mitochondrial disease combines nerve damage, poor coordination and loss of vision from a damaged retina? Which gene is mutated?",
     answer: "NARP (neuropathy, ataxia and retinitis pigmentosa). Mutation m.8993T>G in the gene for ATPase 6.",
     explanation: "- **ATPase 6** is a part of ATP synthase, the enzyme that makes ATP (the cell's energy carrier).\n- **Neuropathy** = nerve damage. **Ataxia** = poor coordination (Greek \"without order\"). **Retinitis pigmentosa** = slow damage of the retina.",
+    was: ["NARP (neuropathy, ataxia and retinitis pigmentosa)"],
   },
   {
+    id: "g6aac46a5",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q47",
@@ -2711,6 +3117,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Pedigree:** a drawing that shows who in the family has the chosen character.\n- **DNA testing:** finds the level and type of genetic relationship.\n- It helps separate inherited traits from environmental ones.\n- Used in genetic counselling, risk estimates, forensics (identifying people) and studies of human migration.",
   },
   {
+    id: "gcf98b8c2",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q47",
@@ -2720,6 +3127,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- Consanguinity means that two people descend from the same ancestor.\n- Both may carry the same rare recessive allele from that ancestor, so their child can get two copies.\n- Latin consanguinitas = \"blood relation\".",
   },
   {
+    id: "gcd9aa5ad",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q47",
@@ -2729,6 +3137,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- It is passed on through the egg. Sons and daughters both receive it, but sons don't pass it on.\n- It doesn't recombine, so it passes down almost unchanged. The differences we see are copying errors (mutations or polymorphisms).\n- It is best at **disproving** a relationship. A match doesn't prove who the mother is, because thousands of women share the same mitochondrial DNA.\n- **Limits:** it can't be tied to a surname, and we can't tell if the shared ancestor lived recently or thousands of years ago.",
   },
   {
+    id: "g372d7386",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q47",
@@ -2738,6 +3147,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- Only males have a Y chromosome, and it passes from father to son with little recombination.\n- **Short tandem repeats:** short DNA pieces repeated in a row. The number of repeats differs between people.\n- The analysis gives a **haplotype** (a group of genes inherited together from one parent). It should be similar in all male descendants of one male ancestor.\n- Used for paternity checks. Short tandem repeats are also widely used in forensics.",
   },
   {
+    id: "gc93ee9f1",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q47",
@@ -2747,6 +3157,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Penetrance:** the share of people with the genotype who show the trait.\n  - Complete: 100% of them show it.\n  - Incomplete: only some do, for example 50%. The person has the dominant disease allele but isn't ill.\n- **Expressivity:** how severe the trait is, or how many of its features appear. It ranges from minimal to complete.\n- Expressivity depends on other genes, harmful exposures, other environmental factors and age.",
   },
   {
+    id: "g91ee1318",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q47",
@@ -2756,6 +3167,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **n** = number of steps from one parent up to the common ancestor and down to the other parent.\n- **Example, first cousins:** n = 4 (2 steps up, 2 steps down). They share two common ancestors, the grandmother and the grandfather.\n- F = (½)⁵ + (½)⁵ = 1/32 + 1/32 = **1/16**\n- F = 0 means no inbreeding, F = 1 means complete inbreeding. A higher F means more recessive disease.\n- It is a statistical value from the pedigree. You can't read it from the person's genome.\n- Two alleles copied from the same ancestor are called **identical by descent**.",
   },
   {
+    id: "gffe560ec",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q47",
@@ -2765,6 +3177,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- Males need only one copy of the disease allele. Females need two, so they are usually carriers.\n- **Carrier mother:** 50% of sons ill, 50% of daughters carriers.\n- **Affected mother:** all sons ill, all daughters carriers.\n- **Affected father:** no son ill, all daughters carriers.\n- **Quick check:** if an affected woman has a healthy father or a healthy son, it is not X-linked recessive.\n\n(The risks assume that the other parent is healthy and not a carrier.)",
   },
   {
+    id: "gc1f2ca0a",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q47",
@@ -2774,6 +3187,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- One copy of the disease allele is enough.\n- **Affected mother** (one disease allele): 50% of all her children are ill, sons and daughters.\n- Women are affected about twice as often. They can get the allele from either parent, a man only from his mother.\n- Men are often more severely ill, because they have only one X chromosome. Some of these diseases are lethal in males.\n- Vertical pattern: an affected person has at least one affected parent, and no generation is skipped.",
   },
   {
+    id: "g79f93aaa",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q47",
@@ -2783,6 +3197,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- Two copies of the disease allele are needed. The parents are usually healthy carriers.\n- Males and females are equally affected.\n- Horizontal pattern: brothers and sisters of one generation are ill, and generations can be skipped.\n- More likely when the parents are related by blood.\n- **Two carriers (Aa × Aa):** 25% affected, 50% healthy carriers, 25% healthy and not carriers.\n- If an affected woman has a healthy father or son, the disease is autosomal and not X-linked.",
   },
   {
+    id: "g2ab3d270",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q47",
@@ -2792,6 +3207,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- One copy of the disease allele is enough.\n- Father to son is the key sign, because it never happens with X-linked traits.\n- If two affected parents have a healthy child, the trait is usually dominant.\n- **One affected parent (Aa × aa):** 50% of the children are ill. **Two affected parents (Aa × Aa):** 75% are ill.\n- For a rare disease, dominant is more likely than recessive. It is unlikely that a partner from outside the family carries the same rare allele.",
   },
   {
+    id: "g88276e1f",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2801,6 +3217,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "| | Sex-limited | Sex-linked |\n|---|---|---|\n| Where the gene is | usually on an autosome, in both sexes | on the X or Y chromosome |\n| Why the sexes differ | the gene needs the hormones or organs of one sex | females have two X, males have only one |\n| Example | milk production; undescended testicles in dogs (a female can't show it, but passes the genes to her sons) | haemophilia |",
   },
   {
+    id: "ge3a67b46",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2810,6 +3227,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- X and Y carry the same genes there, so males have two copies of these genes too.\n- These regions let X and Y pair in meiosis, and crossing over happens there.",
   },
   {
+    id: "g493a0986",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2819,6 +3237,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- This is why one recessive disease allele on the X is enough to make a male ill.\n- Females have two X chromosomes, so they are homozygous or heterozygous for these genes.\n- Exception: genes in the pseudoautosomal regions (matching tips of X and Y) have two copies in males too.",
   },
   {
+    id: "g66c71809",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2828,6 +3247,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- Gonosomal inheritance = inheritance of genes on the X or Y chromosome.\n- The other 22 pairs of chromosomes are autosomes.",
   },
   {
+    id: "g0fa934bf",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2837,6 +3257,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- An affected person normally has at least one affected parent, and no generation is skipped.",
   },
   {
+    id: "gf2d7515d",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2846,6 +3267,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "1. **Incomplete penetrance:** a person has the allele but shows nothing. Example: a healthy father whose mother and children are ill.\n2. **Late onset:** the disease appears only later in life. Examples: Huntington disease, polycystic kidney disease.\n3. **Variable expressivity:** relatives with the same allele are ill to a different degree.\n4. **New mutation:** the first case in a family with healthy parents. Example: achondroplasia (dwarfism), more often with an older father.",
   },
   {
+    id: "ge6ec6a41",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2855,6 +3277,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- All offspring yellow → the plant is **YY** (homozygous dominant).\n- 1 yellow : 1 green → the plant is **Yy** (heterozygous).\n- It works because the recessive parent can give only y.",
   },
   {
+    id: "gb2291a94",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q49",
@@ -2864,6 +3287,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- The disease shows in a single generation.\n- The mutated allele travels silently through the earlier generations, in healthy carriers.",
   },
   {
+    id: "g9dade185",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q49",
@@ -2873,6 +3297,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- Each gene can cause the trait on its own.\n- The parents are deaf because of **different** genes. The child gets a working copy of each gene, so it can hear.\n- Albinism is another example: two parents with albinism can have a pigmented child.",
   },
   {
+    id: "g6844104a",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q49",
@@ -2882,6 +3307,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- Each gene adds a small effect.\n- In genetic heterogeneity, any **one** of several genes is enough to cause the trait.",
   },
   {
+    id: "g53b87853",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q49",
@@ -2891,6 +3317,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- Nothing hides the recessive allele any more, so a single copy is enough to show the trait.\n- In the family, a recessive trait then looks like a dominant one.",
   },
   {
+    id: "g83b7724d",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2900,6 +3327,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** a common cause of dwarfism. Average adult height is 131 cm in men and 123 cm in women.\n- **Good to know:** 80% of cases are new (sporadic) mutations, usually linked to an older father. The affected person can then pass it on to the children.\n- **Gene:** FGFR3 (fibroblast growth factor receptor 3). The receptor is overactive.",
   },
   {
+    id: "gfc8b2627",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2909,6 +3337,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** malformed skull, face, hands and feet. Some skull bones fuse too early, so the skull can't grow normally.\n- **Good to know:** fingers and toes are often fused together. This is called syndactyly.",
   },
   {
+    id: "g9826c455",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2918,6 +3347,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** the bones break easily, because of a lack of collagen type I (the main protein fibre of bone).\n- **Good to know:** also blue whites of the eyes, short height, loose joints, hearing loss, and breathing and tooth problems.",
   },
   {
+    id: "g7f4b1379",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2927,6 +3357,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** too many fingers or toes.\n- **Good to know:** also called hyperdactyly. The opposite, too few fingers or toes, is oligodactyly.",
   },
   {
+    id: "g6a58ce72",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2936,6 +3367,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** the fingers and toes are short.\n- **Good to know:** \"short\" means in relation to the other long bones and the rest of the body.",
   },
   {
+    id: "g449a761b",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2945,6 +3377,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** there are too few LDL receptors. LDL = low-density lipoprotein, the particle that carries cholesterol in the blood. Cholesterol and LDL in the blood are high.\n- Plaques block the arteries early (atherosclerosis), most often the coronary arteries of the heart. This causes heart attacks and angina pectoris (chest pain).\n- **Good to know:** frequency 1 : 500.",
   },
   {
+    id: "ga77d33e1",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2954,6 +3387,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** a connective tissue disorder. Fibrillin, the protein that forms elastic fibres, is misfolded.\n- **Good to know:** patients are unusually tall, with long limbs and long, thin fingers and toes. The heart valves and aorta have defects.",
   },
   {
+    id: "gbc6d4069",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2963,6 +3397,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** many cysts grow in the kidneys.\n- **Good to know:** usually late onset, but it can also appear in childhood.",
   },
   {
+    id: "ge575f477",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2972,6 +3407,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** brain cells die. This affects muscle coordination and behaviour and leads to mental decline, up to dementia.\n- **Cause:** the CAG triplet repeat in the gene for the protein huntingtin is expanded. The abnormal protein builds up in the neurons and slowly damages them.\n- **Good to know:** late onset, usually at 30 to 50 years. Frequency 1 : 10,000. Also called Huntington chorea.",
   },
   {
+    id: "g6f2e4807",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2981,6 +3417,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** long-term muscle loss and weakness. The muscles contract and often can't relax.\n- **Good to know:** also cataracts (clouding of the eye lens), intellectual disability, heart conduction problems, and sterility in men.",
   },
   {
+    id: "g6eee4693",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q48",
@@ -2990,6 +3427,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** tumours grow in the nervous system. They are usually not cancerous.\n- **Good to know:** the tumours come from supporting cells (glia), not from neurons. Frequency 1 : 3,500.",
   },
   {
+    id: "ge4df02ae",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q49",
@@ -2999,6 +3437,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** both copies of the CFTR gene (cystic fibrosis transmembrane conductance regulator) are mutated. CFTR is a chloride channel: it lets chloride leave the cell, and water follows.\n- Without it, mucus becomes thick and sticky. It clogs the lungs (cough, breathing difficulty, infections) and blocks the pancreas.\n- **Good to know:** poor growth, clubbed fingers and toes, infertility in males. Newborns are screened. Frequency 1 : 2,500.",
   },
   {
+    id: "g19fe1b4d",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q49",
@@ -3008,6 +3447,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** the enzyme phenylalanine hydroxylase doesn't work. The amino acid phenylalanine can't be turned into tyrosine, so it builds up.\n- **Untreated:** intellectual disability, seizures, behaviour problems, mental disorders and lighter skin.\n- **Good to know:** babies of mothers with the disease may have heart problems, a small head and low birth weight. Frequency 1 : 10,000.",
   },
   {
+    id: "g4b38372c",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q49",
@@ -3017,6 +3457,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** the Wilson protein gene is mutated, and copper builds up in the tissues.\n- **Liver:** vomiting, weakness, fluid in the abdomen, yellowish skin, itching.\n- **Brain:** tremor, stiff muscles, trouble speaking, personality changes.\n- **Good to know:** a brown ring at the edge of the cornea of the eye.",
   },
   {
+    id: "g33c8fdba",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q49",
@@ -3026,6 +3467,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** mutations in genes for the enzymes that make cortisol from cholesterol in the adrenal glands.\n- **Good to know:** in most forms, too much or too little sex steroid is made. This can change the development of primary or secondary sex characteristics.",
   },
   {
+    id: "ga4991ab2",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q49",
@@ -3035,6 +3477,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** glycogen (the stored form of glucose) isn't made or broken down properly.\n- **Good to know:** this affects the muscles, the liver and other cell types.",
   },
   {
+    id: "gfeb296a8",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q49",
@@ -3044,6 +3487,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** a lysosomal enzyme that breaks down glycosaminoglycans (long sugar chains, also called mucopolysaccharides) is missing.\n- **Good to know:** heparan sulfate and dermatan sulfate build up in the body.",
   },
   {
+    id: "g91be9d0f",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q49",
@@ -3053,6 +3497,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** a lysosomal enzyme that breaks down sphingolipids (fats of the cell membrane) is missing. They build up in the nerve cells of the brain.\n- Mental and physical abilities get worse from about 7 months of age. Death is usually by the age of 4.\n- **Good to know:** rare, but more common in Ashkenazi Jews.",
   },
   {
+    id: "g58b33973",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q49",
@@ -3062,6 +3507,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** a point mutation gives the β-globin chain of haemoglobin an abnormal **structure**. The red blood cells become sickle-shaped.\n- **Good to know:** at the level of the molecule, the alleles are codominant: a carrier makes both normal and sickle haemoglobin. Carriers are generally healthy.",
   },
   {
+    id: "gffa5b700",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q49",
@@ -3071,6 +3517,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** too **little** of one globin chain of haemoglobin is made. This damages red blood cells and causes anaemia.\n- **Good to know:** in α-thalassaemia the α chain is reduced, in β-thalassaemia the β chain.\n- Compare: sickle-cell disease is a wrong structure, thalassaemia is a wrong amount.",
   },
   {
+    id: "gffb006f8",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q49",
@@ -3080,6 +3527,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** complete or partial lack of pigment in the skin, hair and eyes.\n- **Cause:** the enzyme tyrosinase is missing or defective. It contains copper and is needed to make melanin, the dark pigment.\n- **Good to know:** different genes can cause albinism. Two affected parents can have a pigmented child if their mutations are in different genes.",
   },
   {
+    id: "g1ab9e27f",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q50",
@@ -3089,6 +3537,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** the bones aren't mineralised properly before the growth plates close. This gives bent legs (genu varum), fractures and short stature.\n- **Good to know:** the mutated gene is PHEX, on the X chromosome. The mutation impairs phosphate and vitamin D metabolism, which bones need.",
   },
   {
+    id: "gdb2d89db",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q50",
@@ -3098,6 +3547,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** the faulty gene normally makes a protein that protects cells from apoptosis (programmed cell death). Pigment cells die, and the outer skin layer loses melanin.\n- Melanophages (cells that eat the pigment of the dead cells) collect in the upper dermis, the deeper skin layer.\n- **Good to know:** early infancy: blistering rash, then wart-like growths. Adults: lines of light skin on the arms and legs.",
   },
   {
+    id: "gb8b21eda",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q50",
@@ -3107,6 +3557,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** the blood can't clot properly, because a clotting factor is missing.\n- **Good to know:** haemophilia **A** = factor VIII (8) is missing. Haemophilia **B** = factor IX (9) is missing.",
   },
   {
+    id: "g8ad926b7",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q50",
@@ -3116,6 +3567,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** the person can't tell certain colours apart.\n- **Good to know:** also called daltonism. Mostly men have it, because one copy of the allele is enough for them.",
   },
   {
+    id: "gaf5b2228",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q50",
@@ -3125,6 +3577,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** muscle weakness starts at about 4 years in boys and gets worse quickly. They have trouble standing up, and most can't walk by the age of 12.\n- **Cause:** a mutation in the gene for dystrophin, a protein that maintains the membrane of the muscle fibre.\n- **Good to know:** one third of cases are new mutations.",
   },
   {
+    id: "g25325003",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q50",
@@ -3134,6 +3587,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **What happens:** slowly progressive weakness of the legs and pelvis.\n- **Good to know:** the same gene as in Duchenne (dystrophin), but a milder disease.",
   },
   {
+    id: "gcc19f189",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q50",
@@ -3143,6 +3597,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- Early in development, one X in each female body cell is switched off **at random**. All daughter cells keep the same X switched off.\n- **Barr body:** the inactive X, tightly packed as heterochromatin (condensed DNA).\n- Number of Barr bodies = number of X chromosomes − 1.\n- So a female is a mosaic: some cells use the mother's X, others the father's X.",
   },
   {
+    id: "g30ea1083",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q50",
@@ -3152,6 +3607,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- In each cell one X is switched off by chance. If many cells switch off the **normal** X, the disease shows.\n- Carriers can therefore range from healthy to moderately ill.",
   },
   {
+    id: "g61a42e7d",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q50",
@@ -3161,6 +3617,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- It makes the early gonads (sex glands) develop into testes.\n- Without it, the gonads become ovaries.",
   },
   {
+    id: "gb9fae74f",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q51",
@@ -3170,6 +3627,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "| | Backcross | Test cross |\n|---|---|---|\n| Cross | F1 hybrid × either parent (or an individual genetically like it) | dominant phenotype, unknown genotype × homozygous recessive |\n| Aim | offspring genetically closer to that parent | find out if the genotype is TT or Tt |\n\n- F1 (Tt) × the recessive parent (tt) is both a backcross and a test cross.\n- Backcrosses are used in animal breeding and to make gene-knockout animals.",
   },
   {
+    id: "g6ec0d236",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q51",
@@ -3179,6 +3637,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- Backcrossing is used to produce gene-knockout organisms.\n- The mouse is used often, because its genes are easy to change.",
   },
   {
+    id: "g99f196f7",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q51",
@@ -3188,6 +3647,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- F1 × parent → BC1.\n- BC1 × the same parent → BC2.\n- With each step, the offspring become genetically closer to that parent.",
   },
   {
+    id: "gb5d15fde",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q51",
@@ -3197,6 +3657,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- Many offspring from the same parents mean that chance plays a smaller role in the results.\n- Mice also reproduce quickly and cost little to keep.",
   },
   {
+    id: "gee6173b3",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q51",
@@ -3206,6 +3667,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "1. **Cut:** a restriction enzyme (it cuts DNA at a specific sequence) cuts out the DNA piece.\n2. **Join:** the piece is put into a vector, the DNA that carries it into the cell. This is a plasmid (small circular DNA) or a phage (a virus of bacteria).\n3. **Insert:** the vector goes into a host cell, usually the bacterium Escherichia coli.\n4. **Copy:** the bacteria divide and copy the piece together with the vector.",
   },
   {
+    id: "g8e404243",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q51",
@@ -3215,6 +3677,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **You need:** the DNA to copy, two primers (short start pieces), nucleotides and heat-stable Taq DNA polymerase.\n1. **90–95 °C:** the two DNA strands separate.\n2. **55–65 °C:** the primers bind to the DNA.\n3. **72 °C:** the polymerase builds the new strands.\n- Each cycle doubles the DNA.\n- **Strength:** very sensitive. **Limits:** long pieces are hard to copy, and contaminating DNA is copied too.",
   },
   {
+    id: "gf33fa45f",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q51",
@@ -3224,6 +3687,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "1. The cells are fixed on a slide.\n2. High pH separates the DNA strands.\n3. The labelled probe is added and binds to the matching sequence.\n4. Extra probe is washed off.\n5. We look where the probe is.\n- **Label:** first radioactive (seen by autoradiography), now mostly fluorescent (seen directly in the microscope). This is fluorescence in situ hybridisation.\n- Several colours can show several sequences at once.",
   },
   {
+    id: "g7c7d1d5a",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q51",
@@ -3233,6 +3697,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "1. **Four tubes:** each has the DNA, a primer, polymerase, normal nucleotides, and a little of **one** stop nucleotide (for A, T, C or G).\n2. **Stop:** the stop nucleotide is a dideoxynucleotide. It has no 3′-OH group, so nothing can be added after it.\n3. **Separate:** gel electrophoresis sorts the pieces by length.\n4. **Read:** the bands show the order of the bases.\n- Today, high-throughput sequencing can read the whole genome, the exome or chosen genes.",
   },
   {
+    id: "g87ee8dd0",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q51",
@@ -3242,6 +3707,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Marker:** a DNA sequence with a known position that differs between people.\n- If the marker and the disease are usually inherited together, they lie close to each other on the same chromosome.\n- How often they are separated gives an idea of the distance between them.\n- The result is a rough region, not the exact gene.",
   },
   {
+    id: "gbc37c9db",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q51",
@@ -3251,6 +3717,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- If the allele is more frequent in the patients, it is associated with the disease.\n- The allele doesn't have to be the cause. It may only lie close to it.\n- Best for multifactorial diseases (many genes plus environment), where each gene has a small effect.\n- Compare: linkage analysis = families, association analysis = unrelated people.",
   },
   {
+    id: "gd7bf945d",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q52",
@@ -3260,6 +3727,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **n** = number of steps from one person up to the common ancestor and down to the other person.\n- **Siblings and non-identical twins:** n = 2, two common ancestors (mother and father): ¼ + ¼ = ½.\n- **First cousins:** n = 4, two common ancestors: 1/16 + 1/16 = 1/8.\n- Identical twins come from one zygote, so they share all their genes.",
   },
   {
+    id: "g5babf20d",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q52",
@@ -3269,6 +3737,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **Concordance** = the percentage of twin pairs in which both have the trait.\n- **Example, asthma:** 48% in identical twins, 19% in non-identical twins. It is higher in identical twins, so genes influence asthma.\n- Discordant identical twins point mostly to the environment. Epigenetic changes (changes in gene activity, not in the DNA sequence), new mutations and chance also play a part.",
   },
   {
+    id: "g60712d90",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q52",
@@ -3278,6 +3747,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- The untreated twin is the control, used for comparison.\n- **Example:** one twin practised climbing stairs, the other didn't. After a few weeks both could do it, and the trained twin was only about a week earlier.\n- **Limit:** not ethical for drug therapy, because one ill twin would stay untreated.",
   },
   {
+    id: "g1c00ab3d",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q52",
@@ -3287,6 +3757,7 @@ window.GENETICS_FLASHCARDS = [
     explanation: "- **C_MZ** = concordance in monozygotic (identical) twins.\n- **C_DZ** = concordance in dizygotic (non-identical) twins.\n- Write the percentages as decimals: 48% = 0.48 and 19% = 0.19.\n- **Worked example:** (0.48 − 0.19) ÷ (1 − 0.19) = 0.29 ÷ 0.81 ≈ **0.36**, so about 36% genetic.\n- Near 0 = mostly environment. Near 1 = mostly genes.",
   },
   {
+    id: "gef6d9ac1",
     topic: 8,
     topicTitle: "Human pedigrees and inheritance patterns",
     question: "Q52",

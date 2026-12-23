@@ -17713,7 +17713,10 @@ function InheritedDiseasesQuiz({ onBack }) {
 // answer is never shown on the front or in any list. Topics, groups and counts
 // are all derived from the array, so adding Topics 5–19 is a data-only change.
 // Marks per card ('got' | 'again') live in localStorage 'sb_genetics_cards_v2',
-// keyed by topic + prompt (v1 held the old term-first cards). They are kept apart from window.Progress so that
+// keyed by the card's permanent id (v1 held the old term-first cards). Saves
+// made under "topic|front" before ids existed, or under a front the card had
+// before it was reworded (its `was` list), are copied to the id on load, and
+// nothing saved is ever deleted, so updating the cards never resets progress. They are kept apart from window.Progress so that
 // card reviews do not count as answered exam questions in Genetics stats.
 // Layout follows the Muscle Lab: a side list (topics, groups) and a large
 // 3D flip card. The root is transparent so the site background shows through.
@@ -17726,7 +17729,23 @@ function fcLoad() {
   try { return JSON.parse(localStorage.getItem(FC_KEY) || '{}') || {}; } catch (e) { return {}; }
 }
 function fcSave(p) { try { localStorage.setItem(FC_KEY, JSON.stringify(p)); } catch (e) {} }
-function fcKey(c) { return c.topic + '|' + c.prompt; }
+function fcKey(c) { return c.id || (c.topic + '|' + c.prompt); }
+/* Copies progress or flags saved under a card's current or earlier fronts
+ * ("topic|front", the key used before ids) to the card's id. When several old
+ * fronts have a save, the most recent one wins. Old entries are kept. */
+function fcMigrate(store, cards) {
+  let changed = false;
+  cards.forEach(c => {
+    if (!c.id || store[c.id] !== undefined) return;
+    let best;
+    [c.prompt].concat(c.was || []).forEach(f => {
+      const v = store[c.topic + '|' + f];
+      if (v !== undefined && (best === undefined || ((v && v.t) || 0) > ((best && best.t) || 0))) best = v;
+    });
+    if (best !== undefined) { store[c.id] = best; changed = true; }
+  });
+  return changed;
+}
 function fcLabel(c) { return 'Topic ' + c.topic + ' · ' + c.question; }
 
 /* Topics in number order; groups in the order they first appear in the data. */
@@ -18020,8 +18039,8 @@ function GeneticsFlashcards({ onBack }) {
   const ALL = window.GENETICS_FLASHCARDS || [];
   const topics = useMemo(() => fcTopics(ALL), [ALL]);
   const topicNums = topics.map(t => t.topic);
-  const [prog, setProg] = useState(fcLoad);
-  const [flags, setFlags] = useState(fcLoadFlags);
+  const [prog, setProg] = useState(() => { const p = fcLoad(); if (fcMigrate(p, ALL)) fcSave(p); return p; });
+  const [flags, setFlags] = useState(() => { const f = fcLoadFlags(); if (fcMigrate(f, ALL)) fcSaveFlags(f); return f; });
   const [shuffle, setShuffle] = useState(() => { try { return localStorage.getItem(FC_SHUFFLE_KEY) === '1'; } catch (e) { return false; } });
   const [open, setOpen] = useState({});      // topic number -> groups shown
   const [sess, setSess] = useState(null);    // { id, title, cards, queue, pos, flipped, got, again, done }

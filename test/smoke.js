@@ -77,7 +77,7 @@ run(
   'fbCalcCorrect, fbParseNumber, SUBJECT_PAGES, RangesGame, rgGrade, rgMakeScale, physioTermsIn, ' +
   'PhysioAbout, UnitQuestion, RgMapPanel, stemFlagKey, isStemFlagged, flaggedCount, ' +
   'PhysiologySandbox, SANDBOX_URL, PAGE_INSTRUCTIONS, SubjectPage, VhdPinQuiz, vpqGroupData, vpqUnits, VPQ_SECTIONS, VPQ_EXAM_SET, ' +
-  'InheritedDiseasesQuiz, GeneticsWrittenExam, GeneticsFlashcards, fcTopics, fcBlocks, fcKey, fcInline, fcMixCards, fcMixTitle, FC_FLAGS };',
+  'InheritedDiseasesQuiz, GeneticsWrittenExam, GeneticsFlashcards, fcTopics, fcBlocks, fcKey, fcInline, fcMixCards, fcMixTitle, FC_FLAGS, fcMigrate };',
   'app'
 );
 
@@ -470,6 +470,28 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
   check('mix title names the topics and the filter', T.fcMixTitle([3, 1], [1, 2, 3, 4, 5, 6, 7, 8], 'hard') === 'Mix · Topics 1, 3 · Hard' &&
     T.fcMixTitle([1, 2, 3, 4, 5, 6, 7, 8], [1, 2, 3, 4, 5, 6, 7, 8], 'all') === 'Mix · All topics');
   check('three flags: hard, medium, easy', T.FC_FLAGS.map(f => f.id).join() === 'hard,medium,easy');
+  // progress must survive every update: each card has a permanent id
+  check('every card has a permanent id (g + 8 hex), all unique', FC.every(c => /^g[0-9a-f]{8}$/.test(c.id)) && new Set(FC.map(c => c.id)).size === FC.length);
+  check('progress and flags are saved under the id', FC.every(c => T.fcKey(c) === c.id));
+  {
+    const known = read('test/flashcard-ids.txt').split('\n').map(l => l.trim()).filter(l => /^g[0-9a-f]{8}$/.test(l));
+    const ids = new Set(FC.map(c => c.id));
+    const lost = known.filter(id => !ids.has(id));
+    check('no card id has disappeared since the last update (else its progress would be lost; remove a line from test/flashcard-ids.txt only for a card deleted on purpose)',
+      known.length >= 364 && lost.length === 0, lost.join(' '));
+  }
+  {
+    const same = FC.find(c => !c.was), reworded = FC.find(c => c.was && c.was.length);
+    const store = {};
+    store[same.topic + '|' + same.prompt] = { s: 'got', t: 1 };
+    store[reworded.topic + '|' + reworded.was[0]] = { s: 'again', t: 2 };
+    const changed = T.fcMigrate(store, FC);
+    check('progress saved before ids is moved to the id (same front, and a reworded front)',
+      changed && store[same.id] && store[same.id].s === 'got' && store[reworded.id] && store[reworded.id].s === 'again' &&
+      store[same.topic + '|' + same.prompt] !== undefined);
+    const again = T.fcMigrate(store, FC);
+    check('progress already under the id is never overwritten', !again && store[same.id].s === 'got');
+  }
   const pol = FC.find(c => /^Core enzyme \(2α/.test(c.answer));
   const ul = pol ? T.fcBlocks(pol.explanation).find(b => b.kind === 'ul') : null;
   check('RNA polymerase card: answer first, subunits as bullets', !!ul && ul.items.length === 4);
