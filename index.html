@@ -13124,7 +13124,7 @@ const PAGE_INSTRUCTIONS = {
       'Your marks and the session you are in are saved on this device, so after a reload or an app update you continue at the same card. Each topic shows how many of its cards you have got; "Practise again" shows only the cards you marked "Again".',
       'Cards come in order. Turn on Shuffle to mix them.',
       'Flag any card above it: Hard (red), Medium (orange) or Easy (green), or press 1, 2 or 3. Press the same flag again to remove it. Flagged cards get a coloured edge.',
-      '"Hard cards" practises every hard card from all topics in random order. "Mix topics" lets you tick any topics (for example 1 to 4) and choose all cards or only the hard, medium or easy ones, in random order.',
+      '"Hard", "Medium" and "Easy" in the list practise every card with that flag from all topics, in random order. "Mix topics" lets you tick any topics (for example 1 to 4) and choose all cards or any mix of Hard, Medium, Easy and not flagged (for example Hard + Medium), in random order.',
     ],
   },
   inherited_diseases: {
@@ -18103,7 +18103,8 @@ const FC_CSS = `
 
 /* difficulty flags and topic mixing */
 .fc-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
-.fc-side-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 16px 12px; }
+.fc-side-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 0 16px 12px; }
+.fc-side-btns .wide { grid-column: 1 / -1; }
 .fc-light { font: inherit; font-size: 12px; font-weight: 700; padding: 9px 4px; border-radius: 10px; cursor: pointer; color: var(--sb-ink); white-space: nowrap;
   background: var(--sb-card); border: 1px solid rgba(0,0,0,.12); }
 .fc-light.on { border-color: var(--sb-ink); box-shadow: inset 0 0 0 1px var(--sb-ink); }
@@ -18190,26 +18191,37 @@ function fcLoadFlags() {
   try { return JSON.parse(localStorage.getItem(FC_FLAG_KEY) || '{}') || {}; } catch (e) { return {}; }
 }
 function fcSaveFlags(f) { try { localStorage.setItem(FC_FLAG_KEY, JSON.stringify(f)); } catch (e) {} }
+/* The mix choice: topics, and which kinds of card ([] = all cards; or any of
+ * 'hard', 'medium', 'easy', 'unflagged'). Older saves held one `filter`. */
 function fcLoadMix(topicNums) {
   try {
     const m = JSON.parse(localStorage.getItem(FC_MIX_KEY) || 'null');
-    if (m && Array.isArray(m.topics)) return { topics: m.topics.filter(n => topicNums.includes(n)), filter: m.filter || 'all' };
+    if (m && Array.isArray(m.topics)) {
+      const filters = Array.isArray(m.filters) ? m.filters : (m.filter && m.filter !== 'all' ? [m.filter] : []);
+      return { topics: m.topics.filter(n => topicNums.includes(n)), filters };
+    }
   } catch (e) {}
-  return { topics: topicNums.slice(), filter: 'all' };
+  return { topics: topicNums.slice(), filters: [] };
+}
+function fcFilterList(filter) {
+  return !filter || filter === 'all' ? [] : (Array.isArray(filter) ? filter : [filter]);
 }
 function fcSaveMix(m) { try { localStorage.setItem(FC_MIX_KEY, JSON.stringify(m)); } catch (e) {} }
-/* Cards from the chosen topics; filter is 'all', a flag id, or 'unflagged'. */
+/* Cards from the chosen topics. filter: 'all' (or []), one kind, or a list of
+ * kinds: 'hard', 'medium', 'easy', 'unflagged'. */
 function fcMixCards(cards, topicNums, filter, flags) {
-  const set = new Set(topicNums);
-  return cards.filter(c => set.has(c.topic) &&
-    (filter === 'all' || (filter === 'unflagged' ? !flags[fcKey(c)] : flags[fcKey(c)] === filter)));
+  const set = new Set(topicNums), want = fcFilterList(filter);
+  return cards.filter(c => set.has(c.topic) && (!want.length || want.includes(flags[fcKey(c)] || 'unflagged')));
 }
 function fcMixTitle(topicNums, allNums, filter) {
   const which = topicNums.length === allNums.length ? 'All topics'
     : (topicNums.length === 1 ? 'Topic ' : 'Topics ') + topicNums.slice().sort((a, b) => a - b).join(', ');
-  const f = FC_MIX_FILTERS.find(x => x[0] === filter);
-  return 'Mix · ' + which + (filter === 'all' ? '' : ' · ' + f[1]);
+  const want = fcFilterList(filter);
+  const labels = FC_MIX_FILTERS.filter(x => want.includes(x[0])).map(x => x[1]);
+  return 'Mix · ' + which + (labels.length ? ' · ' + labels.join(' + ') : '');
 }
+/* sessions of one flag across all topics ('hard' is the older id for hard cards) */
+function fcFlagSession(id) { return id === 'hard' ? 'hard' : (/^flag:/.test(id || '') ? id.slice(5) : null); }
 
 function GeneticsFlashcards({ onBack }) {
   const ALL = window.GENETICS_FLASHCARDS || [];
@@ -18246,7 +18258,7 @@ function GeneticsFlashcards({ onBack }) {
   function openMix() { setSess(null); setView('mix'); window.scrollTo(0, 0); }
   function updateMix(m) { setMix(m); fcSaveMix(m); }
   function startMix() {
-    start('mix', fcMixTitle(mix.topics, topicNums, mix.filter), fcMixCards(ALL, mix.topics, mix.filter, flags), true);
+    start('mix', fcMixTitle(mix.topics, topicNums, mix.filters), fcMixCards(ALL, mix.topics, mix.filters, flags), true);
   }
   function setFlag(c, id) {
     const k = fcKey(c), f = Object.assign({}, flags);
@@ -18316,23 +18328,32 @@ function GeneticsFlashcards({ onBack }) {
   }
 
   const againAll = againOf(ALL);
-  const hardAll = flaggedOf(ALL, 'hard');
   const activeId = sess ? sess.id : (view === 'mix' ? 'mix' : null);
-  const hardNote = list => { const n = flaggedOf(list, 'hard').length; return n ? <span className="fc-hardn"> · {n} hard</span> : null; };
+  /* "· 2 hard · 3 medium · 1 easy", each in its flag colour, only for flags in use */
+  const hardNote = list => FC_FLAGS.map(x => {
+    const n = flaggedOf(list, x.id).length;
+    return n ? <span key={x.id} style={{ color: x.color }}> · {n} {x.label.toLowerCase()}</span> : null;
+  });
 
   /* ── side list ── */
   const side = (
     <aside className="fc-side">
       <button className="topbar-back" onClick={onBack}>← Genetics</button>
       <div className="fc-side-title">Flashcards</div>
-      <div className="fc-side-meta">{ALL.length} cards · {gotN(ALL)} got it{hardAll.length ? ' · ' + hardAll.length + ' hard' : ''}</div>
+      <div className="fc-side-meta">{ALL.length} cards · {gotN(ALL)} got it</div>
       <button className="fc-dark" disabled={!againAll.length}
         onClick={() => start('again', 'Practise again', againAll)}>Practise again ({againAll.length})</button>
+      {/* one button per flag: that kind of card from every topic, random order */}
       <div className="fc-side-btns">
-        <button className="fc-light" disabled={!hardAll.length}
-          onClick={() => start('hard', 'Hard cards · all topics', hardAll, true)}>
-          <i className="fc-dot" style={{ background: FC_FLAG_COLOR.hard }} />Hard cards ({hardAll.length})</button>
-        <button className={'fc-light' + (activeId === 'mix' ? ' on' : '')} onClick={openMix}>Mix topics</button>
+        {FC_FLAGS.map(x => {
+          const list = flaggedOf(ALL, x.id);
+          return (
+            <button key={x.id} className={'fc-light' + (activeId === 'flag:' + x.id ? ' on' : '')} disabled={!list.length}
+              title={x.label + ' cards from all topics, in random order'}
+              onClick={() => start('flag:' + x.id, x.label + ' cards · all topics', list, true)}>
+              <i className="fc-dot" style={{ background: x.color }} />{x.label} ({list.length})</button>);
+        })}
+        <button className={'fc-light wide' + (activeId === 'mix' ? ' on' : '')} onClick={openMix}>Mix topics</button>
       </div>
       <div className={'fc-switch-row' + (shuffle ? ' on' : '')}>
         <span>Shuffle</span>
@@ -18378,7 +18399,11 @@ function GeneticsFlashcards({ onBack }) {
     const chosen = topics.filter(t => mix.topics.includes(t.topic));
     const chosenCards = chosen.reduce((a, t) => a.concat(t.cards), []);
     const countFor = f => fcMixCards(ALL, mix.topics, f, flags).length;
-    const n = countFor(mix.filter);
+    const n = countFor(mix.filters);
+    /* "All cards" clears the choice; the kinds can be combined (e.g. Hard + Medium) */
+    const toggleFilter = id => updateMix(Object.assign({}, mix, { filters: id === 'all' ? []
+      : (mix.filters.includes(id) ? mix.filters.filter(x => x !== id) : mix.filters.concat([id])) }));
+    const isOn = id => (id === 'all' ? !mix.filters.length : mix.filters.includes(id));
     const toggleTopic = num => updateMix(Object.assign({}, mix, {
       topics: mix.topics.includes(num) ? mix.topics.filter(x => x !== num) : mix.topics.concat([num]).sort((a, b) => a - b) }));
     main = (
@@ -18389,7 +18414,7 @@ function GeneticsFlashcards({ onBack }) {
         </div>
         <div className="fc-panel">
           <div className="fc-panel-title">Mix topics</div>
-          <p className="fc-panel-sub">Pick any topics and which cards to take from them. The cards come in random order.</p>
+          <p className="fc-panel-sub">Pick any topics and which cards to take from them: all cards, or any mix of Hard, Medium, Easy and not flagged. The cards come in random order.</p>
           <div className="fc-panel-row">
             <span className="fc-lbl">Topics · {chosen.length} of {topics.length}</span>
             <span>
@@ -18411,11 +18436,11 @@ function GeneticsFlashcards({ onBack }) {
                 </button>);
             })}
           </div>
-          <div className="fc-lbl" style={{ marginTop: 18 }}>Cards</div>
+          <div className="fc-lbl" style={{ marginTop: 18 }}>Cards · tap one or more</div>
           <div className="fc-seg">
             {FC_MIX_FILTERS.map(([id, label]) => (
-              <button key={id} className={'fc-seg-btn' + (mix.filter === id ? ' on' : '')} aria-pressed={mix.filter === id}
-                onClick={() => updateMix(Object.assign({}, mix, { filter: id }))}>
+              <button key={id} className={'fc-seg-btn' + (isOn(id) ? ' on' : '')} aria-pressed={isOn(id)}
+                onClick={() => toggleFilter(id)}>
                 {FC_FLAG_COLOR[id] && <i className="fc-dot" style={{ background: FC_FLAG_COLOR[id] }} />}
                 {label} <small>{countFor(id)}</small>
               </button>))}
@@ -18424,7 +18449,7 @@ function GeneticsFlashcards({ onBack }) {
             {n ? 'Start · ' + n + ' card' + (n === 1 ? '' : 's') + ', random order'
                : (chosen.length ? 'No cards match' : 'Pick at least one topic')}
           </button>
-          {!chosenCards.length ? null : mix.filter !== 'all' && !n &&
+          {!chosenCards.length ? null : mix.filters.length > 0 && !n &&
             <p className="fc-panel-sub" style={{ marginTop: 10 }}>Flag cards while you study: Hard, Medium or Easy, above each card.</p>}
         </div>
       </div>);
@@ -18452,7 +18477,7 @@ function GeneticsFlashcards({ onBack }) {
     const again = Object.keys(sess.again).length;
     const firstTime = Object.keys(sess.got).filter(k => !sess.again[k]).length;
     const stillAgain = againOf(sess.cards);
-    const hardHere = flaggedOf(sess.cards, 'hard');
+    const flagSess = fcFlagSession(sess.id);
     main = (
       <div className="fc-col">
         <div className="fc-top">
@@ -18466,10 +18491,13 @@ function GeneticsFlashcards({ onBack }) {
           <div className="fc-acts">
             {stillAgain.length > 0 &&
               <button className="fc-tile dark wide" onClick={() => start(sess.id, 'Practise again · ' + sess.title, stillAgain)}>Practise again ({stillAgain.length})</button>}
-            {hardHere.length > 0 && sess.id !== 'hard' &&
-              <button className="fc-tile wide" onClick={() => start(sess.id === 'mix' ? 'mix' : 'hard', 'Hard cards · ' + sess.title, hardHere, true)}>
-                <i className="fc-dot" style={{ background: FC_FLAG_COLOR.hard }} />Only the hard ones ({hardHere.length})</button>}
-            <button className="fc-tile" onClick={() => start(sess.id, sess.title, sess.cards, sess.id === 'mix' || sess.id === 'hard')}>Restart</button>
+            {FC_FLAGS.map(x => {
+              const here = flaggedOf(sess.cards, x.id);
+              return here.length > 0 && flagSess !== x.id &&
+                <button key={x.id} className="fc-tile wide" onClick={() => start(sess.id === 'mix' ? 'mix' : 'flag:' + x.id, x.label + ' cards · ' + sess.title, here, true)}>
+                  <i className="fc-dot" style={{ background: x.color }} />Only the {x.label.toLowerCase()} ones ({here.length})</button>;
+            })}
+            <button className="fc-tile" onClick={() => start(sess.id, sess.title, sess.cards, sess.id === 'mix' || !!flagSess)}>Restart</button>
             <button className="fc-tile" onClick={() => setSess(null)}>{sess.id === 'mix' ? 'Back to mix' : 'Back to topics'}</button>
           </div>
         </div>

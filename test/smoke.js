@@ -77,7 +77,7 @@ run(
   'fbCalcCorrect, fbParseNumber, SUBJECT_PAGES, RangesGame, rgGrade, rgMakeScale, physioTermsIn, ' +
   'PhysioAbout, UnitQuestion, RgMapPanel, stemFlagKey, isStemFlagged, flaggedCount, ' +
   'PhysiologySandbox, SANDBOX_URL, PAGE_INSTRUCTIONS, SubjectPage, VhdPinQuiz, vpqGroupData, vpqUnits, VPQ_SECTIONS, VPQ_EXAM_SET, ' +
-  'InheritedDiseasesQuiz, idGroup, GeneticsWrittenExam, GeneticsFlashcards, fcTopics, fcBlocks, fcKey, fcInline, fcMixCards, fcMixTitle, FC_FLAGS, fcMigrate };',
+  'InheritedDiseasesQuiz, idGroup, GeneticsWrittenExam, GeneticsFlashcards, fcTopics, fcBlocks, fcKey, fcInline, fcMixCards, fcMixTitle, FC_FLAGS, fcMigrate, fcLoadMix };',
   'app'
 );
 
@@ -474,6 +474,16 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
   check('mix: topics 1 + 2, all cards = 16 + 28', T.fcMixCards(FC, [1, 2], 'all', fl).length === FC.filter(c => c.topic <= 2).length);
   check('mix: only hard cards of the chosen topics', T.fcMixCards(FC, [1, 2], 'hard', fl).length === 1 && T.fcMixCards(FC, [1, 3], 'hard', fl).length === 2);
   check('mix: not-flagged leaves out flagged cards', T.fcMixCards(FC, [1], 'unflagged', fl).length === t1.length - 2);
+  check('mix: several kinds at once (Hard + Easy), and [] means all cards', T.fcMixCards(FC, [1], ['hard', 'easy'], fl).length === 2 &&
+    T.fcMixCards(FC, [1, 3], ['hard', 'unflagged'], fl).length === t1.length + t3.length - 1 && T.fcMixCards(FC, [1], [], fl).length === t1.length);
+  check('mix title lists combined kinds', T.fcMixTitle([1, 2], [1, 2, 3, 4, 5, 6, 7, 8], ['hard', 'medium']) === 'Mix · Topics 1, 2 · Hard + Medium');
+  {
+    // an older saved mix choice (one filter) still loads
+    try { w.localStorage.setItem('sb_genetics_cards_mix_v1', JSON.stringify({ topics: [1, 2, 99], filter: 'medium' })); } catch (e) {}
+    const m = T.fcLoadMix([1, 2, 3]);
+    check('older saved mix choice still loads (one filter becomes a list)', m.topics.join() === '1,2' && m.filters.join() === 'medium');
+    try { w.localStorage.removeItem('sb_genetics_cards_mix_v1'); } catch (e) {}
+  }
   check('mix title names the topics and the filter', T.fcMixTitle([3, 1], [1, 2, 3, 4, 5, 6, 7, 8], 'hard') === 'Mix · Topics 1, 3 · Hard' &&
     T.fcMixTitle([1, 2, 3, 4, 5, 6, 7, 8], [1, 2, 3, 4, 5, 6, 7, 8], 'all') === 'Mix · All topics');
   check('three flags: hard, medium, easy', T.FC_FLAGS.map(f => f.id).join() === 'hard,medium,easy');
@@ -612,8 +622,8 @@ const mount = (el) => {
     try { w.ReactDOM.flushSync(() => btns[0].click()); } catch (e) { e1 = e; }
     const saved = w.localStorage.getItem('sb_genetics_card_flags_v1') || '';
     check('session shows Hard / Medium / Easy flag buttons', btns.length === 3 && btns.map(b => b.textContent).join() === 'Hard,Medium,Easy');
-    check('flagging a card saves it and shows it in "Hard cards (1)"', !e1 && /"hard"/.test(saved) &&
-      fHost.querySelector('.fc-flagbtn.on') && /Hard cards \(1\)/.test(fHost.querySelector('.fc-side').textContent), e1 ? e1.message : saved);
+    check('flagging a card saves it; the list offers Hard (1), Medium (0), Easy (0)', !e1 && /"hard"/.test(saved) &&
+      fHost.querySelector('.fc-flagbtn.on') && /Hard \(1\)/.test(fHost.querySelector('.fc-side').textContent) && /Medium \(0\)/.test(fHost.querySelector('.fc-side').textContent) && /Easy \(0\)/.test(fHost.querySelector('.fc-side').textContent), e1 ? e1.message : saved);
     // open "Mix topics", start a mix of all topics, hard cards only
     let e2 = null;
     try {
