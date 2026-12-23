@@ -77,7 +77,7 @@ run(
   'fbCalcCorrect, fbParseNumber, SUBJECT_PAGES, RangesGame, rgGrade, rgMakeScale, physioTermsIn, ' +
   'PhysioAbout, UnitQuestion, RgMapPanel, stemFlagKey, isStemFlagged, flaggedCount, ' +
   'PhysiologySandbox, SANDBOX_URL, PAGE_INSTRUCTIONS, SubjectPage, VhdPinQuiz, vpqGroupData, vpqUnits, VPQ_SECTIONS, VPQ_EXAM_SET, ' +
-  'InheritedDiseasesQuiz, GeneticsWrittenExam, GeneticsFlashcards, fcTopics, fcBlocks, fcKey, fcInline };',
+  'InheritedDiseasesQuiz, GeneticsWrittenExam, GeneticsFlashcards, fcTopics, fcBlocks, fcKey, fcInline, fcMixCards, fcMixTitle, FC_FLAGS };',
   'app'
 );
 
@@ -401,7 +401,7 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
 {
   const FC = w.GENETICS_FLASHCARDS || [];
   const fields = ['topic', 'topicTitle', 'question', 'group', 'prompt'];
-  check('Flashcards data loaded (369 cards, Topics 1-8)', FC.length >= 369, FC.length);
+  check('Flashcards data loaded (364 cards, Topics 1-8)', FC.length >= 364, FC.length);
   check('every card has topic, title, question, group, prompt and answer', FC.every(c => fields.every(f => c[f] !== undefined && c[f] !== '') && typeof c.explanation === 'string' &&
     typeof c.answer === 'string' && (c.answer !== '' || T.fcBlocks(c.explanation).length > 0)));
   check('no card still uses the old front/back fields', FC.every(c => c.front === undefined && c.back === undefined));
@@ -431,17 +431,17 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
     tops.indexOf(t7) === tops.findIndex(t => t.topic === 6) + 1 &&
     T7_ORDER.map(n => t7.groups.findIndex(g => g.name === n)).every((x, i, a) => x >= 0 && (i === 0 || x > a[i - 1])), t7 && t7.groups.map(g => g.name).join(' | '));
   const t8 = tops.find(t => t.topic === 8);
-  const T8_ORDER = ['Q47 · Genealogical method', 'Q48 · Terms', 'Q48 · Disease examples', 'Q49 · Terms', 'Q49 · Disease examples',
-    'Q50 · Disease examples', 'Q50 · Terms', 'Q51 · Terms', 'Q51 · Methods', 'Q52 · Twin studies'];
-  check('topic 8 "Human pedigrees and inheritance patterns" comes after topic 7, with its ten groups in order', !!t8 && t8.title === 'Human pedigrees and inheritance patterns' &&
+  const T8_ORDER = ['Genealogical method', 'Inheritance patterns', 'Autosomal diseases', 'X-linked diseases',
+    'X chromosome and sex determination', 'Crossing experiments', 'Laboratory and mapping methods', 'Twin studies'];
+  check('topic 8 "Human pedigrees and inheritance patterns" comes after topic 7, with its eight groups in order', !!t8 && t8.title === 'Human pedigrees and inheritance patterns' &&
     tops.indexOf(t8) === tops.findIndex(t => t.topic === 7) + 1 &&
     T8_ORDER.map(n => t8.groups.findIndex(g => g.name === n)).every((x, i, a) => x >= 0 && (i === 0 || x > a[i - 1])), t8 && t8.groups.map(g => g.name).join(' | '));
-  const cis = FC.find(c => c.prompt === 'Cis vs. trans');
+  const cis = FC.find(c => /^Two linked genes are both heterozygous/.test(c.prompt));
   const cb = cis ? T.fcBlocks(cis.explanation) : [];
-  check('table followed by bullets on one card (Cis vs. trans)', cb.length === 2 && cb[0].kind === 'table' && cb[0].rows.length === 3 && cb[1].kind === 'ul');
-  const endo = FC.find(c => c.prompt === 'Endosymbiotic theory');
-  const eb = endo ? T.fcBlocks(endo.explanation).find(b => b.kind === 'ul') : null;
-  check('nested evidence list (Endosymbiotic theory: 4 sub-bullets)', !!eb && (eb.items[0].sub || []).length === 4);
+  check('table followed by bullets on one card (cis and trans)', cb.length === 2 && cb[0].kind === 'table' && cb[0].rows.length === 3 && cb[1].kind === 'ul');
+  const pen = FC.find(c => /^One term says whether people with a genotype show the trait at all/.test(c.prompt));
+  const eb = pen ? T.fcBlocks(pen.explanation).find(b => b.kind === 'ul') : null;
+  check('nested list (penetrance: 2 sub-bullets under the first bullet)', !!eb && (eb.items[0].sub || []).length === 2);
   const ames = FC.find(c => c.answer === 'The Ames test.');
   const it = ames ? T.fcInline(T.fcBlocks(ames.explanation)[0].items[0].text) : [];
   check('*italic* is rendered as italics (Salmonella typhimurium in the Ames test card)',
@@ -457,9 +457,19 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
   check('card keys are unique', new Set(FC.map(T.fcKey)).size === FC.length);
   // A front is a question or, from Topic 7 on, sometimes just a term (on purpose); never the answer itself.
   check('every front has text and is never the answer itself', FC.every(c => c.prompt.trim().length > 2 && c.prompt !== c.answer));
-  const cmp = FC.find(c => /^Compare the two recombination models/.test(c.prompt));
+  const cmp = FC.find(c => /^Compare the Holliday model and the double-strand break model/.test(c.prompt));
   const tb = cmp ? T.fcBlocks(cmp.explanation).find(b => b.kind === 'table') : null;
-  check('recombination comparison: the answer is a table (header + 6 rows, 3 columns)', !!tb && tb.rows.length === 7 && tb.rows.every(r => r.length === 3));
+  check('recombination comparison: the answer is a table (header + 3 rows, 3 columns)', !!tb && tb.rows.length === 4 && tb.rows.every(r => r.length === 3));
+  // difficulty flags and topic mixing
+  const fl = {};
+  const t1 = FC.filter(c => c.topic === 1), t3 = FC.filter(c => c.topic === 3);
+  fl[T.fcKey(t1[0])] = 'hard'; fl[T.fcKey(t1[1])] = 'easy'; fl[T.fcKey(t3[0])] = 'hard';
+  check('mix: topics 1 + 2, all cards = 16 + 28', T.fcMixCards(FC, [1, 2], 'all', fl).length === FC.filter(c => c.topic <= 2).length);
+  check('mix: only hard cards of the chosen topics', T.fcMixCards(FC, [1, 2], 'hard', fl).length === 1 && T.fcMixCards(FC, [1, 3], 'hard', fl).length === 2);
+  check('mix: not-flagged leaves out flagged cards', T.fcMixCards(FC, [1], 'unflagged', fl).length === t1.length - 2);
+  check('mix title names the topics and the filter', T.fcMixTitle([3, 1], [1, 2, 3, 4, 5, 6, 7, 8], 'hard') === 'Mix · Topics 1, 3 · Hard' &&
+    T.fcMixTitle([1, 2, 3, 4, 5, 6, 7, 8], [1, 2, 3, 4, 5, 6, 7, 8], 'all') === 'Mix · All topics');
+  check('three flags: hard, medium, easy', T.FC_FLAGS.map(f => f.id).join() === 'hard,medium,easy');
   const pol = FC.find(c => /^Core enzyme \(2α/.test(c.answer));
   const ul = pol ? T.fcBlocks(pol.explanation).find(b => b.kind === 'ul') : null;
   check('RNA polymerase card: answer first, subunits as bullets', !!ul && ul.items.length === 4);
@@ -536,6 +546,28 @@ const mount = (el) => {
     check('back starts with the answer, explanation under it', !!back && back.querySelector('.fc-answer') && back.querySelector('.fc-answer').textContent === first.answer.replace(/\*\*/g, ''));
     const side = fHost ? fHost.querySelector('.fc-side').textContent : '';
     check('no answer appears in the topic and group list', !(w.GENETICS_FLASHCARDS || []).some(c => c.answer.length > 12 && side.includes(c.answer)));
+  }
+  {
+    // flag the current card hard, then the sidebar offers it under "Hard cards"
+    let e1 = null;
+    const btns = fHost ? [...fHost.querySelectorAll('.fc-flagbtn')] : [];
+    try { w.ReactDOM.flushSync(() => btns[0].click()); } catch (e) { e1 = e; }
+    const saved = w.localStorage.getItem('sb_genetics_card_flags_v1') || '';
+    check('session shows Hard / Medium / Easy flag buttons', btns.length === 3 && btns.map(b => b.textContent).join() === 'Hard,Medium,Easy');
+    check('flagging a card saves it and shows it in "Hard cards (1)"', !e1 && /"hard"/.test(saved) &&
+      fHost.querySelector('.fc-flagbtn.on') && /Hard cards \(1\)/.test(fHost.querySelector('.fc-side').textContent), e1 ? e1.message : saved);
+    // open "Mix topics", start a mix of all topics, hard cards only
+    let e2 = null;
+    try {
+      const mixBtn = [...fHost.querySelectorAll('.fc-light')].find(b => /Mix topics/.test(b.textContent));
+      w.ReactDOM.flushSync(() => mixBtn.click());
+      const hardSeg = [...fHost.querySelectorAll('.fc-seg-btn')].find(b => /^Hard/.test(b.textContent));
+      w.ReactDOM.flushSync(() => hardSeg.click());
+      w.ReactDOM.flushSync(() => fHost.querySelector('.fc-start').click());
+    } catch (e) { e2 = e; }
+    const mt = fHost ? fHost.textContent : '';
+    check('Mix topics: tick topics, take only hard cards, start a random session', !e2 && /Mix · All topics · Hard/.test(mt) && /1 \/ 1/.test(mt), e2 ? e2.message : mt.slice(0, 200));
+    try { w.localStorage.removeItem('sb_genetics_card_flags_v1'); w.localStorage.removeItem('sb_genetics_cards_mix_v1'); } catch (e) {}
   }
 }
 let renderErr = null;

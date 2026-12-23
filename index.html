@@ -13123,6 +13123,8 @@ const PAGE_INSTRUCTIONS = {
       'After flipping, press "Got it" or "Again". "Again" cards come back a few cards later in the same session.',
       'Your marks are saved on this device. Each topic shows how many of its cards you have got; "Practise again" shows only the cards you marked "Again".',
       'Cards come in order. Turn on Shuffle to mix them.',
+      'Flag any card above it: Hard (red), Medium (orange) or Easy (green), or press 1, 2 or 3. Press the same flag again to remove it. Flagged cards get a coloured edge.',
+      '"Hard cards" practises every hard card from all topics in random order. "Mix topics" lets you tick any topics (for example 1 to 4) and choose all cards or only the hard, medium or easy ones, in random order.',
     ],
   },
   inherited_diseases: {
@@ -17904,6 +17906,53 @@ const FC_CSS = `
 .fc-done-meta { font-size: 14px; color: var(--sb-ink-3); }
 .fc-done .fc-acts { max-width: 460px; margin: 24px auto 0; }
 
+/* difficulty flags and topic mixing */
+.fc-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.fc-side-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 16px 12px; }
+.fc-light { font: inherit; font-size: 12px; font-weight: 700; padding: 9px 4px; border-radius: 10px; cursor: pointer; color: var(--sb-ink); white-space: nowrap;
+  background: var(--sb-card); border: 1px solid rgba(0,0,0,.12); }
+.fc-light.on { border-color: var(--sb-ink); box-shadow: inset 0 0 0 1px var(--sb-ink); }
+.fc-light:disabled { opacity: .4; cursor: default; }
+.fc-hardn { color: #a5483f; }
+.fc-subrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 8px 0 14px; flex-wrap: wrap; }
+.fc-subrow .fc-sub { margin: 0; }
+.fc-flags { display: flex; gap: 6px; }
+.fc-flagbtn { font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 11px 6px 9px; border-radius: 999px; cursor: pointer; color: var(--sb-ink-2);
+  background: var(--sb-card); border: 1px solid rgba(0,0,0,.12); display: inline-flex; align-items: center; gap: 6px; }
+.fc-flagbtn i { width: 9px; height: 9px; border-radius: 50%; background: var(--fc); }
+.fc-flagbtn.on { background: var(--fc); border-color: var(--fc); color: #fff; }
+.fc-flagbtn.on i { background: #fff; }
+.fc-panel { background: rgba(255,253,250,.95); border: 1px solid rgba(0,0,0,.09); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.07); padding: 24px 26px 26px; }
+.fc-panel-title { font-family: var(--sb-serif); font-size: 26px; margin-bottom: 4px; }
+.fc-panel-sub { font-size: 13.5px; color: var(--sb-ink-3); margin: 0 0 18px; line-height: 1.5; }
+.fc-panel-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.fc-panel-row .fc-link { padding: 6px 4px; margin-left: 8px; font-size: 12.5px; }
+.fc-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.fc-check { font: inherit; text-align: left; cursor: pointer; display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px;
+  background: var(--sb-card); border: 1px solid rgba(0,0,0,.10); color: var(--sb-ink); }
+.fc-check.on { border-color: var(--sb-ink-2); background: rgba(0,0,0,.03); }
+.fc-box { flex-shrink: 0; width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid rgba(0,0,0,.3); margin-top: 1px; position: relative; box-sizing: border-box; }
+.fc-check.on .fc-box { background: var(--sb-ink); border-color: var(--sb-ink); }
+.fc-check.on .fc-box::after { content: ''; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.fc-check-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fc-check-name { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+.fc-check-meta { font-size: 12px; color: var(--sb-ink-3); }
+.fc-seg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.fc-seg-btn { font: inherit; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 999px; cursor: pointer; color: var(--sb-ink-2);
+  background: var(--sb-card); border: 1px solid rgba(0,0,0,.12); }
+.fc-seg-btn small { font-weight: 400; color: var(--sb-ink-4); margin-left: 3px; }
+.fc-seg-btn.on { border-color: var(--sb-ink); color: var(--sb-ink); box-shadow: inset 0 0 0 1px var(--sb-ink); }
+.fc-start { margin-top: 20px; width: 100%; }
+.fc-tile:disabled { opacity: .4; cursor: default; }
+@media (max-width: 760px) {
+  .fc-side-btns { margin-left: 4px; margin-right: 4px; }
+  .fc-light { padding: 12px 8px; font-size: 13.5px; }
+  .fc-checks { grid-template-columns: 1fr; }
+  .fc-check { padding: 12px; }
+  .fc-panel { padding: 20px 16px; }
+  .fc-flagbtn { padding: 8px 12px 8px 10px; font-size: 13px; }
+  .fc-seg-btn { padding: 10px 13px; }
+}
 @media (prefers-reduced-motion: reduce) { .fc-flip-in, .fc-switch, .fc-switch i { transition: none; } }
 @media (hover: none) { .fc-keys { display: none; } }
 
@@ -17930,27 +17979,82 @@ const FC_CSS = `
 }
 `;
 
+/* Difficulty flags, set by hand on any card and kept per card in
+ * localStorage 'sb_genetics_card_flags_v1' (keyed like progress: topic + front).
+ * Colours are muted to sit with the warm-neutral palette. */
+const FC_FLAG_KEY = 'sb_genetics_card_flags_v1';
+const FC_MIX_KEY = 'sb_genetics_cards_mix_v1';
+const FC_FLAGS = [
+  { id: 'hard', label: 'Hard', color: '#a5483f' },
+  { id: 'medium', label: 'Medium', color: '#b97f34' },
+  { id: 'easy', label: 'Easy', color: '#4a7c6a' },
+];
+const FC_FLAG_COLOR = { hard: '#a5483f', medium: '#b97f34', easy: '#4a7c6a' };
+const FC_MIX_FILTERS = [['all', 'All cards'], ['hard', 'Hard'], ['medium', 'Medium'], ['easy', 'Easy'], ['unflagged', 'Not flagged']];
+function fcLoadFlags() {
+  try { return JSON.parse(localStorage.getItem(FC_FLAG_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+function fcSaveFlags(f) { try { localStorage.setItem(FC_FLAG_KEY, JSON.stringify(f)); } catch (e) {} }
+function fcLoadMix(topicNums) {
+  try {
+    const m = JSON.parse(localStorage.getItem(FC_MIX_KEY) || 'null');
+    if (m && Array.isArray(m.topics)) return { topics: m.topics.filter(n => topicNums.includes(n)), filter: m.filter || 'all' };
+  } catch (e) {}
+  return { topics: topicNums.slice(), filter: 'all' };
+}
+function fcSaveMix(m) { try { localStorage.setItem(FC_MIX_KEY, JSON.stringify(m)); } catch (e) {} }
+/* Cards from the chosen topics; filter is 'all', a flag id, or 'unflagged'. */
+function fcMixCards(cards, topicNums, filter, flags) {
+  const set = new Set(topicNums);
+  return cards.filter(c => set.has(c.topic) &&
+    (filter === 'all' || (filter === 'unflagged' ? !flags[fcKey(c)] : flags[fcKey(c)] === filter)));
+}
+function fcMixTitle(topicNums, allNums, filter) {
+  const which = topicNums.length === allNums.length ? 'All topics'
+    : (topicNums.length === 1 ? 'Topic ' : 'Topics ') + topicNums.slice().sort((a, b) => a - b).join(', ');
+  const f = FC_MIX_FILTERS.find(x => x[0] === filter);
+  return 'Mix · ' + which + (filter === 'all' ? '' : ' · ' + f[1]);
+}
+
 function GeneticsFlashcards({ onBack }) {
   const ALL = window.GENETICS_FLASHCARDS || [];
   const topics = useMemo(() => fcTopics(ALL), [ALL]);
+  const topicNums = topics.map(t => t.topic);
   const [prog, setProg] = useState(fcLoad);
+  const [flags, setFlags] = useState(fcLoadFlags);
   const [shuffle, setShuffle] = useState(() => { try { return localStorage.getItem(FC_SHUFFLE_KEY) === '1'; } catch (e) { return false; } });
   const [open, setOpen] = useState({});      // topic number -> groups shown
   const [sess, setSess] = useState(null);    // { id, title, cards, queue, pos, flipped, got, again, done }
+  const [view, setView] = useState(null);    // null (topic list) | 'mix' (choose topics and cards to mix)
+  const [mix, setMix] = useState(() => fcLoadMix(topicNums));
 
   const statusOf = c => (prog[fcKey(c)] || {}).s;
   const gotN = list => list.filter(c => statusOf(c) === 'got').length;
   const againOf = list => list.filter(c => statusOf(c) === 'again');
+  const flagOf = c => flags[fcKey(c)];
+  const flaggedOf = (list, id) => list.filter(c => flagOf(c) === id);
 
-  function start(id, title, list) {
+  /* random: always shuffled (mixes), whatever the Shuffle switch says */
+  function start(id, title, list, random) {
     if (!list.length) return;
-    setSess({ id, title, cards: list, queue: shuffle ? shuffled(list) : list.slice(),
+    setSess({ id, title, cards: list, queue: (random || shuffle) ? shuffled(list) : list.slice(),
               pos: 0, flipped: false, got: {}, again: {}, done: false });
+    setView(id === 'mix' ? 'mix' : null);
     window.scrollTo(0, 0);
   }
   function startTopic(t) {
     setOpen(Object.assign({}, open, { [t.topic]: true }));
     start('t' + t.topic, 'Topic ' + t.topic + ' · ' + t.title, t.cards);
+  }
+  function openMix() { setSess(null); setView('mix'); window.scrollTo(0, 0); }
+  function updateMix(m) { setMix(m); fcSaveMix(m); }
+  function startMix() {
+    start('mix', fcMixTitle(mix.topics, topicNums, mix.filter), fcMixCards(ALL, mix.topics, mix.filter, flags), true);
+  }
+  function setFlag(c, id) {
+    const k = fcKey(c), f = Object.assign({}, flags);
+    if (f[k] === id) delete f[k]; else f[k] = id;
+    setFlags(f); fcSaveFlags(f);
   }
   function toggleShuffle() {
     const on = !shuffle;
@@ -17989,16 +18093,19 @@ function GeneticsFlashcards({ onBack }) {
     setSess(Object.assign({}, sess, { queue, pos, flipped: false, got, again, done: pos >= queue.length }));
   }
 
-  /* Space flips, arrow keys move. Focus is dropped first so a focused
-   * button does not also fire on the same key. */
+  /* Space flips, arrow keys move, 1 / 2 / 3 flag the card hard / medium / easy.
+   * Focus is dropped first so a focused button does not also fire on the same key. */
   useEffect(() => {
     const h = e => {
       if (!sess || sess.done) return;
       if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       const blur = () => { const a = document.activeElement; if (a && a.blur && a !== document.body) a.blur(); };
+      const n = '123'.indexOf(e.key);
       if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); blur(); flip(); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); blur(); move(1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); blur(); move(-1); }
+      else if (n >= 0) { e.preventDefault(); setFlag(sess.queue[sess.pos], FC_FLAGS[n].id); }
     };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
@@ -18012,16 +18119,24 @@ function GeneticsFlashcards({ onBack }) {
   }
 
   const againAll = againOf(ALL);
-  const activeId = sess ? sess.id : null;
+  const hardAll = flaggedOf(ALL, 'hard');
+  const activeId = sess ? sess.id : (view === 'mix' ? 'mix' : null);
+  const hardNote = list => { const n = flaggedOf(list, 'hard').length; return n ? <span className="fc-hardn"> · {n} hard</span> : null; };
 
   /* ── side list ── */
   const side = (
     <aside className="fc-side">
       <button className="topbar-back" onClick={onBack}>← Genetics</button>
       <div className="fc-side-title">Flashcards</div>
-      <div className="fc-side-meta">{ALL.length} cards · {gotN(ALL)} got it</div>
+      <div className="fc-side-meta">{ALL.length} cards · {gotN(ALL)} got it{hardAll.length ? ' · ' + hardAll.length + ' hard' : ''}</div>
       <button className="fc-dark" disabled={!againAll.length}
         onClick={() => start('again', 'Practise again', againAll)}>Practise again ({againAll.length})</button>
+      <div className="fc-side-btns">
+        <button className="fc-light" disabled={!hardAll.length}
+          onClick={() => start('hard', 'Hard cards · all topics', hardAll, true)}>
+          <i className="fc-dot" style={{ background: FC_FLAG_COLOR.hard }} />Hard cards ({hardAll.length})</button>
+        <button className={'fc-light' + (activeId === 'mix' ? ' on' : '')} onClick={openMix}>Mix topics</button>
+      </div>
       <div className={'fc-switch-row' + (shuffle ? ' on' : '')}>
         <span>Shuffle</span>
         <button className={'fc-switch' + (shuffle ? ' on' : '')} role="switch" aria-checked={shuffle}
@@ -18039,7 +18154,7 @@ function GeneticsFlashcards({ onBack }) {
                 <button className="fc-hdr-main" onClick={() => startTopic(t)}>
                   <span className="fc-hdr-num">Topic {t.topic}</span>
                   <span className="fc-hdr-name">{t.title}</span>
-                  <span className="fc-hdr-count">{t.cards.length} cards · {gotN(t.cards)} / {t.cards.length} got it</span>
+                  <span className="fc-hdr-count">{t.cards.length} cards · {gotN(t.cards)} / {t.cards.length} got it{hardNote(t.cards)}</span>
                 </button>
                 <button className="fc-chev" aria-expanded={isOpen} aria-label={(isOpen ? 'Hide' : 'Show') + ' groups of topic ' + t.topic}
                   onClick={() => setOpen(Object.assign({}, open, { [t.topic]: !isOpen }))}>{isOpen ? '▲' : '▼'}</button>
@@ -18062,17 +18177,76 @@ function GeneticsFlashcards({ onBack }) {
 
   /* ── main column ── */
   let main;
-  if (!sess) {
+  if (!sess && view === 'mix') {
+    const chosen = topics.filter(t => mix.topics.includes(t.topic));
+    const chosenCards = chosen.reduce((a, t) => a.concat(t.cards), []);
+    const countFor = f => fcMixCards(ALL, mix.topics, f, flags).length;
+    const n = countFor(mix.filter);
+    const toggleTopic = num => updateMix(Object.assign({}, mix, {
+      topics: mix.topics.includes(num) ? mix.topics.filter(x => x !== num) : mix.topics.concat([num]).sort((a, b) => a - b) }));
+    main = (
+      <div className="fc-col">
+        <div className="fc-top">
+          <button className="topbar-back fc-mobile-back" onClick={() => setView(null)}>← Topics</button>
+          <span className="fc-sess-title">Mix topics</span>
+        </div>
+        <div className="fc-panel">
+          <div className="fc-panel-title">Mix topics</div>
+          <p className="fc-panel-sub">Pick any topics and which cards to take from them. The cards come in random order.</p>
+          <div className="fc-panel-row">
+            <span className="fc-lbl">Topics · {chosen.length} of {topics.length}</span>
+            <span>
+              <button className="fc-link" onClick={() => updateMix(Object.assign({}, mix, { topics: topicNums.slice() }))}>Select all</button>
+              <button className="fc-link" onClick={() => updateMix(Object.assign({}, mix, { topics: [] }))}>Clear</button>
+            </span>
+          </div>
+          <div className="fc-checks">
+            {topics.map(t => {
+              const on = mix.topics.includes(t.topic);
+              return (
+                <button key={t.topic} className={'fc-check' + (on ? ' on' : '')} role="checkbox" aria-checked={on}
+                  onClick={() => toggleTopic(t.topic)}>
+                  <span className="fc-box" />
+                  <span className="fc-check-main">
+                    <span className="fc-check-name">Topic {t.topic} · {t.title}</span>
+                    <span className="fc-check-meta">{t.cards.length} cards{hardNote(t.cards)}</span>
+                  </span>
+                </button>);
+            })}
+          </div>
+          <div className="fc-lbl" style={{ marginTop: 18 }}>Cards</div>
+          <div className="fc-seg">
+            {FC_MIX_FILTERS.map(([id, label]) => (
+              <button key={id} className={'fc-seg-btn' + (mix.filter === id ? ' on' : '')} aria-pressed={mix.filter === id}
+                onClick={() => updateMix(Object.assign({}, mix, { filter: id }))}>
+                {FC_FLAG_COLOR[id] && <i className="fc-dot" style={{ background: FC_FLAG_COLOR[id] }} />}
+                {label} <small>{countFor(id)}</small>
+              </button>))}
+          </div>
+          <button className="fc-tile dark wide fc-start" disabled={!n} onClick={startMix}>
+            {n ? 'Start · ' + n + ' card' + (n === 1 ? '' : 's') + ', random order'
+               : (chosen.length ? 'No cards match' : 'Pick at least one topic')}
+          </button>
+          {!chosenCards.length ? null : mix.filter !== 'all' && !n &&
+            <p className="fc-panel-sub" style={{ marginTop: 10 }}>Flag cards while you study: Hard, Medium or Easy, above each card.</p>}
+        </div>
+      </div>);
+  } else if (!sess) {
     main = (
       <div className="fc-col fc-empty">
         <div className="fc-empty-title">Genetics flashcards</div>
-        <p>Pick a topic or a group from the list</p>
+        <p>Pick a topic or a group from the list, or mix several topics</p>
         <div className="fc-ov">
+          <button className="fc-ov-row" onClick={openMix}>
+            <span className="fc-lbl">Mix topics</span>
+            <span className="fc-ov-name">Practise several topics together</span>
+            <span className="fc-ov-meta">Random order · all cards, or only the hard, medium or easy ones</span>
+          </button>
           {topics.map(t => (
             <button key={t.topic} className="fc-ov-row" onClick={() => startTopic(t)}>
               <span className="fc-lbl">Topic {t.topic}</span>
               <span className="fc-ov-name">{t.title}</span>
-              <span className="fc-ov-meta">{t.cards.length} cards · {gotN(t.cards)} / {t.cards.length} got it</span>
+              <span className="fc-ov-meta">{t.cards.length} cards · {gotN(t.cards)} / {t.cards.length} got it{hardNote(t.cards)}</span>
               <FcGauge n={gotN(t.cards)} total={t.cards.length} />
             </button>))}
         </div>
@@ -18081,10 +18255,11 @@ function GeneticsFlashcards({ onBack }) {
     const again = Object.keys(sess.again).length;
     const firstTime = Object.keys(sess.got).filter(k => !sess.again[k]).length;
     const stillAgain = againOf(sess.cards);
+    const hardHere = flaggedOf(sess.cards, 'hard');
     main = (
       <div className="fc-col">
         <div className="fc-top">
-          <button className="topbar-back fc-mobile-back" onClick={() => setSess(null)}>← Topics</button>
+          <button className="topbar-back fc-mobile-back" onClick={() => setSess(null)}>{sess.id === 'mix' ? '← Mix' : '← Topics'}</button>
           <span className="fc-sess-title">{sess.title}</span>
         </div>
         <div className="fc-done">
@@ -18094,34 +18269,47 @@ function GeneticsFlashcards({ onBack }) {
           <div className="fc-acts">
             {stillAgain.length > 0 &&
               <button className="fc-tile dark wide" onClick={() => start(sess.id, 'Practise again · ' + sess.title, stillAgain)}>Practise again ({stillAgain.length})</button>}
-            <button className="fc-tile" onClick={() => start(sess.id, sess.title, sess.cards)}>Restart</button>
-            <button className="fc-tile" onClick={() => setSess(null)}>Back to topics</button>
+            {hardHere.length > 0 && sess.id !== 'hard' &&
+              <button className="fc-tile wide" onClick={() => start(sess.id === 'mix' ? 'mix' : 'hard', 'Hard cards · ' + sess.title, hardHere, true)}>
+                <i className="fc-dot" style={{ background: FC_FLAG_COLOR.hard }} />Only the hard ones ({hardHere.length})</button>}
+            <button className="fc-tile" onClick={() => start(sess.id, sess.title, sess.cards, sess.id === 'mix' || sess.id === 'hard')}>Restart</button>
+            <button className="fc-tile" onClick={() => setSess(null)}>{sess.id === 'mix' ? 'Back to mix' : 'Back to topics'}</button>
           </div>
         </div>
       </div>);
   } else {
     const c = sess.queue[sess.pos];
     const total = sess.queue.length;
+    const f = flagOf(c);
+    const faceStyle = f ? { boxShadow: 'inset 5px 0 0 ' + FC_FLAG_COLOR[f] + ', 0 2px 12px rgba(0,0,0,.07)' } : undefined;
     main = (
       <div className="fc-col">
         <div className="fc-top">
-          <button className="topbar-back fc-mobile-back" onClick={() => setSess(null)}>← Topics</button>
+          <button className="topbar-back fc-mobile-back" onClick={() => setSess(null)}>{sess.id === 'mix' ? '← Mix' : '← Topics'}</button>
           <span className="fc-sess-title">{sess.title}</span>
           <span className="fc-count">{sess.pos + 1} / {total}</span>
         </div>
         <div className="fc-track"><div style={{ width: ((sess.pos + 1) / total * 100) + '%' }} /></div>
-        <div className="fc-sub">{Object.keys(sess.got).length} got it · {Object.keys(sess.again).length} again</div>
+        <div className="fc-subrow">
+          <div className="fc-flags" role="group" aria-label="Flag this card">
+            {FC_FLAGS.map(x => (
+              <button key={x.id} className={'fc-flagbtn' + (f === x.id ? ' on' : '')} aria-pressed={f === x.id}
+                style={{ '--fc': x.color }} title={(f === x.id ? 'Remove the flag' : 'Flag as ' + x.label.toLowerCase())}
+                onClick={() => setFlag(c, x.id)}><i />{x.label}</button>))}
+          </div>
+          <div className="fc-sub">{Object.keys(sess.got).length} got it · {Object.keys(sess.again).length} again</div>
+        </div>
 
         {/* keyed per card, so a new card starts face up without turning */}
         <div key={sess.pos + ':' + fcKey(c)} className="fc-flip" role="button" tabIndex={0} onClick={flip}
           aria-label={sess.flipped ? 'Card back. Tap to show the front.' : 'Card front. Tap to show the answer.'}>
           <div className={'fc-flip-in' + (sess.flipped ? ' on' : '')}>
-            <div className="fc-face front" aria-hidden={sess.flipped}>
+            <div className="fc-face front" aria-hidden={sess.flipped} style={faceStyle}>
               <div className="fc-lbl">{fcLabel(c)}</div>
               <div className="fc-term">{c.prompt}</div>
               <div className="fc-hint">tap to see the answer</div>
             </div>
-            <div className="fc-face back" aria-hidden={!sess.flipped}>
+            <div className="fc-face back" aria-hidden={!sess.flipped} style={faceStyle}>
               <div className="fc-lbl">{fcLabel(c)}</div>
               {c.answer && <div className="fc-answer">{fcInline(c.answer)}</div>}
               {c.explanation && <FcBack text={c.explanation} />}
@@ -18137,14 +18325,14 @@ function GeneticsFlashcards({ onBack }) {
         </div>
         <div className="fc-nav">
           <button className="fc-link" disabled={sess.pos === 0} onClick={() => move(-1)}>← Previous</button>
-          <span className="fc-keys">Space flips · arrow keys move</span>
+          <span className="fc-keys">Space flips · arrows move · 1 2 3 flag</span>
           <button className="fc-link" onClick={() => move(1)}>{sess.pos + 1 >= total ? 'Finish' : 'Next →'}</button>
         </div>
       </div>);
   }
 
   return (
-    <div className={'fc-lab' + (sess ? ' studying' : '')}>{css}
+    <div className={'fc-lab' + (sess || view === 'mix' ? ' studying' : '')}>{css}
       {side}
       <main className="fc-main">{main}</main>
     </div>
