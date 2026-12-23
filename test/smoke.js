@@ -401,7 +401,7 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
 {
   const FC = w.GENETICS_FLASHCARDS || [];
   const fields = ['topic', 'topicTitle', 'question', 'group', 'prompt'];
-  check('Flashcards data loaded (303 cards, Topics 1-7)', FC.length >= 303, FC.length);
+  check('Flashcards data loaded (369 cards, Topics 1-8)', FC.length >= 369, FC.length);
   check('every card has topic, title, question, group, prompt and answer', FC.every(c => fields.every(f => c[f] !== undefined && c[f] !== '') && typeof c.explanation === 'string' &&
     typeof c.answer === 'string' && (c.answer !== '' || T.fcBlocks(c.explanation).length > 0)));
   check('no card still uses the old front/back fields', FC.every(c => c.front === undefined && c.back === undefined));
@@ -430,6 +430,12 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
   check('topic 7 "Mendelian and non-Mendelian inheritance" comes after topic 6, with its twelve groups in order', !!t7 && t7.title === 'Mendelian and non-Mendelian inheritance' &&
     tops.indexOf(t7) === tops.findIndex(t => t.topic === 6) + 1 &&
     T7_ORDER.map(n => t7.groups.findIndex(g => g.name === n)).every((x, i, a) => x >= 0 && (i === 0 || x > a[i - 1])), t7 && t7.groups.map(g => g.name).join(' | '));
+  const t8 = tops.find(t => t.topic === 8);
+  const T8_ORDER = ['Q47 · Genealogical method', 'Q48 · Terms', 'Q48 · Disease examples', 'Q49 · Terms', 'Q49 · Disease examples',
+    'Q50 · Disease examples', 'Q50 · Terms', 'Q51 · Terms', 'Q51 · Methods', 'Q52 · Twin studies'];
+  check('topic 8 "Human pedigrees and inheritance patterns" comes after topic 7, with its ten groups in order', !!t8 && t8.title === 'Human pedigrees and inheritance patterns' &&
+    tops.indexOf(t8) === tops.findIndex(t => t.topic === 7) + 1 &&
+    T8_ORDER.map(n => t8.groups.findIndex(g => g.name === n)).every((x, i, a) => x >= 0 && (i === 0 || x > a[i - 1])), t8 && t8.groups.map(g => g.name).join(' | '));
   const cis = FC.find(c => c.prompt === 'Cis vs. trans');
   const cb = cis ? T.fcBlocks(cis.explanation) : [];
   check('table followed by bullets on one card (Cis vs. trans)', cb.length === 2 && cb[0].kind === 'table' && cb[0].rows.length === 3 && cb[1].kind === 'ul');
