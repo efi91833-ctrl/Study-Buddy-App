@@ -77,7 +77,7 @@ run(
   'fbCalcCorrect, fbParseNumber, SUBJECT_PAGES, RangesGame, rgGrade, rgMakeScale, physioTermsIn, ' +
   'PhysioAbout, UnitQuestion, RgMapPanel, stemFlagKey, isStemFlagged, flaggedCount, ' +
   'PhysiologySandbox, SANDBOX_URL, PAGE_INSTRUCTIONS, SubjectPage, VhdPinQuiz, vpqGroupData, vpqUnits, VPQ_SECTIONS, VPQ_EXAM_SET, ' +
-  'InheritedDiseasesQuiz, idGroup, GeneticsWrittenExam, GeneticsFlashcards, fcTopics, fcBlocks, fcKey, fcInline, fcMixCards, fcMixTitle, FC_FLAGS, fcMigrate, fcLoadMix };',
+  'InheritedDiseasesQuiz, idGroup, GeneticsWrittenExam, GeneticsFlashcards, fcTopics, fcBlocks, fcKey, fcInline, fcMixCards, fcMixTitle, FC_FLAGS, fcMigrate, fcLoadMix, fcFront };',
   'app'
 );
 
@@ -408,7 +408,7 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
 {
   const FC = w.GENETICS_FLASHCARDS || [];
   const fields = ['topic', 'topicTitle', 'question', 'group', 'prompt'];
-  check('Flashcards data loaded (364 cards, Topics 1-8)', FC.length >= 364, FC.length);
+  check('Flashcards data loaded (475 cards, Topics 1-11)', FC.length >= 475, FC.length);
   check('every card has topic, title, question, group, prompt and answer', FC.every(c => fields.every(f => c[f] !== undefined && c[f] !== '') && typeof c.explanation === 'string' &&
     typeof c.answer === 'string' && (c.answer !== '' || T.fcBlocks(c.explanation).length > 0)));
   check('no card still uses the old front/back fields', FC.every(c => c.front === undefined && c.back === undefined));
@@ -443,6 +443,26 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
   check('topic 8 "Human pedigrees and inheritance patterns" comes after topic 7, with its eight groups in order', !!t8 && t8.title === 'Human pedigrees and inheritance patterns' &&
     tops.indexOf(t8) === tops.findIndex(t => t.topic === 7) + 1 &&
     T8_ORDER.map(n => t8.groups.findIndex(g => g.name === n)).every((x, i, a) => x >= 0 && (i === 0 || x > a[i - 1])), t8 && t8.groups.map(g => g.name).join(' | '));
+  {
+    const ORDERS = {
+      9: ['Polygenic and multifactorial inheritance', 'Gene-environment interactions', 'Additive model of polygenic inheritance', 'Multifactorial inheritance',
+        'Examples of multifactorial diseases', 'Heritability', 'Multifactorial diseases and disorders'],
+      10: ['Gene mapping and the human genome', 'Linkage analysis', 'Methods of linkage analysis', 'Genetic association', 'Genetic maps', 'Physical mapping', 'Human Genome Project'],
+      11: ['Molecular methods and DNA diagnostics', 'Methods of nucleic acid analysis', 'DNA polymorphisms', 'Recombinant DNA', 'Methods of direct diagnostics',
+        'Terms of direct diagnostics', 'Indirect diagnostics'],
+    };
+    [9, 10, 11].forEach(n => {
+      const tt = tops.find(t => t.topic === n), [title, ...groups] = ORDERS[n];
+      check('topic ' + n + ' "' + title + '" comes after topic ' + (n - 1) + ', with its groups in order', !!tt && tt.title === title &&
+        tops.indexOf(tt) === tops.findIndex(t => t.topic === n - 1) + 1 &&
+        groups.map(g => tt.groups.findIndex(x => x.name === g)).every((x, i, a) => x >= 0 && (i === 0 || x > a[i - 1])), tt && tt.groups.map(g => g.name).join(' | '));
+    });
+    const ex = FC.filter(c => /^Example of a multifactorial disease: /.test(c.prompt));
+    const lead = ex.length ? T.fcFront(ex[0].prompt) : null;
+    check('"Example of a multifactorial disease:" shows on its own line above the question (4 cards)', ex.length === 4 &&
+      JSON.stringify(lead).includes('fc-term-lead') && JSON.stringify(lead).includes('Example of a multifactorial disease:') &&
+      T.fcFront('What is a virion?') === 'What is a virion?');
+  }
   const cis = FC.find(c => /^Two linked genes are both heterozygous/.test(c.prompt));
   const cb = cis ? T.fcBlocks(cis.explanation) : [];
   check('table followed by bullets on one card (cis and trans)', cb.length === 2 && cb[0].kind === 'table' && cb[0].rows.length === 3 && cb[1].kind === 'ul');

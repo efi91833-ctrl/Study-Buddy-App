@@ -17922,6 +17922,12 @@ function fcLoadSession(cards) {
       pos: k.pos, flipped: !!s.flipped && !!byId[s.queue[s.pos]], got: s.got || {}, again: s.again || {}, done: false };
   } catch (e) { return null; }
 }
+/* A front that starts "Example of a ...: " shows those words on their own line,
+ * right above the rest of the question. The text itself is unchanged. */
+function fcFront(prompt) {
+  const m = /^(Example of [^:]{3,80}:)\s+([\s\S]+)$/.exec(prompt || '');
+  return m ? <span><span className="fc-term-lead">{m[1]}</span>{m[2]}</span> : prompt;
+}
 function fcLabel(c) { return 'Topic ' + c.topic + ' · ' + c.question; }
 
 /* Topics in number order; groups in the order they first appear in the data. */
@@ -18059,6 +18065,7 @@ const FC_CSS = `
 .fc-flip:focus-visible .fc-face { border-color: var(--sb-ink-2); }
 .fc-lbl { font-size: 11.5px; color: var(--sb-ink-3); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
 .fc-term { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--sb-serif); font-size: 1.5rem; line-height: 1.42; padding: 22px 6px; }
+.fc-term-lead { display: block; font-size: .78em; color: var(--sb-ink-2); margin-bottom: 10px; }
 .fc-hint { text-align: center; font-size: 12px; color: var(--sb-ink-4); letter-spacing: .04em; }
 .fc-answer { font-size: 1.4rem; font-weight: 700; line-height: 1.38; margin: 12px 0 0; }
 .fc-face.back .fc-lbl + .fc-back { margin-top: 14px; }
@@ -18531,7 +18538,7 @@ function GeneticsFlashcards({ onBack }) {
           <div className={'fc-flip-in' + (sess.flipped ? ' on' : '')}>
             <div className="fc-face front" aria-hidden={sess.flipped} style={faceStyle}>
               <div className="fc-lbl">{fcLabel(c)}</div>
-              <div className="fc-term">{c.prompt}</div>
+              <div className="fc-term">{fcFront(c.prompt)}</div>
               <div className="fc-hint">tap to see the answer</div>
             </div>
             <div className="fc-face back" aria-hidden={!sess.flipped} style={faceStyle}>
