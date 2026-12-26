@@ -65,7 +65,7 @@ run(read('progress.js'), 'progress.js');
   'dissection-questions.js', 'brain-atlas-data.js', 'brain-labels.js',
   'brain-mri-quiz-data.js', 'vein-formation-data.js', 'histology-slides-data.js',
   'histology-slide-ids.js', 'hematopoiesis-map-data.js', 'physiology-tf.js', 'physiology-tf-block2.js', 'physiology-formulas.js', 'physiology-ranges.js', 'physiology-glossary.js',
-  'genetics-written.js', 'genetics-inheritance.js', 'genetics-flashcards.js',
+  'genetics-written.js', 'genetics-inheritance.js', 'genetics-flashcards.js', 'genetics-flashcard-pictures.js',
 ].forEach(f => run(read(f), f));
 
 // Expose the internals the test needs, then evaluate the app.
@@ -77,7 +77,7 @@ run(
   'fbCalcCorrect, fbParseNumber, SUBJECT_PAGES, RangesGame, rgGrade, rgMakeScale, physioTermsIn, ' +
   'PhysioAbout, UnitQuestion, RgMapPanel, stemFlagKey, isStemFlagged, flaggedCount, ' +
   'PhysiologySandbox, SANDBOX_URL, PAGE_INSTRUCTIONS, SubjectPage, VhdPinQuiz, vpqGroupData, vpqUnits, VPQ_SECTIONS, VPQ_EXAM_SET, ' +
-  'InheritedDiseasesQuiz, idGroup, GeneticsWrittenExam, GeneticsFlashcards, fcTopics, fcBlocks, fcKey, fcInline, fcMixCards, fcMixTitle, FC_FLAGS, fcMigrate, fcLoadMix, fcFront };',
+  'InheritedDiseasesQuiz, idGroup, GeneticsWrittenExam, GeneticsFlashcards, fcTopics, fcBlocks, fcKey, fcInline, fcMixCards, fcMixTitle, FC_FLAGS, fcMigrate, fcLoadMix, fcFront, FcPicture };',
   'app'
 );
 
@@ -408,7 +408,7 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
 {
   const FC = w.GENETICS_FLASHCARDS || [];
   const fields = ['topic', 'topicTitle', 'question', 'group', 'prompt'];
-  check('Flashcards data loaded (475 cards, Topics 1-11)', FC.length >= 475, FC.length);
+  check('Flashcards data loaded (537 cards, Topics 1-12)', FC.length >= 537, FC.length);
   check('every card has topic, title, question, group, prompt and answer', FC.every(c => fields.every(f => c[f] !== undefined && c[f] !== '') && typeof c.explanation === 'string' &&
     typeof c.answer === 'string' && (c.answer !== '' || T.fcBlocks(c.explanation).length > 0)));
   check('no card still uses the old front/back fields', FC.every(c => c.front === undefined && c.back === undefined));
@@ -450,8 +450,11 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
       10: ['Gene mapping and the human genome', 'Linkage analysis', 'Methods of linkage analysis', 'Genetic association', 'Genetic maps', 'Physical mapping', 'Human Genome Project'],
       11: ['Molecular methods and DNA diagnostics', 'Methods of nucleic acid analysis', 'DNA polymorphisms', 'Recombinant DNA', 'Methods of direct diagnostics',
         'Terms of direct diagnostics', 'Indirect diagnostics'],
+      12: ['Chromosomes, cytogenetics and chromosomal disorders', 'Human karyotype', 'Chromosome examination', 'Staining methods', 'Molecular cytogenetics',
+        'Which method would you choose?', 'Indications for chromosome analysis', 'Would you test this person?', 'Causes of chromosome aberrations',
+        'Changes in chromosome number', 'Changes in chromosome structure', 'Types of structural aberrations', 'Down, Edwards and Patau syndromes', 'Sex chromosome syndromes'],
     };
-    [9, 10, 11].forEach(n => {
+    [9, 10, 11, 12].forEach(n => {
       const tt = tops.find(t => t.topic === n), [title, ...groups] = ORDERS[n];
       check('topic ' + n + ' "' + title + '" comes after topic ' + (n - 1) + ', with its groups in order', !!tt && tt.title === title &&
         tops.indexOf(tt) === tops.findIndex(t => t.topic === n - 1) + 1 &&
@@ -462,6 +465,23 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
     check('"Example of a multifactorial disease:" shows on its own line above the question (4 cards)', ex.length === 4 &&
       JSON.stringify(lead).includes('fc-term-lead') && JSON.stringify(lead).includes('Example of a multifactorial disease:') &&
       T.fcFront('What is a virion?') === 'What is a virion?');
+    const heads = FC.filter(c => c.topic === 12 && /^(Which method would you choose\?|Would you test this (person|couple)'s chromosomes\?): /.test(c.prompt));
+    check('Topic 12 fronts with a heading ("Which method would you choose?:") show it on its own line (9 cards)', heads.length === 9 &&
+      heads.every(c => { const j = JSON.stringify(T.fcFront(c.prompt)); return j.includes('fc-term-lead') && j.includes(c.prompt.split(': ')[0] + ':'); }));
+    const fronts = JSON.stringify(FC.filter(c => c.topic < 12).map(c => T.fcFront(c.prompt)));
+    check('the fronts of Topics 1-11 look as before (only the 4 "Example of" cards have a heading line)', (fronts.match(/fc-term-lead/g) || []).length === 4);
+  }
+  // pictures on the back (genetics-flashcard-pictures.js)
+  {
+    const P = w.GENETICS_FLASHCARD_PICTURES || {}, keys = Object.keys(P), ids = new Set(FC.map(c => c.id));
+    check('flashcard pictures loaded (285), each with alt text and an svg', keys.length === 285 && keys.every(k => P[k] && typeof P[k].alt === 'string' && P[k].alt && /^<svg[\s\S]*<\/svg>\s*$/.test(P[k].svg)), keys.length);
+    check('every picture id belongs to an existing card', keys.every(k => ids.has(k)), keys.filter(k => !ids.has(k)).join(' '));
+    check('all 62 Topic 12 cards have a picture', FC.filter(c => c.topic === 12).every(c => P[c.id]));
+    const withPic = FC.find(c => P[c.id]), noPic = FC.find(c => !P[c.id]);
+    const el = T.FcPicture({ id: withPic.id });
+    check('a card with a picture shows it as an image above the answer; a card without one shows nothing', !!el && el.props.className === 'fc-pic' &&
+      el.props.alt === P[withPic.id].alt && el.props.src.startsWith('data:image/svg+xml') && T.FcPicture({ id: noPic.id }) === null);
+    check('a picture never changes the card data', FC.every(c => c.pic === undefined && c.svg === undefined));
   }
   const cis = FC.find(c => /^Two linked genes are both heterozygous/.test(c.prompt));
   const cb = cis ? T.fcBlocks(cis.explanation) : [];
