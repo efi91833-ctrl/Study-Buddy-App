@@ -65,7 +65,7 @@ run(read('progress.js'), 'progress.js');
   'dissection-questions.js', 'brain-atlas-data.js', 'brain-labels.js',
   'brain-mri-quiz-data.js', 'vein-formation-data.js', 'histology-slides-data.js',
   'histology-slide-ids.js', 'hematopoiesis-map-data.js', 'physiology-tf.js', 'physiology-tf-block2.js', 'physiology-formulas.js', 'physiology-ranges.js', 'physiology-glossary.js',
-  'genetics-written.js', 'genetics-inheritance.js', 'genetics-flashcards.js', 'genetics-flashcard-pictures.js', 'genetics-flashcard-pictures-3.js',
+  'genetics-written.js', 'genetics-inheritance.js', 'genetics-flashcards.js', 'genetics-flashcard-pictures.js', 'genetics-flashcard-pictures-2.js', 'genetics-flashcard-pictures-3.js',
 ].forEach(f => run(read(f), f));
 
 // Expose the internals the test needs, then evaluate the app.
@@ -477,7 +477,7 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
   // pictures on the back (genetics-flashcard-pictures.js)
   {
     const P = w.GENETICS_FLASHCARD_PICTURES || {}, keys = Object.keys(P), ids = new Set(FC.map(c => c.id));
-    check('flashcard pictures loaded (451), each with alt text and an svg', keys.length === 451 && keys.every(k => P[k] && typeof P[k].alt === 'string' && P[k].alt && /^<svg[\s\S]*<\/svg>\s*$/.test(P[k].svg)), keys.length);
+    check('flashcard pictures loaded (538), each with alt text and an svg', keys.length === 538 && keys.every(k => P[k] && typeof P[k].alt === 'string' && P[k].alt && /^<svg[\s\S]*<\/svg>\s*$/.test(P[k].svg)), keys.length);
     check('every picture id belongs to an existing card', keys.every(k => ids.has(k)), keys.filter(k => !ids.has(k)).join(' '));
     check('all 62 Topic 12 cards have a picture', FC.filter(c => c.topic === 12).every(c => P[c.id]));
     check('all 84 Topic 13 and all 82 Topic 14 cards have a picture', FC.filter(c => c.topic === 13).length === 84 && FC.filter(c => c.topic === 14).length === 82 &&
