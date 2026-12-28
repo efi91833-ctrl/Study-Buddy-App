@@ -65,7 +65,7 @@ run(read('progress.js'), 'progress.js');
   'dissection-questions.js', 'brain-atlas-data.js', 'brain-labels.js',
   'brain-mri-quiz-data.js', 'vein-formation-data.js', 'histology-slides-data.js',
   'histology-slide-ids.js', 'hematopoiesis-map-data.js', 'physiology-tf.js', 'physiology-tf-block2.js', 'physiology-formulas.js', 'physiology-ranges.js', 'physiology-glossary.js',
-  'genetics-written.js', 'genetics-inheritance.js', 'genetics-flashcards.js', 'genetics-flashcard-pictures.js', 'genetics-flashcard-pictures-2.js', 'genetics-flashcard-pictures-3.js',
+  'genetics-written.js', 'genetics-inheritance.js', 'genetics-flashcards.js', 'genetics-flashcard-pictures.js', 'genetics-flashcard-pictures-2.js', 'genetics-flashcard-pictures-3.js', 'genetics-flashcard-pictures-4.js',
 ].forEach(f => run(read(f), f));
 
 // Expose the internals the test needs, then evaluate the app.
@@ -408,7 +408,7 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
 {
   const FC = w.GENETICS_FLASHCARDS || [];
   const fields = ['topic', 'topicTitle', 'question', 'group', 'prompt'];
-  check('Flashcards data loaded (703 cards, Topics 1-14)', FC.length >= 703, FC.length);
+  check('Flashcards data loaded (817 cards, Topics 1-15)', FC.length >= 817, FC.length);
   check('every card has topic, title, question, group, prompt and answer', FC.every(c => fields.every(f => c[f] !== undefined && c[f] !== '') && typeof c.explanation === 'string' &&
     typeof c.answer === 'string' && (c.answer !== '' || T.fcBlocks(c.explanation).length > 0)));
   check('no card still uses the old front/back fields', FC.every(c => c.front === undefined && c.back === undefined));
@@ -456,8 +456,11 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
       13: ['Sex determination, development and aging', 'Chromosomal sex determination', 'Development of sex', 'Ontogenesis', 'Genes that control development', 'Body plan', 'Gene families',
         'Teratogens', 'Congenital anomalies', 'Aging'],
       14: ['Biochemical genetics and gene-environment medicine', 'Inborn errors of metabolism', 'Human haemoglobins', 'Haemoglobin diseases', 'Pharmacogenetics', 'Ecogenetics'],
+      15: ['Immunogenetics', 'Cells of the immune system', 'Immunophenotyping', 'Immune response', 'Genetic control of the immune response',
+        'Structure of antibodies', 'Classes of antibodies', 'Diversity of antibodies', 'What antibodies do', 'B-cell and T-cell receptors',
+        'Major histocompatibility complex', 'Transplantation', 'Blood group systems', 'Rh system', 'Immunotolerance', 'Immunodeficiencies'],
     };
-    [9, 10, 11, 12, 13, 14].forEach(n => {
+    [9, 10, 11, 12, 13, 14, 15].forEach(n => {
       const tt = tops.find(t => t.topic === n), [title, ...groups] = ORDERS[n];
       check('topic ' + n + ' "' + title + '" comes after topic ' + (n - 1) + ', with its groups in order', !!tt && tt.title === title &&
         tops.indexOf(tt) === tops.findIndex(t => t.topic === n - 1) + 1 &&
@@ -477,11 +480,14 @@ check('Physiology Sandbox has instructions', (T.PAGE_INSTRUCTIONS.physiology_san
   // pictures on the back (genetics-flashcard-pictures.js)
   {
     const P = w.GENETICS_FLASHCARD_PICTURES || {}, keys = Object.keys(P), ids = new Set(FC.map(c => c.id));
-    check('flashcard pictures loaded (538), each with alt text and an svg', keys.length === 538 && keys.every(k => P[k] && typeof P[k].alt === 'string' && P[k].alt && /^<svg[\s\S]*<\/svg>\s*$/.test(P[k].svg)), keys.length);
+    check('flashcard pictures loaded (652), each with alt text and an svg', keys.length === 652 && keys.every(k => P[k] && typeof P[k].alt === 'string' && P[k].alt && /^<svg[\s\S]*<\/svg>\s*$/.test(P[k].svg)), keys.length);
     check('every picture id belongs to an existing card', keys.every(k => ids.has(k)), keys.filter(k => !ids.has(k)).join(' '));
     check('all 62 Topic 12 cards have a picture', FC.filter(c => c.topic === 12).every(c => P[c.id]));
     check('all 84 Topic 13 and all 82 Topic 14 cards have a picture', FC.filter(c => c.topic === 13).length === 84 && FC.filter(c => c.topic === 14).length === 82 &&
       FC.filter(c => c.topic === 13 || c.topic === 14).every(c => P[c.id]));
+    check('all 114 Topic 15 cards have a picture', FC.filter(c => c.topic === 15).length === 114 && FC.filter(c => c.topic === 15).every(c => P[c.id]));
+    check('no card explanation carries import instructions (ga20f232c repaired)', FC.every(c => !/^# |add-flashcards\.py/m.test(c.explanation || '')) &&
+      /Should we change human traits by genetic engineering\?$/.test((FC.find(c => c.id === 'ga20f232c') || {}).explanation || ''));
     const withPic = FC.find(c => P[c.id]), noPic = FC.find(c => !P[c.id]);
     const el = T.FcPicture({ id: withPic.id });
     check('a card with a picture shows it as an image above the answer; a card without one shows nothing', !!el && el.props.className === 'fc-pic' &&

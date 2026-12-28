@@ -104,6 +104,12 @@ def parse(text):
             continue
         if not started:
             continue
+        # A top-level "# ..." heading starts other text (for example the
+        # instructions of the next file): it ends the card and the cards.
+        if re.match(r'^# ', line):
+            close()
+            started = False
+            continue
         m = re.match(r'^### Group: (.+)$', line)
         if m:
             close()
